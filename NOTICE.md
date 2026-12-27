@@ -12,10 +12,12 @@ PCL+ 是基于 **PCL 社区版（PCL CE）** 的个人第三方修改版，不�
 本仓库中的 `PCL-Plus/` 目录基于 PCL CE 源码修改而来。上游项目原有的版权声明、许可文件与署名均予以保留：
 
 - `PCL-Plus/Plain Craft Launcher 2/LICENCE`：《PCL 分发有限许可》与《PCL 存储库合理使用指南》
-- `LICENSE`：Apache License 2.0（Copyright © PCL Community，适用于 `PCL.Core` 等目录）
+- `LICENSE-APACHE-2.0` 与 `PCL-Plus/LICENSE`：Apache License 2.0（Copyright © PCL Community，适用于 `PCL.Core` 等上游目录）
 - `PCL-Plus/README.md`、`PCL-Plus/README-EN.md`、`PCL-Plus/README-ZH_TW.md`：上游 PCL CE 说明文件
 - `PCL-Plus/CONTRIBUTING.md`：上游贡献指南
 - `PCL-Plus/Plain Craft Launcher 2/metadata.json`：第三方组件与版权清单
+
+PCL+ 新增的原创代码修改、文档、官网与脚本等采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，Copyright © 2026 Heliumqwq。该协议为 source-available（非 OSI 开源协议），将 Anthropic, PBC 及其关联方、代表其行事的个人/代理，以及 Claude、Claude Code、ClaudeBot 等自动化系统排除在授权范围之外。详见根目录 `LICENSE`。
 
 ## PCL+ 的修改
 
@@ -31,11 +33,12 @@ PCL+ 的新增功能、修改与文档由 [@Heliumqwq](https://github.com/Helium
 
 ## 许可要点
 
-1. `PCL.Core` 等目录使用 Apache License 2.0，详见根目录 `LICENSE`。
-2. `Plain Craft Launcher 2/` 使用《PCL 分发有限许可》与《PCL 存储库合理使用指南》，详见 `PCL-Plus/Plain Craft Launcher 2/LICENCE`。
-3. 第三方组件（图标、字体、库等）版权归各自作者所有，详见 `PCL-Plus/Plain Craft Launcher 2/metadata.json`。
-4. 若本说明与上游许可证存在冲突，以上游许可证条款为准。
-5. PCL+ 是第三方修改版，请勿将其冒充为 PCL 官方版本，不用于倒卖或收费分发。
+1. **PCL+ 新增原创内容**（作者自行编写或生成的新增代码修改、文档、官网、脚本等）采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)（Copyright © 2026 Heliumqwq）；该协议为 source-available（非 OSI 开源协议），完整条款见根目录 `LICENSE`，分发时须保留版权声明、许可全文与排除条款。
+2. `PCL.Core` 等上游目录使用 Apache License 2.0，详见根目录 `LICENSE-APACHE-2.0` 与 `PCL-Plus/LICENSE`。
+3. `Plain Craft Launcher 2/` 使用《PCL 分发有限许可》与《PCL 存储库合理使用指南》，详见 `PCL-Plus/Plain Craft Launcher 2/LICENCE`。
+4. 第三方组件（图标、字体、库等）版权归各自作者所有，详见 `PCL-Plus/Plain Craft Launcher 2/metadata.json`。
+5. 若本说明、MITNC-1.0 与上游许可证在具体文件上存在冲突，以对应上游许可证条款为准；MITNC-1.0 仅适用于 PCL+ 作者有权许可的新增部分。
+6. PCL+ 是第三方修改版，请勿将其冒充为 PCL 官方版本，不用于倒卖或收费分发。
 
 ## 免责声明
 
