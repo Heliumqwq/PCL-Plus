@@ -2,7 +2,7 @@
 
 **基于 PCL 社区版（PCL CE）的个人第三方改版 Minecraft 启动器**
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 [官网](https://heliumqwq.github.io/PCL-Plus/) · [全部版本下载](https://github.com/Heliumqwq/PCL-Plus/releases) · [更新日志](CHANGELOG.md) · [全量差异清单](deliverables/PCL%2B%20全量差异清单.md) · [问题反馈](https://github.com/Heliumqwq/PCL-Plus/issues)
 
@@ -138,7 +138,7 @@
 | `CHANGELOG.md` | v1.2.1 – v1.12.1 全部 83 个版本的更新日志 |
 | `DISCLAIMER.md` | 完整免责声明 |
 | `NOTICE.md` | 上游署名、第三方组件与许可说明 |
-| `LICENSE` | MIT + NO CLAUDE License（MITNC-1.0，适用于 PCL+ 新增原创代码与文档） |
+| `LICENSE` | MIT + No Capture License（MITNC-1.1，适用于 PCL+ 新增原创代码与文档） |
 | `LICENSE-APACHE-2.0` | Apache License 2.0（适用于上游 PCL CE 的 `PCL.Core` 等目录） |
 | `PCL-Plus/Plain Craft Launcher 2/LICENCE` | 《PCL 分发有限许可》与《PCL 存储库合理使用指南》 |
 | `deliverables/` | v1.12.1 变更说明与截至 v1.12.1 的全量差异清单 |
@@ -178,12 +178,12 @@ PCL+ 是基于 **PCL 社区版（PCL CE）** 的第三方修改版，**不是** 
 
 许可说明（分层许可）：
 
-- **PCL+ 新增原创内容**（作者自行编写或生成的新增代码修改、文档、官网、脚本等）：采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，Copyright © 2026 Heliumqwq。该协议属于 **source-available（非 OSI 开源协议）**，在保留 MIT 式广泛授权的同时，明确将 **Anthropic, PBC 及其关联方**、代表其行事的个人/代理，以及 **Claude、Claude Code、ClaudeBot** 等自动化系统排除在授权范围之外；复制、修改、分发时须保留版权声明、许可全文与排除条款。
+- **PCL+ 新增原创内容**（作者自行编写或生成的新增代码修改、文档、官网、脚本等）：采用最新的 [MIT + No Capture License（MITNC-1.1，即爆火的 MIT + NO CLAUDE 协议的升级版）](LICENSE)，Copyright © 2026 Heliumqwq。该协议属于 **source-available（非 OSI 开源协议）**，在保留 MIT 式广泛授权（可使用、修改、分发、商用）的同时，对在公开数据上训练通用 AI 模型却限制公众研究或只向少数对象开放前沿能力的实验室及其关联方保留全部权利，并保留文本与数据挖掘权利；复制、修改、分发时须保留版权声明、许可全文与排除条款。
 - **上游 PCL CE 代码**（`PCL-Plus/PCL.Core` 等目录及上游原有文件）：保留 [Apache License 2.0](LICENSE-APACHE-2.0)（Copyright © PCL Community），原始许可文件亦保留在 `PCL-Plus/LICENSE`
 - **`PCL-Plus/Plain Craft Launcher 2/`**：保留《[PCL 分发有限许可](PCL-Plus/Plain%20Craft%20Launcher%202/LICENCE)》与《PCL 存储库合理使用指南》
 - 其他第三方组件与图标版权归各自作者所有，详见 `PCL-Plus/Plain Craft Launcher 2/metadata.json`
-- 本仓库保留上游原有许可与署名；MITNC-1.0 仅适用于 PCL+ 作者有权许可的新增部分，不改变上游代码的版权归属与许可条件
-- 若 MITNC-1.0 与上游许可证在具体文件上存在冲突，以上游许可证条款为准
+- 本仓库保留上游原有许可与署名；MITNC-1.1 仅适用于 PCL+ 作者有权许可的新增部分，不改变上游代码的版权归属与许可条件
+- 若 MITNC-1.1 与上游许可证在具体文件上存在冲突，以上游许可证条款为准
 - PCL+ 与龙腾猫跃、PCL 官方、PCL 社区版维护者、Mojang / Microsoft 均无关，未获任何认可或授权
 - 请遵守上游许可，不将本改版冒充为 PCL 官方版本，不用于倒卖或收费分发
 

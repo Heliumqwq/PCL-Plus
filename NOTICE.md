@@ -17,7 +17,7 @@ PCL+ 是基于 **PCL 社区版（PCL CE）** 的个人第三方修改版，不�
 - `PCL-Plus/CONTRIBUTING.md`：上游贡献指南
 - `PCL-Plus/Plain Craft Launcher 2/metadata.json`：第三方组件与版权清单
 
-PCL+ 新增的原创代码修改、文档、官网与脚本等采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，Copyright © 2026 Heliumqwq。该协议为 source-available（非 OSI 开源协议），将 Anthropic, PBC 及其关联方、代表其行事的个人/代理，以及 Claude、Claude Code、ClaudeBot 等自动化系统排除在授权范围之外。详见根目录 `LICENSE`。
+PCL+ 新增的原创代码修改、文档、官网与脚本等采用最新 [MIT + No Capture License（MITNC-1.1，MIT + NO CLAUDE 协议的升级版）](LICENSE)，Copyright © 2026 Heliumqwq。该协议为 source-available（非 OSI 开源协议），对在公开数据上训练通用 AI 模型却限制公众研究或只向少数对象开放前沿能力的实验室及其关联方保留全部权利（包括文本与数据挖掘权利），其余个人与组织仍可自由使用、修改、分发与商用。详见根目录 `LICENSE`。
 
 ## PCL+ 的修改
 
@@ -33,11 +33,11 @@ PCL+ 的新增功能、修改与文档由 [@Heliumqwq](https://github.com/Helium
 
 ## 许可要点
 
-1. **PCL+ 新增原创内容**（作者自行编写或生成的新增代码修改、文档、官网、脚本等）采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)（Copyright © 2026 Heliumqwq）；该协议为 source-available（非 OSI 开源协议），完整条款见根目录 `LICENSE`，分发时须保留版权声明、许可全文与排除条款。
+1. **PCL+ 新增原创内容**（作者自行编写或生成的新增代码修改、文档、官网、脚本等）采用最新 [MIT + No Capture License（MITNC-1.1）](LICENSE)（Copyright © 2026 Heliumqwq）；该协议为 source-available（非 OSI 开源协议），完整条款见根目录 `LICENSE`，分发时须保留版权声明、许可全文与排除条款。
 2. `PCL.Core` 等上游目录使用 Apache License 2.0，详见根目录 `LICENSE-APACHE-2.0` 与 `PCL-Plus/LICENSE`。
 3. `Plain Craft Launcher 2/` 使用《PCL 分发有限许可》与《PCL 存储库合理使用指南》，详见 `PCL-Plus/Plain Craft Launcher 2/LICENCE`。
 4. 第三方组件（图标、字体、库等）版权归各自作者所有，详见 `PCL-Plus/Plain Craft Launcher 2/metadata.json`。
-5. 若本说明、MITNC-1.0 与上游许可证在具体文件上存在冲突，以对应上游许可证条款为准；MITNC-1.0 仅适用于 PCL+ 作者有权许可的新增部分。
+5. 若本说明、MITNC-1.1 与上游许可证在具体文件上存在冲突，以对应上游许可证条款为准；MITNC-1.1 仅适用于 PCL+ 作者有权许可的新增部分。
 6. PCL+ 是第三方修改版，请勿将其冒充为 PCL 官方版本，不用于倒卖或收费分发。
 
 ## 免责声明

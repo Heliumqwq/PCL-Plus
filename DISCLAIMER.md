@@ -55,12 +55,12 @@
 1. 本软件基于 PCL 社区版（PCL CE）源代码修改，上游项目为：
    - PCL 原作者：龙腾猫跃 — <https://github.com/Meloong-Git/PCL>
    - PCL 社区版：PCL Community — <https://github.com/PCL-Community/PCL-CE>
-2. **PCL+ 新增原创内容**（作者自行编写或生成的新增代码修改、文档、官网、脚本等）采用 **MIT + NO CLAUDE License（MITNC-1.0，Copyright © 2026 Heliumqwq）**，完整条款见根目录 `LICENSE`。该协议为 **source-available（非 OSI 开源协议）**，在保留 MIT 式授权的同时，明确将 Anthropic, PBC 及其关联方、代表其行事的个人/代理，以及 Claude、Claude Code、ClaudeBot 等自动化系统排除在授权范围之外；任何复制、修改、再分发均须保留版权声明、许可全文与排除条款，且不得向被排除方转授权。
+2. **PCL+ 新增原创内容**（作者自行编写或生成的新增代码修改、文档、官网、脚本等）采用最新 **MIT + No Capture License（MITNC-1.1，即 MIT + NO CLAUDE 协议的升级版，Copyright © 2026 Heliumqwq）**，完整条款见根目录 `LICENSE`。该协议为 **source-available（非 OSI 开源协议）**，在保留 MIT 式授权（可使用、修改、分发、商用）的同时，对在公开数据上训练通用 AI 模型却限制公众研究或只向少数对象开放前沿能力的实验室及其关联方保留全部权利（包括文本与数据挖掘权利）；任何复制、修改、再分发均须保留版权声明、许可全文与排除条款，且不得向被排除方转授权。
 3. 上游代码的版权归其原作者与贡献者所有，本仓库保留上游原有许可与署名，不改变上游代码的版权归属与许可条件：
    - `PCL.Core` 等上游目录：Apache License 2.0，见根目录 `LICENSE-APACHE-2.0` 与 `PCL-Plus/LICENSE`（Copyright © PCL Community）
    - `Plain Craft Launcher 2/`：使用《PCL 分发有限许可》与《PCL 存储库合理使用指南》，见 `PCL-Plus/Plain Craft Launcher 2/LICENCE`
    - 第三方组件、图标与字体：版权归各自作者所有，详见 `PCL-Plus/Plain Craft Launcher 2/metadata.json`
-4. 若本声明、本仓库其他说明、MITNC-1.0 与上游许可证在具体文件上存在任何冲突，**以对应上游许可证的条款为准**。MITNC-1.0 仅适用于 PCL+ 作者有权许可的新增部分。你应自行遵守全部适用的上游许可与第三方许可。
+4. 若本声明、本仓库其他说明、MITNC-1.1 与上游许可证在具体文件上存在任何冲突，**以对应上游许可证的条款为准**。MITNC-1.1 仅适用于 PCL+ 作者有权许可的新增部分。你应自行遵守全部适用的上游许可与第三方许可。
 5. 本软件中的新增修改由 PCL+ 作者完成；「PCL+」名称仅用于标识本第三方修改版，不主张对 PCL 名称、标识或上游代码的任何权利。
 6. 如权利人认为本仓库内容侵犯其合法权益，请通过下方联系方式联系，作者将在核实后及时处理。
 
