@@ -1,0 +1,78 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsAi"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
+            <local:MyCard Margin="0,15" Title="AI 助手+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="参考方块盒子与小众启动器的 AI 助手：可接入本机 Ollama（无需 Key）或任意 OpenAI 兼容接口（DeepSeek、OpenRouter、SiliconFlow 等），结合当前实例脱敏后的 latest.log、崩溃报告与模组清单提问排障。配置仅保存在本机 PCL\AI\config.json，不会写入日志、不会自动上传任何文件；不配置接口也可离线使用普通工具。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.4*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="服务类型" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboProvider" Height="28" DropDownWidthSync="False" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="模型名称" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextModel" Height="28" Text="qwen2.5:7b" HintText="例如 qwen2.5:7b / deepseek-chat" />
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.5*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="接口地址" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextBaseUrl" Height="28" Text="http://127.0.0.1:11434" Margin="0,0,20,0"
+                                         HintText="Ollama: http://127.0.0.1:11434；OpenAI: https://api.openai.com/v1" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="API Key" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextApiKey" Height="28" HintText="本地 Ollama 可留空" />
+                    </Grid>
+                    <local:MyCheckBox x:Name="CheckAttach" Height="22" Margin="0,0,0,10"
+                                      Text="附带当前实例的脱敏诊断（latest.log 末尾、最近崩溃报告、模组清单）" />
+                    <WrapPanel ItemHeight="50" Margin="0,0,0,4">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSaveConfig" Margin="0,0,15,15"
+                                        Text="保存配置" Click="BtnSaveConfig_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnTest" Margin="0,0,15,15"
+                                        Text="测试连接" Click="BtnTest_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRefreshContext" Margin="0,0,15,15"
+                                        Text="刷新实例诊断" Click="BtnRefreshContext_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabConfigStatus" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,0,0,8" Text="尚未发送请求。" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="对话">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock x:Name="LabContext" FontSize="12.5" Opacity="0.78" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <Border Background="#14000000" CornerRadius="4" Height="340" Margin="0,0,0,10"
+                            BorderBrush="#22000000" BorderThickness="1">
+                        <local:MyScrollViewer x:Name="ScrollChat" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="PanChat" Margin="10" />
+                        </local:MyScrollViewer>
+                    </Border>
+                    <local:MyTextBox x:Name="TextInput" Height="84" AcceptsReturn="True" TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HintText="输入问题，例如：帮我分析这次崩溃的原因 / 哪些模组可能冲突 / 如何优化帧率" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSend" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="发送" Click="BtnSend_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnStop" Margin="0,0,15,15"
+                                        Text="停止" Click="BtnStop_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyReply" Margin="0,0,15,15"
+                                        Text="复制最后回复" Click="BtnCopyReply_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnClear" Margin="0,0,15,15"
+                                        Text="清空对话" Click="BtnClear_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

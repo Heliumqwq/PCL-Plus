@@ -1,0 +1,76 @@
+# PCL+ 全量差异清单（截至 1.12.1）
+
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.12.1
+每条给出「功能 — 实现方式」；标注「+」的是原版已有功能的增强版，其余为本改版新增。
+
+---
+
+## 1. 启动器本体、界面与设置
+
+- 改名 PCL+、窗口标题描边、独立关于页、更新源指向 127.0.0.1 — 修改 `metadata.json`、窗口标题与资源、版本检查地址。
+- 停用启动器自动更新与全部遥测上报，恢复社区版被限制的下载与安装功能 — 网络调用与设置项开关改造；更新相关设置保留。
+- 彩色主题：静态 / 动态彩色主题与「彩虹（静态）」「彩虹（动态）」，色相跨度、彩度、流动速度可调且全部免费 — 主题配置项 + 画刷 / 动画渲染层（`PageSetupUI` 彩虹面板）。
+- 界面布局预设：工具页左栏按用途分为 7 个分类，提供简洁 / 标准 / 完整 / 创作者 / 模组玩家五种预设 — `Modules/ModLayoutPresets.cs` + `PageToolsLeft.ApplyLayout()` + 设置页「界面布局预设」卡片 + `Config.Preference.LayoutPreset`。
+- 无边框全屏（默认关闭，游戏窗口出现后铺满显示器）— 窗口样式与 `ModGameWindow`。
+- 输入法卡顿优化（自动检测聊天框、可切换键盘或拦截输入、默认关闭、游戏内 F6 手动切换）— `Modules/ModImeGuard.cs` 窗口消息钩子。
+- 关闭 Minecraft 增强：多开时每个窗口独立关闭按钮，左键请求游戏正常退出、右键强制结束该进程 — 窗口枚举 + `ModLaunch.mcLaunchProcess` 控制。
+- 鼠标滚轮区域保护：鼠标位于模组依赖图或种子查找区域时滚轮只缩放内容、不带动页面 — `Controls/MyScrollViewer.cs` 新增 `IgnoreMouseWheel` 附加属性与 `PreviewMouseWheel` 处理。
+- 界面规格统一：新增按钮统一样式（MinWidth=140、Padding=13,0），下拉框与单行输入框高度统一 28 — 全局样式与各页 XAML 规范化。
+- 启动器设置备份与还原（`config.v1.yml` 打包、还原前自动留 `.bak`）— `PageSetupLauncherMisc`。
+- 功能隐藏体系：设置中可隐藏主页面与子页面，并支持临时「全部显示」— `Config.Preference.Hide` + `PageSetupUI.HiddenRefresh()`（工具页改为调用 `ApplyLayout()` 统一处理）。
+
+## 2. 节日彩蛋
+
+- 圣诞帽展示（仅 12 月 24、25 日）— `Modules/ModChristmasHat.cs` 在「启动」分类皮肤头像上叠加像素圣诞帽，纯界面装饰，不改皮肤文件、缓存与游戏内外观。
+- 10 月 20 日彩蛋：当天禁用 MC 本体下载（整合包仍可获取本体以外文件），版本页改为红色空状态卡片「今天是10月20日......」— `Modules/Minecraft/ModOctober20EasterEgg.cs` + `PageDownloadClient`。
+- 第二个彩蛋：「千万别点加入一个彩蛋」按钮，用默认浏览器打开指定 B 站链接 — `PageSetupLauncherMisc`。
+
+## 3. 登录、皮肤与外观
+
+- 正版 / 第三方 / 离线登录切换，离线登录页新增「第三方登录」直达入口 — `Modules/Minecraft/ProfileUi.cs` 登录页路由。
+- 3D 皮肤预览全面修复：正交相机按宽高比自适应取景、纹理最近邻 16× 预放大保持锐利、修正各面 / 底面 UV 与身体四肢位置、第二层皮肤按规范膨胀为真实 3D 外层、披风 10×16 自肩部垂挂并微倾、Alex 细臂 UV 与体型自动检测、旧版 64×32 左右肢体镜像、默认 Steve（内置 `Images/Skins/Steve.png`）、单文件损坏时回退默认皮肤 / 无披风 — `Modules/Minecraft/ModPlayerRender.cs` 重写坐标与材质。
+- 皮肤衣柜+：多套皮肤与披风搭配本地保存、重命名、删除、一键切换、体型选择、拖放导入 PNG、3D 预览与资源释放 — `Modules/Minecraft/ModWardrobe.cs` + `Pages/PageTools/PageToolsWardrobe.xaml(.cs)`。
+- 离线账号披风+：官方风格预设生成、自定义披风上传与格式尺寸校验、按离线账号保存与清除 — `Modules/Minecraft/ModCapeLibrary.cs`（披风库已并入皮肤衣柜+）。
+- 皮肤+：头像导出（含第二层叠加）与皮肤情况检查 — `Pages/PageLaunch/MySkin.xaml.cs`。
+- 皮肤编辑+（1.11.0）：64×64 像素画布绘制，左键画笔 / 右键橡皮 / 油漆桶 / 吸管、24 色调色板与自定义 HEX、一次拖动合并为一步撤销重做、部件参考框与坐标取色提示、实时 3D 预览（Steve / Alex，拖动旋转）、载入 64×64 或旧版 64×32 PNG、另存 PNG、保存到衣柜+或应用到当前离线账号 — `Modules/ModSkinEditor.cs` + `Pages/PageTools/PageToolsSkinEditor.xaml(.cs)`。
+
+## 4. 下载与内容工具
+
+- 资源多选批量下载（按资源类型自动选择保存目录）、下载源测速与一键切换更快的镜像、CurseForge 指纹碰撞双重校验、Modrinth 按 SHA1 反查更新 — 下载列表多选队列、HTTP 延迟探测、哈希校验。
+- 投影预览：`.litematic` / `.schem` 的 2D 逐层俯瞰与 3D 叠加预览（拖动旋转、滚轮缩放、层滑块、逐层显示）、方块总数 / 种类 / 统计列表、结构转投影（实验）— `Modules/ModSchematic.cs` 解析 NBT + WriteableBitmap 渲染 + `PageToolsSchematic`。
+- 投影蓝图兼容性检查：对照当前实例 mods 的 fabric/quilt 模组 ID、Forge/NeoForge modId 与 assets/data 命名空间，列出已匹配 / 缺失命名空间、方块数与代表方块 — `Modules/ModSchematicCompat.cs`（扫描 jar 内 fabric.mod.json、mods.toml）。
+- 种子查找：生物群系底图、史莱姆区块、结构与要塞定位、图层开关、缩放平移、Chunk Base 快捷跳转 — `Modules/ModSeedMap.cs`。
+- 存档预览：主世界 / 下界 / 末地三维地表预览（读取 region 区块，section Y 按有符号解析避免负层排到顶层）、加载失败重试与维度切换 — `Modules/ModSavePreview.cs`。
+- 游戏日志：最近 / 实时跟随 latest.log、WARN/ERROR 过滤与关键词、内置翻译与释义（社区常用叫法，无需 API Key）、启动耗时估算、启动时间线（2–600 秒停顿点及其前后日志）— `Pages/PageTools/PageToolsLog.xaml(.cs)` + `Modules/ModLogTranslator.cs`。
+- 回放查看：ReplayMod / Flashback 回放列表、详情、导入与快捷观看 — `Modules/ModReplayLibrary.cs`。
+- 开发者编辑：NBT 树与文本配置编辑，保存前自动备份并回读校验 — `Modules/ModNbt.cs`、`Modules/ModNbtWriter.cs` + `Pages/PageTools/PageToolsDev`。
+- Java 管理+：Temurin 版本查询与选择、清华镜像优先 / 官方回退下载、SHA-256 校验、解压与验证进度、可取消、设为默认与卸载；另有 Java 环境体检与残留 java 进程清理 — `Modules/Minecraft/ModJavaInstaller.cs` + `Pages/PageTools/PageToolsJava`。
+- 文字生成+：渐变色文字生成、多色标、格式开关（粗 / 斜 / 下划线 / 删除线 / 混淆）、字符间距、原生预览与一键复制，输出含原版十六进制、插件格式、经典 16 色与 JSON 文本组件 — `Modules/ModTextGenerator.cs`。
+- 配方查询+（1.10.1）：离线解析实例 mods 与客户端 jar 的合成 / 熔炼 / 高炉 / 烟熏 / 营火 / 切石 / 锻造配方、items 标签（含嵌套标签）与 zh_cn 名称，支持中文名或 ID 搜索、列出配方、展开合成树（按产出数量向上取整、跳过拆解型配方、循环与深度保护）、汇总基础材料 — `Modules/ModRecipe.cs` + `Pages/PageTools/PageToolsRecipe`。
+- 启动器迁移+（1.10.2）：自动探测 Prism / MultiMC / HMCL 与常见 `.minecraft` 目录，识别版本与 Fabric / Quilt / Forge / NeoForge / OptiFine 加载器并统计体积；一键安全复制到当前 versions 目录（自动重名后缀、版本 JSON 的 id 与 jar 名同步改名、跳过 libraries / assets / cache、失败清理半成品、源目录只读不动）— `Modules/ModLauncherImport.cs` + `Pages/PageTools/PageToolsImport`。
+- 诊断包+：收集启动器日志、实例日志与崩溃报告、模组与资源清单并自动脱敏（用户目录、启动器路径、用户名、邮箱、IPv4、令牌、UUID），导出 zip 到 `PCL\Diagnostics` — `Modules/ModDiagnostics.cs` + `Pages/PageTools/PageToolsDiag`。
+- 网页工具导航：25 个常用 MC 站点分类整理、站内搜索与一键打开 — `Pages/PageTools/PageToolsWeb`。
+- 鼠标连点器（1.12.1）：普通连点器，频率每秒 1–50 次可选、左键 / 右键可选、点击计数与运行时长、F8 全局热键开始 / 停止，仅发送鼠标事件 — `Modules/ModAutoClicker.cs` + `Pages/PageTools/PageToolsClicker`。
+
+## 5. 实例、模组与资源管理
+
+- 实例工具家族：实例备份与还原、存档备份、实例克隆（自动修正 jar/json 名称与 id）、体积分析、实例配置对比、完整性检查、重复文件哈希检测、配置文件浏览 / 搜索 / 语法检查 / 一致性检查、启动参数导出、存档体积与信息汇总 — `Pages/PageTools/PageToolsInstance`、`Pages/PageTools/PageToolsCreator`、`ModFolder` 等。
+- 模组家族：依赖树、依赖缺失检查、依赖思维导图（可拖动节点、空白平移、滚轮缩放 0.4–2.5、搜索高亮、缺失 / 重复 / 冲突检测、Mermaid 导出）、模组图标墙、JAR 内容速览、模组文件名规范化、批量更新（旧版移入 `PCL\Backups\ModsOld`）、更新检查、补齐缺失前置（二次确认）、Markdown 清单导出 — `Modules/ModModGraph.cs`、`ModJarInJar`、`ModLocalComp` + `Pages/PageTools/PageToolsModMap`。
+- 崩溃与体检家族：崩溃报告摘要、20 类崩溃成因诊断、日志体检、自定义检查规则、一键体检 / 一键修复、综合体检报告（Markdown）— `Modules/Minecraft/CrashAnalysis`、`Pages/PageTools/PageToolsTest`。
+- 资源包 / 数据包家族：格式修正（适配 1.21.9 起的 min_format / max_format 与 26.x）、结构校验、优先级合并、解包、加载顺序解析、格式分布、贴图冲突、尺寸批量纠正、灰度与 2 倍放大、语言文件对比、材质预览、数据包打包、原版资源提取、资源包 / 数据包一键打包 — 本地 zip / JSON / NBT 读写，集中在 `Pages/PageTools/PageToolsCreator`。
+- 截图家族：缩略图墙、按月份归档、截图打包、截图设为启动器背景+（安全复制到 `PCL\Pictures`、避免重名覆盖、立即切换并加入背景池，原图保留）— `Modules/ModScreenshotBackground.cs` + `PageInstanceScreenshot`。
+- 服务器与开服家族：延迟测试与排序、servers.dat 导出与 Markdown 表格、局域网地址与端口占用检测、开服文件生成（eula / server.properties / start.bat 与官方服务端 jar）、服务端配置编辑（端口 / 玩家数 / 视距 / 正版验证 / MOTD）、MOTD 生成器 — 网络与配置读写。
+- 性能与启动：性能参数预设（G1 / ZGC / Aikar）、内存上限、启动耗时与 `.log.gz` 归档日志支持、下载源自动选择、日志清理留档、文件按「年-月」归档、重复文件备份、配置快照对比与配置基线 — 启动器加载器与实例工具扩展。
+- 运行监控+（1.11.3）：游戏由 PCL+ 启动运行时每秒采样进程，显示 CPU（按逻辑处理器归一化）、工作集 / 私有内存、线程与句柄数、运行时长与峰值，并统计 latest.log 最近 128 KB 的 WARN / ERROR 行数，可复制运行报告 — `Modules/ModInstanceMonitor.cs` + `Pages/PageTools/PageToolsMonitor`。
+- 基岩版启动+（1.11.4）：只读查询 Windows 应用包检测已安装的基岩版正式版 / 预览版，通过 `explorer.exe shell:AppsFolder\AUMID` 启动，可打开微软商店页面与基岩版存档目录（`LocalState\minecraftWorlds`）或复制启动命令 — `Modules/ModBedrockLauncher.cs` + `Pages/PageTools/PageToolsBedrock`。
+
+## 6. AI、扩展与外部集成
+
+- AI 助手+（1.11.1）：接入本机 Ollama 或任意 OpenAI 兼容接口，自动附带当前实例脱敏后的 latest.log 末尾、最近崩溃报告与模组清单进行排障问答；配置与对话历史仅存本机 `PCL\AI` — `Modules/ModAiAssistant.cs` + `Pages/PageTools/PageToolsAi`。
+- MCP 服务+（1.11.2）：仅监听 127.0.0.1 的 MCP（Streamable HTTP）服务，支持 initialize / tools/list / tools/call，向外部 AI 客户端只读提供启动器状态、实例列表、实例摘要、模组清单、latest.log 末尾与最新崩溃报告；可配置端口与 Bearer 令牌并一键复制客户端配置 — `Modules/ModMcpServer.cs` + `Pages/PageTools/PageToolsMcp`。
+- 插件系统：`.pclplugin` / JSON 单插件与 zip 多插件包（递归扫描 `PCL\Plugins`）、图标提取、批量导入、分享包导出、`.disabled` 启停、冲突提示、静态索引源与更新、源可用性探测、SHA-256 校验、权限声明、多源优先级、`index.json` 导出 — `Modules/ModPlugin.cs`、`Modules/ModPluginSource.cs`，纯 JSON 声明式、不执行代码。
+
+## 7. 工程约定
+
+- 每个功能独立版本号发布，成品保留在 `dist/PCL+ <版本>.exe`，并同步保存该版本完整源码快照 `sources/PCL+ <版本>-source.zip` 与 SHA-256 清单（`sources/README.md`）— 项目约定。
+- 四语言（zh-CN / zh-TW / en-US / en-GB）版本说明统一维护在 `Update.CommunityNotice.Body`。

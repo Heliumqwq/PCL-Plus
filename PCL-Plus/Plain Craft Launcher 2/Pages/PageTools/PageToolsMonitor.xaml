@@ -1,0 +1,60 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsMonitor"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
+            <local:MyCard Margin="0,15" Title="实例运行监控+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="参考方块盒子的实例级性能监控：当游戏由 PCL+ 启动并运行时，每秒对游戏进程采样一次，显示 CPU 占用（按逻辑处理器数归一化）、工作集与私有内存、线程与句柄数、运行时长与峰值，并统计最新日志中的 WARN / ERROR 行数。只读读取系统进程计数器，不注入、不修改游戏。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <TextBlock x:Name="LabInstance" FontSize="12.5" Opacity="0.78" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <TextBlock x:Name="LabStatus" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap" Margin="0,0,0,12"
+                               Text="尚未开始监控。请先通过 PCL+ 启动游戏。" />
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="26" />
+                            <RowDefinition Height="26" />
+                            <RowDefinition Height="26" />
+                            <RowDefinition Height="26" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="CPU 占用" Margin="0,0,25,0" Opacity="0.8" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="LabCpu" VerticalAlignment="Center" FontFamily="Consolas" FontSize="12.5" Text="-" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Text="工作集内存" Margin="0,0,25,0" Opacity="0.8" />
+                        <TextBlock Grid.Row="0" Grid.Column="3" x:Name="LabWorkingSet" VerticalAlignment="Center" FontFamily="Consolas" FontSize="12.5" Text="-" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="私有内存" Margin="0,0,25,0" Opacity="0.8" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="LabPrivate" VerticalAlignment="Center" FontFamily="Consolas" FontSize="12.5" Text="-" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Text="线程 / 句柄" Margin="0,0,25,0" Opacity="0.8" />
+                        <TextBlock Grid.Row="1" Grid.Column="3" x:Name="LabThreads" VerticalAlignment="Center" FontFamily="Consolas" FontSize="12.5" Text="-" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="运行时长" Margin="0,0,25,0" Opacity="0.8" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="LabElapsed" VerticalAlignment="Center" FontFamily="Consolas" FontSize="12.5" Text="-" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" Text="峰值 CPU / 内存" Margin="0,0,25,0" Opacity="0.8" />
+                        <TextBlock Grid.Row="2" Grid.Column="3" x:Name="LabPeak" VerticalAlignment="Center" FontFamily="Consolas" FontSize="12.5" Text="-" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="latest.log" Margin="0,0,25,0" Opacity="0.8" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" x:Name="LabLog" VerticalAlignment="Center" FontFamily="Consolas" FontSize="12.5" Text="-" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSample" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="立即采样" Click="BtnSample_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopy" Margin="0,0,15,15"
+                                        Text="复制运行报告" Click="BtnCopy_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnReset" Margin="0,0,15,15"
+                                        Text="重置统计" Click="BtnReset_Click" />
+                    </WrapPanel>
+                    <TextBlock Text="最近采样（每秒一条，保留最近 14 条）" FontSize="12.5" Opacity="0.7" Margin="0,0,0,6" />
+                    <Border Background="#14000000" CornerRadius="4" Padding="12,10" BorderBrush="#22000000" BorderThickness="1">
+                        <TextBlock x:Name="LabHistory" FontFamily="Consolas" FontSize="12" Opacity="0.88" TextWrapping="Wrap"
+                                   Text="（暂无采样记录）" />
+                    </Border>
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

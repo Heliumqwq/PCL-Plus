@@ -1,0 +1,118 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsWardrobe"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
+            <local:MyCard Margin="0,15" Title="皮肤衣柜+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把多套皮肤与披风搭配保存在本地并随时切换。预览使用原生 3D 渲染，兼容 64×64 皮肤的第二层（3D 皮肤层）与披风；选择文件后先预览，确认无误再保存为搭配。应用到离线账号会写入该账号的本地皮肤与披风文件。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="搭配名称" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextOutfitName" Height="28" Text="新搭配" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="体型" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="3" x:Name="ComboModel" Height="28" DropDownWidthSync="False" />
+                    </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="28" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="皮肤文件" Margin="0,0,25,0" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="LabSkinPath" VerticalAlignment="Center" FontSize="12" Opacity="0.75" Text="未选择（默认使用当前离线账号皮肤）" TextTrimming="CharacterEllipsis" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Row="0" Grid.Column="2" x:Name="BtnPickSkin" Text="选择皮肤" Click="BtnPickSkin_Click" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="披风文件" Margin="0,0,25,0" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="LabCapePath" VerticalAlignment="Center" FontSize="12" Opacity="0.75" Text="未选择（可留空，表示无披风）" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal">
+                            <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPickCape" Text="选择披风" Margin="0,0,10,0" Click="BtnPickCape_Click" />
+                            <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRemoveCape" Text="移除" Click="BtnRemoveCape_Click" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="LabProfile" FontSize="12.5" Opacity="0.78" Margin="0,0,0,8" Text="当前账号：未选择" />
+                    <WrapPanel>
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSave" Text="保存为搭配" ColorType="Highlight" Margin="0,0,15,15" Click="BtnSave_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnApplyCurrent" Text="应用当前文件到账号" Margin="0,0,15,15" Click="BtnApplyCurrent_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLoadCurrent" Text="载入账号当前形象" Margin="0,0,15,15" Click="BtnLoadCurrent_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnUpdateSelected" Text="更新选中搭配" Margin="0,0,15,15" Click="BtnUpdateSelected_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRefresh" Text="刷新" Margin="0,0,15,15" Click="BtnRefresh_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="披风库+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="内置官方风格披风预设（本地绘制，不联网），也可上传自己的 64×32 / 64×64 PNG。选中披风会立即用于上方预览，可直接保存为搭配或应用到当前离线账号。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="当前披风" Margin="0,0,25,0" />
+                        <TextBlock Grid.Column="1" x:Name="LabCapeStatus" VerticalAlignment="Center" FontSize="12.5" Opacity="0.8" Text="未设置" TextTrimming="CharacterEllipsis" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="2" x:Name="BtnUploadCape" Text="上传自定义披风" Margin="0,0,15,0" Click="BtnUploadCape_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="3" x:Name="BtnClearCape" Text="清除账号披风" Click="BtnClearCape_Click" />
+                    </Grid>
+                    <TextBlock Text="官方风格预设" FontSize="12.5" Opacity="0.85" Margin="0,0,0,6" />
+                    <WrapPanel x:Name="PanCapePresets" Margin="0,0,0,12" />
+                    <TextBlock Text="披风库" FontSize="12.5" Opacity="0.85" Margin="0,0,0,6" />
+                    <StackPanel x:Name="PanCapeList" Margin="0,0,0,4" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="已保存的搭配">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="点击搭配可载入预览；「应用」会把皮肤与披风写入当前离线账号。"
+                               FontSize="12.5" Opacity="0.7" Margin="0,0,0,10" />
+                    <StackPanel x:Name="PanOutfits" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="3D 预览">
+                <StackPanel Margin="25,40,25,20">
+                    <Border Background="#CC0A0A10" CornerRadius="4" Height="380" Margin="0,0,0,10" Cursor="SizeAll"
+                            AllowDrop="True" Drop="PreviewBorder_Drop" DragOver="PreviewBorder_DragOver"
+                            MouseLeftButtonDown="View3D_MouseDown" MouseLeftButtonUp="View3D_MouseUp" MouseMove="View3D_MouseMove">
+                        <Viewport3D x:Name="View3D" RenderOptions.EdgeMode="Aliased" SnapsToDevicePixels="True"
+                                    UseLayoutRounding="True" LostMouseCapture="View3D_LostMouseCapture">
+                            <Viewport3D.Camera>
+                                <!-- 正交相机：像素行不透视变形，Width 由代码按预览区宽高比自适应，模型始终居中完整显示 -->
+                                <OrthographicCamera x:Name="CamPreview" Position="0,16,60" LookDirection="0,0,-1"
+                                                    UpDirection="0,1,0" Width="104" NearPlaneDistance="1"
+                                                    FarPlaneDistance="200" />
+                            </Viewport3D.Camera>
+                            <ModelVisual3D>
+                                <ModelVisual3D.Content>
+                                    <AmbientLight Color="#E0E0E0" />
+                                </ModelVisual3D.Content>
+                            </ModelVisual3D>
+                            <ModelVisual3D x:Name="PlayerVisual" />
+                            <ModelVisual3D>
+                                <ModelVisual3D.Content>
+                                    <DirectionalLight Color="#303030" Direction="0.25,-0.55,-0.8" />
+                                </ModelVisual3D.Content>
+                            </ModelVisual3D>
+                        </Viewport3D>
+                    </Border>
+                    <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnResetView" Text="复位视角" Margin="0,0,0,10" Click="BtnResetView_Click" />
+                    <TextBlock x:Name="LabPreviewInfo" FontSize="12.5" Opacity="0.72" TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

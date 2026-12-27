@@ -1,0 +1,22 @@
+# PCL+ 各版本源代码快照
+
+约定：每次发布新版本时，同时在 `sources/` 保存该版本完整源代码压缩包（包含 `PCL-Plus/` 解决方案源码，排除 `bin`、`obj` 等构建产物），文件名格式 `PCL+ <版本号>-source.zip`。
+
+| 版本 | 成品 | 源码快照 | 成品 SHA-256 | 源码 SHA-256 |
+|---|---|---|---|---|
+| 1.9.6 | `dist/PCL+ 1.9.6.exe` | `sources/PCL+ 1.9.6-source.zip` | `12f585dc8525888c198bf410bac526daee4169375a61471e54b09c62ba395d15` | `d680f8b905c8c97b05f9ce3d30176804450a5af45da87421e24f4b2e154a4562` |
+| 1.9.7 | `dist/PCL+ 1.9.7.exe` | `sources/PCL+ 1.9.7-source.zip` | `9d80afbb73d119d960be9632433c9a9fd521657da2d86ccc14b7d655221fee7c` | `5d67875d0c945735fbf5aeab01a2e658e1659207b18305d9e9b11be325e6d2a9` |
+| 1.9.8 | `dist/PCL+ 1.9.8.exe` | `sources/PCL+ 1.9.8-source.zip` | `04ab02e7fabd04ae03830cf000f1d057c7459ff0e4ba0657c233729d3e8f0913` | `d61f604a3dd932349dea48685d67fa4fef7059d2c46aa5368e342e8de5e0470f` |
+| 1.9.9 | `dist/PCL+ 1.9.9.exe` | `sources/PCL+ 1.9.9-source.zip` | `578f97f88bd61a2d7060aeb73670438a9f1692ea1ff1cc4658471324e4a62806` | `d0147ad9627f95f37a3f707b733c2958d747bf93948b4730c0d8c951f02cc386` |
+| 1.10.0 | `dist/PCL+ 1.10.0.exe` | `sources/PCL+ 1.10.0-source.zip` | `8db8dc69a61e65fc2c804a835c7948227688053026bc9e4a0360372269c4fed6` | `7cea67e8393fde3c01569d58ccddfbff636e8a2aca25dccfe38c0e5a05ec9337` |
+| 1.10.1 | `dist/PCL+ 1.10.1.exe` | `sources/PCL+ 1.10.1-source.zip` | `40fd1acc38b22e02940861e52d7e92663aabecb1e782440282389bfadc147a00` | `98e3b3f036b152670ed121f3b4d809b31812679d2fd4a6773083e8724203b890` |
+| 1.10.2 | `dist/PCL+ 1.10.2.exe` | `sources/PCL+ 1.10.2-source.zip` | `19a48198f722f08808d527d04aa09a650e53317ff5d0df2f490d01fc989e74b7` | `3a4e5338143018ae26651dae1c3c30818fd5557828658c11bc31ea0a774d2130` |
+| 1.11.0 | `dist/PCL+ 1.11.0.exe` | `sources/PCL+ 1.11.0-source.zip` | `9cb2d18b1b958a61e65bd01fa4dc2497a01615e4df4c1ee426dd44b893eefcf4` | `c454cab7f5ee45f49280ae5562335e8f2bfabb7a3e5d9a0c1f998ebcf7e2ad2f` |
+| 1.11.1 | `dist/PCL+ 1.11.1.exe` | `sources/PCL+ 1.11.1-source.zip` | `788ea368133ac1f9a9ef88e0cab2ce6cea52fe80bb4984fa7251d6032195ad85` | `090716fd22b8bee071cb6f94fbf43af0c25456a7ad4365a0adb96ba2a8267d3d` |
+| 1.11.2 | `dist/PCL+ 1.11.2.exe` | `sources/PCL+ 1.11.2-source.zip` | `a4caf48947c18de3bcb036d7b126f390ee7c01241c388a6de7f6f069fc4eb6a0` | `a55e11e79f57b94e0816de2a156f9a9d8a66ba9d491882800cb380464be581a9` |
+| 1.11.3 | `dist/PCL+ 1.11.3.exe` | `sources/PCL+ 1.11.3-source.zip` | `a4981c6d1e8ed21f69873e0fd408cb459361652bfea407dadbe56af7dbcfd460` | `84fe0e58be3210dea8f3ab67be2e5bb91f269df8407f167983965b20b0d01aaa` |
+| 1.11.4 | `dist/PCL+ 1.11.4.exe` | `sources/PCL+ 1.11.4-source.zip` | `5147d1c4aa0cdc06c4e8453f110c1045781aaaf9503c6a3a2a8a9c8fbd17f937` | `337c78bb8e057d7cccd312c2d67962ef077fbeaa010957695e002133641c016e` |
+| 1.12.0 | `dist/PCL+ 1.12.0.exe` | `sources/PCL+ 1.12.0-source.zip` | `bef39f2c15620d231cdd318fb4170ded5e2e411f40a989b07a19928df601fe62` | `dd3ba85386e290928176f23911ed6c8d8e3fed0d0896500c6f8cfe1b4701090e` |
+| 1.12.1 | `dist/PCL+ 1.12.1.exe` | `sources/PCL+ 1.12.1-source.zip` | `dc0edfeff3c396f91774cde0cb5c7f8df02a83b78bc94de2f6113614f0134298` | `270fc8b209fd40c9ab1f0d3f968dfed6097d9e63b02a5c383ddb559360a141f8` |
+
+说明：1.9.6 之前的历史版本仅保留了可执行文件，未在本次规则建立前单独保存对应源码快照；此后每个版本（1.9.6 起）均按上述约定同步归档源码。

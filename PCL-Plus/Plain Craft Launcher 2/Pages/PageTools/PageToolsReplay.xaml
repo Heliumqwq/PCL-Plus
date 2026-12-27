@@ -1,0 +1,53 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsReplay"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="回放快捷查看（ReplayMod / Flashback）">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="汇总当前实例 replay_recordings 目录中的 ReplayMod 回放（.mcpr）与 flashback/replays 目录中的 Flashback 回放（也支持 config/flashbacksettings.json 配置的自定义目录），直接读取时长、录制时间、游戏版本、世界/服务器与玩家等元数据，并可一键定位文件或导入外部回放。启动器不内置回放播放器：实际观看需要实例已安装 ReplayMod 或 Flashback，启动后在游戏内打开对应的回放查看器即可看到这里列出的文件。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <TextBlock x:Name="LabInstance" FontFamily="Consolas" FontSize="12" Opacity="0.78" TextWrapping="Wrap"
+                               Margin="0,0,0,10" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRefresh" Margin="0,0,12,12" ColorType="Highlight"
+                                        Text="刷新回放列表" Click="BtnRefresh_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLaunch" Margin="0,0,12,12" Text="启动当前实例去观看"
+                                        Click="BtnLaunch_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenRm" Margin="0,0,12,12" Text="打开 ReplayMod 文件夹"
+                                        Click="BtnOpenRm_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenFb" Margin="0,0,12,12" Text="打开 Flashback 文件夹"
+                                        Click="BtnOpenFb_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBrowse" Margin="0,0,12,12" Text="浏览外部回放文件…"
+                                        Click="BtnBrowse_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnImport" Margin="0,0,12,12" Text="导入外部回放到实例…"
+                                        Click="BtnImport_Click" />
+                    </WrapPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="回放文件" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboReplay" Height="28" DropDownWidthSync="False" Margin="0,0,12,0" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="2" x:Name="BtnCopyPath" Text="复制路径" Margin="0,0,10,0"
+                                        Click="BtnCopyPath_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="3" x:Name="BtnOpenLocation" Text="打开所在位置"
+                                        Click="BtnOpenLocation_Click" />
+                    </Grid>
+                    <Border CornerRadius="4" Background="{DynamicResource ColorBrushToolTip}" Padding="14,10" Margin="0,0,0,12">
+                        <TextBlock x:Name="LabDetail" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                                   LineHeight="20" Text="正在读取回放列表……" />
+                    </Border>
+                    <TextBlock Text="全部回放" FontSize="13" FontWeight="Bold" Opacity="0.9" Margin="0,0,0,6" />
+                    <TextBlock x:Name="LabList" FontFamily="Consolas" FontSize="12" Opacity="0.86" TextWrapping="Wrap"
+                               LineHeight="19" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

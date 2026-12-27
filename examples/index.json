@@ -1,0 +1,23 @@
+{
+  "name": "PCL+ 示例插件源",
+  "plugins": [
+    {
+      "id": "example-pack",
+      "name": "示例插件（单文件）",
+      "version": "1.0.0",
+      "author": "PCL+",
+      "description": "切主题 + 加链接 + 加规则",
+      "url": "示例插件.pclplugin",
+      "sha256": "8B95B017181AA87FF6A2A63A7605EADB629C5813383036F4E2C94E984BC631C7"
+    },
+    {
+      "id": "demo-theme",
+      "name": "示例插件包（多插件）",
+      "version": "1.0.0",
+      "author": "PCL+",
+      "description": "一个 zip 内含主题/链接/规则三个插件",
+      "url": "示例插件包.zip",
+      "sha256": "C4187AEB42310BD114D5E0881FEFAB8DF77A97AA07C738970D4F0FC7A4304F72"
+    }
+  ]
+}

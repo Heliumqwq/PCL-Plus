@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<!-- 这个页面由 AI 生成，页面内容和发布决定由作者确认。 -->
+<html lang="zh-CN" data-ai-generated="true">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="AI-generated">
+<title>PCL+ — 基于PCL CE的个人改版</title>
+<meta name="description" content="PCL+是个人基于PCL社区版（PCL CE）改的启动器。作者是学生，代码由AI生成，bug可能很多，不保证维护">
+<style>
+  :root{
+    --fg:#16181d;
+    --fg2:#454b55;
+    --muted:#868d99;
+    --line:#e7e9ed;
+    --bg:#ffffff;
+    --bg2:#f7f8fa;
+    --accent:#2563eb;
+    --accent-bg:#edf2ff;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px;}
+
+  .site-header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(255,255,255,.88);
+    backdrop-filter:saturate(180%) blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{display:flex;align-items:center;justify-content:space-between;height:56px;gap:16px;}
+  .brand{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--fg);}
+  .brand:hover{text-decoration:none;}
+  .brand span{color:var(--accent);}
+  .nav{display:flex;gap:20px;}
+  .nav a{font-size:13.5px;color:var(--muted);}
+  .nav a:hover{color:var(--fg);text-decoration:none;}
+
+  .hero{padding:76px 0 60px;}
+  .eyebrow{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 14px;
+  }
+  h1{font-size:46px;line-height:1.1;letter-spacing:-.035em;margin:0 0 18px;font-weight:700;}
+  .lead{font-size:17px;line-height:1.75;color:var(--fg2);max-width:62ch;margin:0 0 30px;}
+  .actions{
+    display:flex;
+    flex-wrap:nowrap;
+    gap:10px;
+    margin-bottom:20px;
+  }
+  .btn{
+    display:inline-block;
+    padding:9px 16px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:500;
+    line-height:1.5;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--fg);
+    transition:background .15s,border-color .15s;
+    white-space:nowrap;
+    flex:0 0 auto;
+    letter-spacing:-.01em;
+  }
+  .btn:hover{background:var(--bg2);border-color:#d3d7de;text-decoration:none;}
+  .btn-primary{background:var(--fg);border-color:var(--fg);color:#fff;}
+  .btn-primary:hover{background:#000;border-color:#000;}
+  .meta{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0;}
+
+  .section{border-top:1px solid var(--line);padding:52px 0;scroll-margin-top:70px;}
+  h2{font-size:19px;letter-spacing:-.01em;margin:0 0 18px;font-weight:600;}
+  .prose p{color:var(--fg2);max-width:68ch;margin:0 0 14px;}
+  .prose p:last-child{margin-bottom:0;}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 40px;}
+  .item h3{font-size:14.5px;font-weight:600;margin:0 0 4px;}
+  .item p{font-size:14px;color:var(--fg2);margin:0;}
+
+  .change-group{margin-bottom:36px;}
+  .change-group:last-child{margin-bottom:0;}
+  .change-group h3{font-size:15px;font-weight:600;margin:0 0 10px;color:var(--fg);}
+  .change-group ul{margin:0;padding-left:20px;color:var(--fg2);font-size:14px;}
+  .change-group li{margin-bottom:6px;}
+
+  .declare-box{
+    padding:22px 24px;
+    border:1px solid #f0d58c;
+    border-radius:8px;
+    background:#fffbf0;
+  }
+  .declare-box p{
+    font-size:14px;
+    color:#5c4a1e;
+    margin:0 0 10px;
+    max-width:70ch;
+  }
+  .declare-box p:last-child{margin-bottom:0;}
+  .declare-box strong{color:#4a3a12;}
+
+  .dl-box{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;
+    padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);
+  }
+  .dl-title{margin:0 0 2px;font-family:var(--mono);font-size:14px;font-weight:600;}
+  .dl-sub{margin:0;font-size:13px;color:var(--muted);}
+  .note{font-size:13px;color:var(--muted);margin:16px 0 0;max-width:68ch;}
+  code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);padding:1px 5px;border-radius:4px;color:var(--fg2);}
+
+  .entry{padding:22px 0;border-top:1px solid var(--line);}
+  .entry:first-of-type{border-top:0;padding-top:0;}
+  .entry-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;}
+  .ver{font-family:var(--mono);font-size:13px;font-weight:600;background:var(--accent-bg);color:#1d4ed8;padding:1px 8px;border-radius:4px;}
+  .date{font-family:var(--mono);font-size:12.5px;color:var(--muted);}
+  .entry ul{margin:0;padding-left:20px;color:var(--fg2);font-size:14px;}
+  .entry li{margin-bottom:5px;}
+
+  .plain{margin:0;padding-left:20px;color:var(--fg2);font-size:14px;}
+  .plain li{margin-bottom:6px;}
+
+  details{border-bottom:1px solid var(--line);}
+  details:first-of-type{border-top:1px solid var(--line);}
+  summary{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding:15px 0;cursor:pointer;font-size:14.5px;font-weight:500;
+    list-style:none;
+  }
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:"+";font-family:var(--mono);color:var(--muted);font-size:16px;line-height:1;}
+  details[open] summary::after{content:"–";}
+  details p{margin:0 0 18px;font-size:14px;color:var(--fg2);max-width:68ch;}
+
+  .site-footer{border-top:1px solid var(--line);padding:36px 0 60px;}
+  .site-footer p{font-size:13px;color:var(--muted);margin:0 0 8px;}
+  .site-footer p:last-child{margin-bottom:0;}
+
+  .page-ai-note{
+    font-size:12px;
+    color:#9aa1ac;
+    margin-top:14px;
+  }
+
+  @media (max-width:640px){
+    .wrap{padding:0 12px;}
+    .hero{padding:52px 0 44px;}
+    h1{font-size:34px;}
+    .lead{font-size:16px;}
+    .grid{grid-template-columns:1fr;gap:22px;}
+    .section{padding:40px 0;}
+    .nav{gap:12px;}
+    .nav a{font-size:12.5px;}
+    .actions{gap:5px;}
+    .actions .btn{padding:7px 10px;font-size:13px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">PCL<span>+</span></a>
+    <nav class="nav">
+      <a href="#download">下载</a>
+      <a href="#faq">常见问题</a>
+      <a href="https://m.bilibili.com/space/3691011524004238?from=search" target="_blank" rel="noopener">B站</a>
+      <a href="https://github.com/Heliumqwq/PCL-Plus" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Unofficial · 基于PCL CE</p>
+      <h1>PCL+</h1>
+      <p class="lead">
+        其实很早我就想做一个PCL改版了，但我不懂编程，空有想法没有实践。后来AI写代码很强了，
+        就把攒了很久的想法一次性都做了进去，加了一些原版没有的功能和bug。准确地说，
+        它不是PCL2的改版，而是基于<strong>PCL社区版（PCL CE）</strong>改的
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#download">下载Windows版</a>
+        <a class="btn" href="#changes">看看改动说明</a>
+        <a class="btn" href="#changelog">查看更新日志</a>
+      </div>
+      <p class="meta">v1.12.1 · 2026-12-27 · Windows 10 / 11 (x64) · 24.8 MB</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>声明</h2>
+      <div class="declare-box">
+        <p>
+          作者只是一个<strong>学生</strong>，可能会因为学业问题<strong>暂停或放弃维护</strong>这个启动器。
+          说实话，发布三个月后自动弃坑这种事完全有可能，不保证及时更新！
+        </p>
+        <p>
+          代码是AI生成的，作者也看不懂，<strong>bug可能很多，而且可能很离谱</strong>。
+          万一出了bug误删了重要文件，<strong>我不会负责</strong>，用之前请自己做好备份
+        </p>
+        <p>
+          这是一个个人完全零基础开发者用许愿式编程做的自用启动器。
+          <strong>我完全不会编程，除了写个hello world基本是一点都不会</strong>。
+          这个项目基本上是用workbuddy内置的deepseekV4.1flash制作的，由于是国内模型，
+          所以你知道的，效果不是很好，bug一堆，很多功能没达到预期就上线了。
+          觉得还行就发布了，仅此而已。如果你想要稳定维护的版本，请直接下载原版使用
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap prose">
+      <h2>这是什么</h2>
+      <p>
+        说到底，这就是一个我自己在用的启动器。PCL CE本身已经把PCL2里一些毛病修过了，
+        我在它上面又改了一层，加了些原版和CE都没有的功能，比如启动前检查环境、
+        下载队列能暂停、崩溃日志打包，都是我自己用着需要才做的
+      </p>
+      <p>
+        说实话我编程水平一般，代码都是AI生成的，我完全看不懂。能跑起来主要是靠它帮着补，
+        所以这个项目更像是「一个玩家改着玩的东西」，不是正经产品。
+        如果你觉得PCL CE原版够用，那继续用原版就行，不用换
+      </p>
+      <p>
+        只有Windows版，没有账号系统，没有云同步，也没有联机大厅。
+        这些不是做不了，是我确实不需要，也不打算加
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="changes">
+    <div class="wrap">
+      <h2>改动说明</h2>
+      <p class="note" style="margin-top:0;margin-bottom:26px;">
+        说实话改动比我想象的多，下面按大类挑了一些写，完整的差异清单见 <a href="https://github.com/Heliumqwq/PCL-Plus/blob/main/deliverables/PCL%2B%20全量差异清单.md" target="_blank" rel="noopener">GitHub 上的全量差异清单</a>
+      </p>
+
+      <div class="change-group">
+        <h3>启动器本体、界面与设置</h3>
+        <ul>
+          <li>改名PCL+，停用自动更新和遥测上报，更新源改到本地</li>
+          <li>彩色主题，静态和动态都有，色相、彩度、速度可调，全部免费</li>
+          <li>界面布局预设，简洁/标准/完整/创作者/模组玩家五种</li>
+          <li>输入法卡顿优化，默认关闭，游戏内F6手动切换</li>
+          <li>启动器设置备份与还原，还原前自动留一份.bak</li>
+        </ul>
+      </div>
+
+      <div class="change-group">
+        <h3>登录、皮肤与外观</h3>
+        <ul>
+          <li>3D皮肤预览重写：正交相机、16×预放大、第二层皮肤、披风、Alex细臂都处理了</li>
+          <li>皮肤衣柜+：多套皮肤和披风本地保存、重命名、一键切换、拖放导入PNG</li>
+          <li>离线账号披风+：预设生成和自定义上传</li>
+          <li>皮肤编辑+：64×64画布、画笔橡皮油漆桶吸管、24色调色板、实时3D预览</li>
+        </ul>
+      </div>
+
+      <div class="change-group">
+        <h3>下载与内容工具</h3>
+        <ul>
+          <li>资源多选批量下载，自动选目录，下载源测速和一键切换</li>
+          <li>投影预览：litematic和schem的2D逐层和3D叠加预览</li>
+          <li>种子查找：生物群系底图、史莱姆区块、结构与要塞定位</li>
+          <li>存档预览：主世界、下界、末地三维地表预览</li>
+          <li>游戏日志：实时跟随、WARN/ERROR过滤、内置翻译、启动时间线</li>
+          <li>Java管理+：Temurin版本查询、镜像下载、SHA-256校验、设为默认</li>
+          <li>启动器迁移+：探测Prism/MultiMC/HMCL，一键安全复制到当前versions目录</li>
+          <li>诊断包+：收集日志和崩溃报告，自动脱敏后打包导出</li>
+          <li>鼠标连点器：频率1-50次每秒，F8全局热键，只发送鼠标事件</li>
+        </ul>
+      </div>
+
+      <div class="change-group">
+        <h3>实例、模组与资源管理</h3>
+        <ul>
+          <li>实例备份还原、克隆、体积分析、完整性检查、配置对比</li>
+          <li>模组依赖树、思维导图、依赖缺失检查、批量更新、Markdown清单</li>
+          <li>崩溃报告摘要和20类成因诊断，一键体检和修复</li>
+          <li>资源包数据包格式修正、结构校验、优先级合并、贴图冲突检测</li>
+          <li>截图缩略图墙、按月份归档，截图设为启动器背景+</li>
+          <li>服务器延迟测试、局域网端口检测、开服文件生成、MOTD生成器</li>
+          <li>运行监控+：CPU、内存、线程、句柄、运行时长、WARN/ERROR统计</li>
+          <li>基岩版启动+：检测已安装的正式版和预览版，一键启动</li>
+        </ul>
+      </div>
+
+      <div class="change-group">
+        <h3>AI、扩展与外部集成</h3>
+        <ul>
+          <li>AI助手+：接本机Ollama或任意OpenAI兼容接口，自动附带脱敏日志做排障问答</li>
+          <li>MCP服务+：仅监听127.0.0.1的只读服务，向外部AI客户端提供启动器状态和日志</li>
+          <li>插件系统：.pclplugin和JSON单插件，zip多插件包，纯声明式，不执行代码</li>
+        </ul>
+      </div>
+
+      <p class="note" style="margin-top:28px;">
+        另外，我还在PCL+里加入了一些原版没有、公告没写的彩蛋
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="download">
+    <div class="wrap">
+      <h2>下载</h2>
+      <div class="dl-box">
+        <div>
+          <p class="dl-title">PCL+ v1.12.1</p>
+          <p class="dl-sub">Windows 10 / 11 · x64 · 24.8 MB · 2026-12-27</p>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/Heliumqwq/PCL-Plus/releases/download/v1.12.1/PCL%2B%201.12.1.exe">下载 .exe</a>
+      </div>
+      <p class="note">
+        需要旧版本？<a href="https://github.com/Heliumqwq/PCL-Plus/releases" target="_blank" rel="noopener">GitHub Releases</a> 收录了全部 83 个版本（v1.2.1 – v1.12.1），v1.9.6 起同时附带完整源码快照。
+      </p>
+      <p class="note">
+        成品 SHA-256：<code>dc0edfeff3c396f91774cde0cb5c7f8df02a83b78bc94de2f6113614f0134298</code>（全部版本的校验值见 <a href="https://github.com/Heliumqwq/PCL-Plus/blob/main/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>）
+      </p>
+      <p class="note">
+        第一次运行可能被SmartScreen拦一下，点「更多信息 → 仍要运行」就行。
+        说实话没买代码签名证书，个人项目也买不起，属于正常现象
+      </p>
+      <p class="note">
+        再次提醒：作者是学生，AI生成的代码，bug可能很多很离谱，万一误删重要文件不负责。
+        用之前请自己备份，要稳定版本请用原版
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="changelog">
+    <div class="wrap">
+      <h2>更新日志</h2>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.12.0</span>
+          <span class="date">2026-12-27</span>
+        </div>
+        <ul>
+          <li>加入界面布局预设，工具左栏按用途分为 7 个分类，提供简洁 / 标准 / 完整 / 创作者 / 模组玩家五种预设</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.12.1</span>
+          <span class="date">2026-12-27</span>
+        </div>
+        <ul>
+          <li>加入鼠标连点器，频率1-50次每秒，F8热键控制</li>
+          <li>修复彩蛋按钮在部分系统上打不开浏览器的问题</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.11.4</span>
+          <span class="date">2026-12-27</span>
+        </div>
+        <ul>
+          <li>加入基岩版启动+，检测已安装的正式版和预览版</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.11.3</span>
+          <span class="date">2026-12-27</span>
+        </div>
+        <ul>
+          <li>加入运行监控+，CPU、内存、线程、句柄每秒采样</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.11.2</span>
+          <span class="date">2026-12-27</span>
+        </div>
+        <ul>
+          <li>加入MCP服务+，只读向外部AI客户端提供启动器状态</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.11.1</span>
+          <span class="date">2026-12-27</span>
+        </div>
+        <ul>
+          <li>加入AI助手+，接本机Ollama或OpenAI兼容接口</li>
+        </ul>
+      </div>
+
+      <p class="note" style="margin-top:22px;">
+        以上仅列出近期版本，<a href="https://github.com/Heliumqwq/PCL-Plus/blob/main/CHANGELOG.md" target="_blank" rel="noopener">查看完整更新日志（v1.2.1 – v1.12.1）</a>；
+        全部 83 个历史版本与源码快照见 <a href="https://github.com/Heliumqwq/PCL-Plus/releases" target="_blank" rel="noopener">GitHub Releases</a>。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>已知问题</h2>
+      <ul class="plain">
+        <li>便携模式在含中文的路径下偶尔写入失败，先放到纯英文路径里用</li>
+        <li>使用OptiFine的1.12.2及更早版本时，隔离目录可能识别错误，手动改回即可</li>
+        <li>只有Windows，没有别的版本，也不打算做</li>
+        <li>PCL CE更新之后，我这边得重新合一遍改动，中间可能有一两周没跟上</li>
+        <li>有些改得比较糙的地方还没细测，如果你遇到奇怪的bug，直接提Issue就行</li>
+        <li>AI生成的代码可能有很离谱的bug，用之前务必自己备份重要数据</li>
+        <li>不能保证及时更新，可能因为学业问题暂停或放弃维护</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <h2>常见问题</h2>
+
+      <details>
+        <summary>和PCL2、PCL CE是什么关系？</summary>
+        <p>
+          PCL2是龙腾猫跃做的，PCL CE是社区维护的一个分支版本，我这个PCL+是在CE基础上改的。
+          和原作者、和CE的维护者都没什么关系，也没得到谁认可。
+          CE更新之后我会尽量同步，但只是尽量，不保证
+        </p>
+      </details>
+
+      <details>
+        <summary>为什么不是基于PCL2原版改的？</summary>
+        <p>
+          说实话是省事。CE已经把原版里不少问题修过了，我直接在上面改，能少写很多。
+          而且CE的代码结构对我来说更好读一点
+        </p>
+      </details>
+
+      <details>
+        <summary>收费吗？有广告吗？</summary>
+        <p>
+          不收费，不放广告，不做统计上报。说实话本来就是自用的东西，放出来是觉得可能有人也用得上。
+          想要功能就去Issues提，能做的我会做，但不保证什么时候做
+        </p>
+      </details>
+
+      <details>
+        <summary>支持macOS或Linux吗？</summary>
+        <p>
+          不支持。PCL CE本身是Windows程序，这个改版也一样
+        </p>
+      </details>
+
+      <details>
+        <summary>会不会动我的账号？</summary>
+        <p>
+          不会。只读写自己的配置目录，登录走微软官方OAuth，启动器不保存密码，也不会把任何东西传出去。
+          我也没那个能力做别的
+        </p>
+      </details>
+
+      <details>
+        <summary>代码质量怎么样？</summary>
+        <p>
+          说实话，代码全都是AI生成的，我完全看不懂。bug可能很多，而且可能很离谱。
+          你要是发现问题，直接说，我可能会改，但如果我学业忙不过来，可能就一直放着了
+        </p>
+      </details>
+
+      <details>
+        <summary>会一直更新吗？</summary>
+        <p>
+          不能保证。作者是学生，可能会因为学业问题暂停或放弃维护，甚至可能发布三个月后自动弃坑。
+          如果你需要稳定维护的版本，建议下载别的启动器使用
+        </p>
+      </details>
+
+      <details>
+        <summary>会不会误删我的文件？</summary>
+        <p>
+          说实话，AI生成的代码，bug可能很离谱，作者也没法保证不会出问题。
+          万一因为bug误删了重要文件，我不会负责。
+          用之前请务必自己备份重要数据，不放心就别用
+        </p>
+      </details>
+
+      <details>
+        <summary>怎么卸载？</summary>
+        <p>
+          在PCL+里找到「停止使用PCL+」这个选项，点一下就会清除所有数据。
+          然后删掉exe和同目录的PCL文件夹就行。不写注册表，不往系统目录塞东西
+        </p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>PCL+是我个人基于PCL社区版（PCL CE）改的，不是官方版本。和PCL2原作者（龙腾猫跃）、PCL CE维护者以及Mojang均无关</p>
+    <p>反馈：<a href="https://github.com/Heliumqwq/PCL-Plus/issues" target="_blank" rel="noopener">GitHub Issues</a> · 邮件偶尔看：<a href="mailto:1689862477@qq.com">1689862477@qq.com</a> · B站：<a href="https://m.bilibili.com/space/3691011524004238?from=search" target="_blank" rel="noopener">我的B站主页</a></p>
+    <p>作者是学生，可能因学业暂停或放弃维护。代码由AI生成，bug可能很多很离谱，误删重要文件不负责，用前请备份。要稳定版本请用原版</p>
+    <p>没有统计，没有广告，就是个自用改版。仓库与全部历史版本：<a href="https://github.com/Heliumqwq/PCL-Plus" target="_blank" rel="noopener">GitHub</a></p>
+    <p class="page-ai-note">这个页面也是AI生成的：内容由我确认，代码和排版由AI完成</p>
+  </div>
+</footer>
+
+</body>
+</html>

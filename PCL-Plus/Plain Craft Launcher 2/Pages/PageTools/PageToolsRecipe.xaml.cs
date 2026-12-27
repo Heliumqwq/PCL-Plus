@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+
+namespace PCL;
+
+/// <summary>配方查询+：离线读取实例配方、中文搜索并展开合成树。</summary>
+public partial class PageToolsRecipe
+{
+    private RecipeBook? _book;
+    private Task<RecipeBook?>? _loadTask;
+    private readonly List<string> _resultIds = [];
+    private bool _loading;
+
+    public PageToolsRecipe()
+    {
+        InitializeComponent();
+        PageEnter += _OnPageEnter;
+    }
+
+    private void _OnPageEnter()
+    {
+        _RefreshInstanceInfo();
+        if (_book is null && !_loading)
+            _ = EnsureBookAsync();
+    }
+
+    private void _RefreshInstanceInfo()
+    {
+        var instance = ModInstanceList.McMcInstanceSelected;
+        LabInstance.Text = instance is null
+            ? "当前未选择实例：请先在启动页选择一个实例，再进入本页读取配方。"
+            : $"当前实例：{instance.Name}　实例目录：{instance.PathIndie}";
+    }
+
+    private async Task<RecipeBook?> EnsureBookAsync()
+    {
+        if (_book is not null) return _book;
+        if (_loadTask is not null) return await _loadTask;
+
+        var instance = ModInstanceList.McMcInstanceSelected;
+        if (instance is null)
+        {
+            LabStatus.Text = "未选择实例，无法读取配方。";
+            return null;
+        }
+
+        _loading = true;
+        BtnSearch.IsEnabled = false;
+        BtnTree.IsEnabled = false;
+        BtnReload.IsEnabled = false;
+        LabStatus.Text = "正在读取实例配方与物品名称……（首次读取客户端 jar 可能需要几秒）";
+
+        var instanceDir = instance.PathInstance;
+        var indieDir = instance.PathIndie;
+        var mcRoot = ModFolder.mcFolderSelected;
+
+        _loadTask = Task.Run(() =>
+        {
+            var jars = RecipeBook.CollectInstanceJars(instanceDir, indieDir, mcRoot);
+            if (jars.Count == 0) return (RecipeBook?)null;
+            return RecipeBook.Load(jars);
+        });
+
+        try
+        {
+            var book = await _loadTask;
+            _book = book;
+            if (book is null)
+            {
+                LabStatus.Text = "没有找到可读取的 jar（实例目录与 mods 目录均为空）。";
+            }
+            else
+            {
+                var nameCount = book.Recipes.Count(r => !string.IsNullOrEmpty(book.DisplayName(r.Result)));
+                LabStatus.Text =
+                    $"已读取 {book.LoadedJars.Count} 个 jar：{book.Recipes.Count} 条配方，{book.Names.Count} 条中文名称（其中 {nameCount} 条配方有中文产物名）。" +
+                    (book.Warnings.Count > 0 ? $"\n跳过 {book.Warnings.Count} 个无法读取的 jar：{string.Join("；", book.Warnings.Take(3))}" : "");
+            }
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Recipe] 读取配方失败", ModBase.LogLevel.Debug);
+            LabStatus.Text = "读取配方失败：" + ex.Message;
+            _loadTask = null;
+        }
+        finally
+        {
+            _loading = false;
+            BtnSearch.IsEnabled = true;
+            BtnTree.IsEnabled = true;
+            BtnReload.IsEnabled = true;
+        }
+
+        return _book;
+    }
+
+    private async void BtnSearch_Click(object sender, MouseButtonEventArgs e)
+    {
+        await SearchAsync();
+    }
+
+    private async void BtnTree_Click(object sender, MouseButtonEventArgs e)
+    {
+        await BuildTreeAsync();
+    }
+
+    private void BtnReload_Click(object sender, MouseButtonEventArgs e)
+    {
+        _book = null;
+        _loadTask = null;
+        ComboResult.Items.Clear();
+        _resultIds.Clear();
+        LabRecipes.Text = "已清除缓存，请点击「搜索配方」重新读取。";
+        LabTree.Text = "";
+        _RefreshInstanceInfo();
+        _ = EnsureBookAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        var query = (TextQuery.Text ?? "").Trim();
+        if (query.Length == 0)
+        {
+            HintService.Hint("请输入要查询的物品名称或 ID。", HintType.Info);
+            return;
+        }
+
+        var book = await EnsureBookAsync();
+        if (book is null) return;
+
+        var recipes = book.Search(query, 80);
+        _resultIds.Clear();
+        ComboResult.Items.Clear();
+
+        if (recipes.Count == 0)
+        {
+            LabRecipes.Text = $"没有找到与「{query}」匹配的配方。\n可尝试：钻石镐 / diamond / plank / 熔炉 / stick；带 #标签 可反查使用某标签的配方。";
+            LabTree.Text = "";
+            return;
+        }
+
+        // 产物去重作为合成树候选
+        foreach (var id in recipes.Select(r => r.Result).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var name = book.DisplayName(id);
+            _resultIds.Add(id);
+            ComboResult.Items.Add(new MyComboBoxItem { Content = string.IsNullOrEmpty(name) ? id : $"{name} [{id}]" });
+        }
+
+        ComboResult.SelectedIndex = 0;
+
+        LabRecipes.Text = string.Join("\n", recipes.Select((r, i) =>
+        {
+            var name = book.DisplayName(r.Result);
+            var title = string.IsNullOrEmpty(name) ? r.Result : $"{name} [{r.Result}]";
+            var ings = r.Ingredients.Count == 0
+                ? "    （材料无法解析）"
+                : string.Join("\n", r.Ingredients.Select(ing => "    " + FormatIngredient(book, ing)));
+            return $"[{i + 1}] {title} ×{r.Count}  （{r.Type}，来源 {r.Source}）\n{ings}";
+        }));
+        LabTree.Text = "已列出配方。可在「选择产物」中挑选，再点击「展开合成树」。";
+    }
+
+    private static string FormatIngredient(RecipeBook book, RecipeIngredient ing)
+    {
+        var parts = ing.Options.Select(opt =>
+        {
+            if (opt.StartsWith("#"))
+            {
+                var items = book.ResolveTag(opt);
+                var preview = items.Take(4).Select(x => book.DisplayName(x) is { Length: > 0 } n ? n : x);
+                var more = items.Count > 4 ? $" 等 {items.Count} 种" : "";
+                return $"{opt}（{string.Join(" / ", preview)}{more}）";
+            }
+
+            var name = book.DisplayName(opt);
+            return string.IsNullOrEmpty(name) ? opt : $"{name} [{opt}]";
+        });
+        var text = string.Join(" / ", parts);
+        return ing.Count > 1 ? $"{text} ×{ing.Count}" : text;
+    }
+
+    private async Task BuildTreeAsync()
+    {
+        var book = await EnsureBookAsync();
+        if (book is null) return;
+
+        string itemId;
+        if (_resultIds.Count > 0 && ComboResult.SelectedIndex >= 0 && ComboResult.SelectedIndex < _resultIds.Count)
+        {
+            itemId = _resultIds[ComboResult.SelectedIndex];
+        }
+        else
+        {
+            var query = (TextQuery.Text ?? "").Trim();
+            if (query.Length == 0)
+            {
+                HintService.Hint("请先搜索并选择产物，或直接输入物品 ID。", HintType.Info);
+                return;
+            }
+
+            // 直接输入中文名时先查一次
+            var matches = book.Search(query, 10);
+            if (matches.Count > 0)
+                itemId = matches[0].Result;
+            else
+                itemId = RecipeBook.NormalizeId(query);
+        }
+
+        var tree = book.BuildTree(itemId, 6);
+        LabTree.Text = tree.Text;
+        if (tree.Root?.Recipe is null && string.IsNullOrEmpty(book.DisplayName(itemId)) && book.GetRecipesFor(itemId).Count == 0)
+            HintService.Hint("没有找到该物品的配方，已显示基础材料。", HintType.Info);
+    }
+}

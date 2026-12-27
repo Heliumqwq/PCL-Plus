@@ -1,0 +1,148 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsSeed"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
+            <local:MyCard Margin="0,15" Title="种子查找器">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入世界种子即可查看生物群系、史莱姆区块与结构分布。功能与网页版种子地图对应：切换维度与版本、拖动平移、滚轮缩放、点击定位、图层开关，以及按距离查找最近的传送门、要塞、村庄、史莱姆区块等。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.2*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="种子" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextSeed" Height="28" Text="114514" Margin="0,0,20,0"
+                                         HintText="数字种子，或任意文本（按 Java 字符串哈希）" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="游戏版本" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="3" x:Name="ComboVersion" Height="28" DropDownWidthSync="False" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="维度" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="5" x:Name="ComboDimension" Height="28" DropDownWidthSync="False" />
+                    </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.4*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="中心 X" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextCenterX" Height="28" Text="0" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="中心 Z" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextCenterZ" Height="28" Text="0" Margin="0,0,20,0" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="4" x:Name="BtnLocate" Text="定位到坐标"
+                                        Click="BtnLocate_Click" />
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="缩放" Margin="0,0,25,0" />
+                        <local:MySlider Grid.Column="1" x:Name="SliderZoom" MaxValue="400" ValueByKey="100" Change="SliderZoom_Change" />
+                        <TextBlock Grid.Column="2" x:Name="LabScale" MinWidth="240" TextAlignment="Right" VerticalAlignment="Center"
+                                   FontSize="12.5" Opacity="0.75" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnGenerate" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="生成地图" Click="BtnGenerate_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSpawnCenter" Margin="0,0,15,15"
+                                        Text="以出生点为中心" Click="BtnSpawnCenter_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyPos" Margin="0,0,15,15"
+                                        Text="复制光标处坐标" Click="BtnCopyPos_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnChunkBase" Margin="0,0,15,15"
+                                        Text="在 Chunk Base 打开" Click="BtnChunkBase_Click"
+                                        ToolTip="参考 HMCL 世界管理：携带当前种子与坐标在浏览器打开 Chunk Base 种子地图" />
+                    </WrapPanel>
+                    <TextBlock Text="显示图层" FontSize="12.5" Opacity="0.7" Margin="0,2,0,6" />
+                    <WrapPanel x:Name="PanFeatures" Margin="0,0,0,10">
+                        <local:MyCheckBox x:Name="CheckSpawn" Text="世界出生点" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckSlime" Text="史莱姆区块" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckStronghold" Text="要塞" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckVillage" Text="村庄" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckOutpost" Text="掠夺者前哨站" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckDesertTemple" Text="沙漠神殿" Width="148" Height="22" Margin="0,0,0,6"
+                                          Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckJungleTemple" Text="丛林神庙" Width="148" Height="22" Margin="0,0,0,6"
+                                          Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckWitchHut" Text="女巫小屋" Width="148" Height="22" Margin="0,0,0,6"
+                                          Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckIgloo" Text="雪屋" Width="148" Height="22" Margin="0,0,0,6"
+                                          Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckMonument" Text="海底神殿" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckMansion" Text="林地府邸" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckRuinedPortal" Text="废弃传送门" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckOceanRuins" Text="海底废墟" Width="148" Height="22" Margin="0,0,0,6"
+                                          Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckShipwreck" Text="沉船" Width="148" Height="22" Margin="0,0,0,6"
+                                          Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckBuriedTreasure" Text="埋藏的宝藏" Width="148" Height="22" Margin="0,0,0,6"
+                                          Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckNetherFortress" Text="下界要塞" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckBastion" Text="堡垒遗迹" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                        <local:MyCheckBox x:Name="CheckEndCity" Text="末地城" Width="148" Height="22" Margin="0,0,0,6"
+                                          Checked="True" Change="Feature_Change" />
+                    </WrapPanel>
+                    <Border x:Name="PanMap" Height="470" CornerRadius="4" ClipToBounds="True"
+                            local:MyScrollViewer.IgnoreMouseWheel="True"
+                            Background="{DynamicResource ColorBrushToolTip}" Margin="0,0,0,8"
+                            MouseMove="PanMap_MouseMove" MouseLeave="PanMap_MouseLeave"
+                            MouseLeftButtonDown="PanMap_MouseDown" MouseLeftButtonUp="PanMap_MouseUp"
+                            PreviewMouseWheel="PanMap_MouseWheel" SizeChanged="PanMap_SizeChanged">
+                        <Grid>
+                            <Image x:Name="ImgMap" Stretch="Fill" IsHitTestVisible="False"
+                                   RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            <TextBlock x:Name="LabMapHint" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                       Margin="10,8,0,0" FontSize="12" Opacity="0.8" IsHitTestVisible="False" />
+                            <TextBlock x:Name="LabHover" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                       Margin="10,0,0,8" FontSize="12.5" FontFamily="Consolas" IsHitTestVisible="False" />
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="LabMapInfo" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,0,0,10" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="最近结构查找">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="以当前地图中心为起点，按直线距离查找最近的指定结构。史莱姆区块使用 Java 版原版判定公式精确计算；结构位置按区域散布规则推算，可用于快速定位与对照。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="查找目标" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboFind" Height="28" DropDownWidthSync="False" Margin="0,0,20,0" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="3" x:Name="BtnFind" Text="查找最近 5 个"
+                                        Click="BtnFind_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabFind" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未查找。" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

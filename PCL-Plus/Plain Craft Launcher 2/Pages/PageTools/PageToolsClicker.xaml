@@ -1,0 +1,55 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsClicker"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="鼠标连点器">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="一个普通的鼠标连点器：设定点击频率（每秒 1–50 次）与按键（左键 / 右键），开始后把鼠标移到目标位置即可连续点击；按 F8 可随时开始 / 停止。工具只发送鼠标点击事件，不模拟键盘、不读写任何文件，也不会向网络发送数据。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="点击频率" Margin="0,0,25,0" />
+                        <local:MySlider Grid.Column="1" x:Name="SliderFrequency" MaxValue="50" ValueByKey="1" Change="SliderFrequency_Change" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="每秒次数" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextFrequency" Height="28" Text="10"
+                                         TextChanged="TextFrequency_TextChanged" HintText="1–50" />
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.2*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="点击按键" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboButton" Height="28" DropDownWidthSync="False"
+                                          SelectionChanged="ComboButton_Change" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="热键" Margin="0,0,25,0" />
+                        <TextBlock Grid.Column="3" x:Name="LabHotkey" VerticalAlignment="Center" FontSize="12.5" Opacity="0.8"
+                                   Text="F8（全局开始 / 停止）" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnStart" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="开始连点" Click="BtnStart_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnStop" Margin="0,0,15,15"
+                                        Text="停止连点" Click="BtnStop_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnReset" Margin="0,0,15,15"
+                                        Text="清零计数" Click="BtnReset_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabStatus" FontFamily="Consolas" FontSize="12.5" Opacity="0.9"
+                               TextWrapping="Wrap" Margin="0,0,0,12" Text="状态：未开始" />
+                    <TextBlock Text="使用提示：开始后请把鼠标指针放到需要点击的位置；连点期间启动器不会抢占鼠标，若要停止可回到启动器点击「停止连点」或按 F8。部分游戏与后台程序对高频鼠标事件有检测与限制，请遵守目标程序的使用条款。"
+                               TextWrapping="Wrap" FontSize="12" Opacity="0.62" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

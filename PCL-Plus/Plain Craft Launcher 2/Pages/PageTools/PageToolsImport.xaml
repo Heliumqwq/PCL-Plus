@@ -1,0 +1,45 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsImport"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="启动器迁移+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="参考方块盒子 / MoLaunch 的跨启动器导入：只读扫描 Prism Launcher、MultiMC、HMCL 与常见 .minecraft 目录中的版本实例，把所选实例安全复制到当前 PCL+ 游戏目录的 versions 下（自动避开重名、同步版本 JSON 的 id）。不会移动或删除来源启动器的任何文件。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <TextBlock x:Name="LabCurrent" FontSize="12.5" Opacity="0.78" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <local:MyTextBox x:Name="TextRoots" Height="64" AcceptsReturn="True" TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto" IsReadOnly="True"
+                                     HintText="待扫描的其他启动器目录（每行一个）" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnScan" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="扫描实例" Click="BtnScan_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnAddRoot" Margin="0,0,15,15"
+                                        Text="添加目录" Click="BtnAddRoot_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnResetRoots" Margin="0,0,15,15"
+                                        Text="恢复自动探测" Click="BtnResetRoots_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnImport" Margin="0,0,15,15"
+                                        Text="导入所选实例" Click="BtnImport_Click" />
+                    </WrapPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="扫描到的实例" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboInstances" Height="28" DropDownWidthSync="False" />
+                    </Grid>
+                    <TextBlock x:Name="LabStatus" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,0,0,10" Text="尚未扫描。点击「扫描实例」查找其他启动器中的实例。" />
+                    <TextBlock x:Name="LabDetail" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <TextBlock Text="导入结果" FontSize="12.5" Opacity="0.7" Margin="0,0,0,6" />
+                    <TextBlock x:Name="LabResult" FontFamily="Consolas" FontSize="12" Opacity="0.88"
+                               TextWrapping="Wrap" Text="尚未导入。" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

@@ -1,0 +1,32 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsDiag"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="脱敏诊断包+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="参考 Modrinth App / XMCL 的排障思路：把启动器日志、当前实例游戏日志、崩溃报告、模组与资源包清单、配置文件名汇总成一个 zip，并在打包前自动替换用户名、用户目录路径、启动器路径、邮箱、IP、令牌与 UUID，方便安全地发到社区求助。只读收集，不会修改游戏文件；仅在 PCL\Diagnostics 下生成新压缩包。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <TextBlock x:Name="LabInstance" FontSize="12.5" Opacity="0.78" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <local:MyCheckBox x:Name="CheckIncludeOptions" Height="22" Margin="0,0,0,12"
+                                      Text="同时包含 options.txt（会先脱敏；不含账号令牌）" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExport" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="生成并导出诊断包" Click="BtnExport_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenFolder" Margin="0,0,15,15"
+                                        Text="打开诊断包目录" Click="BtnOpenFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopySummary" Margin="0,0,15,15"
+                                        Text="复制摘要" Click="BtnCopySummary_Click" />
+                    </WrapPanel>
+                    <TextBlock Text="脱敏规则：Windows / Linux 用户目录 → [USER]；启动器路径 → %PCL%；账号与系统用户名 → [USER]；邮箱 → [EMAIL]；IPv4（保留 127.0.0.1 / 0.0.0.0）→ [IP]；accessToken / password 等字段与 Bearer 值 → [SECRET]；GUID → [UUID]。"
+                               TextWrapping="Wrap" FontSize="12" Opacity="0.62" Margin="0,0,0,12" />
+                    <TextBlock Text="导出结果" FontSize="12.5" Opacity="0.7" Margin="0,0,0,6" />
+                    <TextBlock x:Name="LabResult" FontFamily="Consolas" FontSize="12" Opacity="0.88"
+                               TextWrapping="Wrap" Text="尚未导出。点击「生成并导出诊断包」开始。" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

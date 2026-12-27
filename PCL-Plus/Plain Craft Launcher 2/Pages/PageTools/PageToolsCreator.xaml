@@ -1,0 +1,233 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsCreator"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
+            <local:MyCard Margin="0,15" Title="原版资源提取">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="从当前实例的游戏本体（client jar）中提取原版资源，便于制作资源包、视频素材或进行二次创作。提取结果保存到 PCL\Creator 文件夹，不会修改游戏文件。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <TextBlock x:Name="LabInstanceInfo" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExtractTexture" Margin="0,0,15,15" Text="提取贴图"
+                                        ToolTip="assets/minecraft/textures" Click="BtnExtractTexture_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExtractSound" Margin="0,0,15,15" Text="提取音效"
+                                        ToolTip="assets/minecraft/sounds" Click="BtnExtractSound_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExtractLang" Margin="0,0,15,15" Text="提取语言文件"
+                                        ToolTip="assets/minecraft/lang" Click="BtnExtractLang_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenCreatorFolder" Margin="0,0,15,15" Text="打开输出文件夹"
+                                        Click="BtnOpenCreatorFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPreviewSound" Margin="0,0,15,15" Text="试听音效"
+                                        ToolTip="选择 .ogg / .wav / .mp3 文件试听" Click="BtnPreviewSound_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnStopSound" Margin="0,0,15,15" Text="停止播放"
+                                        Click="BtnStopSound_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabSoundInfo" FontSize="12" Opacity="0.6" Margin="0,10,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="资源包 / 数据包一键打包">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择一个已符合资源包结构的文件夹（顶层直接是 assets 或 data），自动写入 pack.mcmeta 并打包为 zip。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="描述" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextPackDesc" Height="28" Margin="0,0,20,0"
+                                         Text="PCL+ Resource Pack" HintText="pack.mcmeta 中的描述" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="格式版本" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextPackFormat" Height="28" Text="34"
+                                         HintText="pack_format，1.21 为 34，1.20 为 15，1.19 为 13，1.18 为 8" />
+                    </Grid>
+                    <TextBlock x:Name="LabPackOps" FontSize="12" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPackFolder" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="选择文件夹并打包" Click="BtnPackFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenPackFolder" Margin="0,0,15,15" Text="打开输出文件夹"
+                                        Click="BtnOpenPackFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPackIcon" Margin="0,0,15,15"
+                                        Text="生成 pack.png" ToolTip="把任意图片裁成 64×64 的资源包图标"
+                                        Click="BtnPackIcon_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnUnpackPack" Margin="0,0,15,15"
+                                        Text="解包资源包" ToolTip="把 zip 资源包解成文件夹，便于直接修改材质"
+                                        Click="BtnUnpackPack_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnValidatePack" Margin="0,0,15,15"
+                                        Text="校验资源包结构" ToolTip="检查 assets 与 pack.mcmeta 是否位于 zip 根目录"
+                                        Click="BtnValidatePack_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnMergePack" Margin="0,0,15,15"
+                                        Text="合并资源包" ToolTip="把两个资源包按优先级合并成一个"
+                                        Click="BtnMergePack_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPackDatapack" Margin="0,0,15,15"
+                                        Text="打包数据包" ToolTip="按数据包的 pack_format 表写入 pack.mcmeta 并打包"
+                                        Click="BtnPackDatapack_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="材质预览">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择一个资源包（zip 或文件夹），直接查看它覆盖了哪些贴图。用于确认材质包到底改了哪些图、有没有漏改。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPreviewZip" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="选择 zip 资源包" Click="BtnPreviewZip_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPreviewFolder" Margin="0,0,15,15"
+                                        Text="选择资源包文件夹" Click="BtnPreviewFolder_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabPreviewInfo" FontSize="12.5" Opacity="0.7" Margin="0,0,0,8" TextWrapping="Wrap" />
+                    <WrapPanel x:Name="PanTextures" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="贴图配色提取">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="从任意贴图或截图里提取主要配色，给出 HEX 值与占比，点击色块即可复制。做材质、做封面时用来统一色调很方便。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExtractPalette" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="选择图片提取配色" Click="BtnExtractPalette_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnNormalizeTextures" Margin="0,0,15,15"
+                                        Text="贴图尺寸批量纠正" ToolTip="把非 16 倍数的贴图缩放到最近的 16 倍数"
+                                        Click="BtnNormalizeTextures_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnGrayTextures" Margin="0,0,15,15"
+                                        Text="全部转为灰度" ToolTip="批量灰度化并备份原图" Click="BtnGrayTextures_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnUpscaleTextures" Margin="0,0,15,15"
+                                        Text="全部放大 2 倍" ToolTip="最近邻放大 2×，保持像素风" Click="BtnUpscaleTextures_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabPaletteInfo" FontSize="12.5" Opacity="0.7" Margin="0,0,0,8" TextWrapping="Wrap" />
+                    <WrapPanel x:Name="PanPalette" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="语言文件对比">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="对比两个语言文件（.json），列出待检文件缺少的键与多出的键，并提示 JSON 语法错误。翻译资源包时用来确认有没有漏翻。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLangCompare" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="选择基准与待检文件" Click="BtnLangCompare_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabLang" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="MC 文字图片生成器">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把文字渲染成 Minecraft 风格的图片。若当前实例可用，会直接使用游戏自带的位图字体（ascii.png），效果与原版一致。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <local:MyTextBox x:Name="TextGenInput" Height="28" Text="PCL+" HintText="输入要生成的文字" Margin="0,0,0,10" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="字色" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboGenColor" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="缩放" Margin="0,0,25,0" />
+                        <local:MySlider Grid.Column="3" x:Name="SliderGenScale" MaxValue="12" ValueByKey="1" />
+                    </Grid>
+                    <local:MyCheckBox x:Name="CheckGenShadow" Text="添加原版风格的阴影" Height="22" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnGenText" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="生成图片" Click="BtnGenText_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenTextFolder" Margin="0,0,15,15" Text="打开输出文件夹"
+                                        Click="BtnOpenTextFolder_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="命令生成器">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="按参数拼装常用命令，生成结果会自动复制到剪贴板。适用于数据包、命令方块与地图制作。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="命令类型" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboCmdType" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="目标选择器" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextCmdTarget" Height="28" Text="@p"
+                                         HintText="@p / @a / @s / 玩家名" />
+                    </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="物品 / 实体 ID" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextCmdId" Height="28" Margin="0,0,20,0"
+                                         Text="minecraft:stone" HintText="例如 minecraft:stone" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="数量" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextCmdCount" Height="28" Text="1" HintText="仅 give 生效" />
+                    </Grid>
+                    <local:MyTextBox x:Name="TextCmdExtra" Height="28" Margin="0,0,0,10"
+                                     HintText="附加参数：give 填 NBT（如 {Unbreakable:1b}），tellraw 填显示文字" />
+                    <TextBlock x:Name="LabCmdResult" TextWrapping="Wrap" FontSize="12.5" Opacity="0.85" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCmdGenerate" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="生成并复制" Click="BtnCmdGenerate_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCmdCopy" Margin="0,0,15,15" Text="复制结果" Click="BtnCmdCopy_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="皮肤渲染图">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把皮肤文件渲染成正面立绘，便于制作封面、头像或视频素材。支持 64×64 与 64×32 皮肤。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Height="220" CornerRadius="4"
+                                Background="{DynamicResource ColorBrushToolTip}" VerticalAlignment="Top">
+                            <Image x:Name="ImgSkinPreview" Stretch="Uniform" Margin="8" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                            <TextBlock Text="缩放" Margin="0,0,0,6" />
+                            <local:MySlider x:Name="SliderSkinScale" MaxValue="32" ValueByKey="1" Margin="0,0,0,14" />
+                            <WrapPanel ItemHeight="50">
+                                <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSkinPick" Margin="0,0,15,15" Text="选择皮肤"
+                                                Click="BtnSkinPick_Click" />
+                                <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSkinSave" Margin="0,0,15,15" Text="导出 PNG"
+                                                Click="BtnSkinSave_Click" />
+                                <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSkinAvatar" Margin="0,0,15,15" Text="导出头像"
+                                                ToolTip="把头部 8×8 区域放大导出" Click="BtnSkinAvatar_Click" />
+                                <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSkinCheck" Margin="0,0,15,15" Text="检查皮肤"
+                                                Click="BtnSkinCheck_Click" />
+                            </WrapPanel>
+                            <TextBlock x:Name="LabSkinInfo" FontSize="12" Opacity="0.6" Margin="0,10,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="颜色与格式代码">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="点击按钮即可复制对应的格式化代码，可直接用于告示牌、聊天栏、书与笔或服务器 MOTD。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel x:Name="PanColorChips" />
+                    <TextBlock Text="样式代码" FontSize="12.5" Opacity="0.7" Margin="0,6,0,8" />
+                    <WrapPanel x:Name="PanStyleChips" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

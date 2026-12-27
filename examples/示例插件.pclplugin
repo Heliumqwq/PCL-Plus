@@ -1,0 +1,31 @@
+{
+  "id": "pcl-plus-starter",
+  "name": "入门示例插件",
+  "version": "1.0.0",
+  "author": "PCL+",
+  "description": "演示插件能做的三件事：切主题、加网页工具链接、加检查规则。可随意修改。",
+  "theme": {
+    "colorMode": "Dark",
+    "color": "SkyBlue"
+  },
+  "links": [
+    {
+      "name": "MCMod 百科",
+      "url": "https://www.mcmod.cn/",
+      "desc": "中文模组资料",
+      "group": "插件提供"
+    },
+    {
+      "name": "Modrinth",
+      "url": "https://modrinth.com/",
+      "desc": "模组下载平台",
+      "group": "插件提供"
+    }
+  ],
+  "rules": [
+    {
+      "keyword": "optifine",
+      "advice": "OptiFine 与部分光影/模组存在兼容问题，可尝试移除后复现"
+    }
+  ]
+}

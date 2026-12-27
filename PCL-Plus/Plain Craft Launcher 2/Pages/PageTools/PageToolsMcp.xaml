@@ -1,0 +1,52 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsMcp"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
+            <local:MyCard Margin="0,15" Title="MCP 服务+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="参考 MCL 等小众启动器的外部工具集成思路：在启动器内开启一个仅监听本机 127.0.0.1 的 MCP（Model Context Protocol）服务，让 Claude、Cursor 等支持 HTTP MCP 的客户端读取启动器状态、实例列表、模组清单、最新日志与崩溃报告。所有工具均为只读，不会修改游戏文件；日志与崩溃文本返回前会自动脱敏令牌、邮箱与用户目录。页面关闭后服务继续运行，直到点击停止或退出启动器。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="监听端口" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextPort" Height="28" Text="39217" Margin="0,0,20,0"
+                                         HintText="1024-65535，仅绑定 127.0.0.1" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="访问令牌" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextToken" Height="28" HintText="留空表示不校验（仅建议本机单人使用）" />
+                    </Grid>
+                    <TextBlock Text="端点：POST http://127.0.0.1:端口/mcp　（JSON-RPC 2.0，支持 initialize / tools/list / tools/call；启用令牌时请求头需带 Authorization: Bearer 令牌）"
+                               TextWrapping="Wrap" FontSize="12" Opacity="0.65" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnStart" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="启动服务" Click="BtnStart_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnStop" Margin="0,0,15,15"
+                                        Text="停止服务" Click="BtnStop_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSave" Margin="0,0,15,15"
+                                        Text="保存设置" Click="BtnSave_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnNewToken" Margin="0,0,15,15"
+                                        Text="随机生成令牌" Click="BtnNewToken_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopy" Margin="0,0,15,15"
+                                        Text="复制客户端配置" Click="BtnCopy_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabStatus" FontFamily="Consolas" FontSize="12" Opacity="0.88"
+                               TextWrapping="Wrap" Margin="0,0,0,12" Text="服务未启动。" />
+                    <TextBlock Text="客户端配置（复制到支持 HTTP MCP 的客户端配置文件中）" FontSize="12.5" Opacity="0.7" Margin="0,0,0,6" />
+                    <Border Background="#14000000" CornerRadius="4" Padding="12,10" Margin="0,0,0,12" BorderBrush="#22000000" BorderThickness="1">
+                        <TextBlock x:Name="LabConfig" FontFamily="Consolas" FontSize="12" Opacity="0.9" TextWrapping="Wrap" />
+                    </Border>
+                    <TextBlock Text="可用的只读工具" FontSize="12.5" Opacity="0.7" Margin="0,0,0,6" />
+                    <TextBlock FontFamily="Consolas" FontSize="12" Opacity="0.85" TextWrapping="Wrap"
+                               Text="launcher_status　启动器版本、游戏目录、当前选中实例与实例总数&#x0a;list_instances　列出所有实例（名称、路径、模组数量、是否有日志）&#x0a;get_instance_info　实例摘要（版本 JSON、模组/存档/资源包数量）&#x0a;list_mods　实例 mods 目录中的文件名与大小&#x0a;tail_log　读取 logs/latest.log 末尾若干行（默认 80，最多 300，自动脱敏）&#x0a;get_crash_report　读取 crash-reports 中最新的崩溃报告（前 6000 字符，自动脱敏）" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

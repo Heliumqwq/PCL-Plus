@@ -1,0 +1,62 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsModMap"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="模组依赖思维导图">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="解析当前实例 mods 目录中每个模组的元数据（Fabric / Quilt / Forge / NeoForge / 旧版），把必需前置与可选前置画成思维导图：中间是总览，两侧是顶层模组，向外展开依赖。同时自动检测缺少前置、重复 ModID、不兼容声明与常见冲突组合。只读分析，不会修改任何文件。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <TextBlock x:Name="LabInstance" FontSize="12.5" Opacity="0.75" Margin="0,0,0,10" TextWrapping="Wrap" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnAnalyze" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="重新分析并生成导图" Click="BtnAnalyze_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyIssues" Margin="0,0,15,15"
+                                        Text="复制检查报告" Click="BtnCopyIssues_Click" />
+                        <local:MyCheckBox x:Name="CheckOptional" Text="在导图中包含可选依赖" Height="22" Margin="0,0,15,8"
+                                          Checked="True" Change="CheckOptional_Change" />
+                    </WrapPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="查找节点" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" Height="28" x:Name="TextSearch" HintText="输入 Mod 名称或 ModID" Margin="0,0,15,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSearch" Text="高亮并定位" Margin="0,0,15,0" Click="BtnSearch_Click" />
+                        <TextBlock Grid.Column="3" x:Name="LabSearch" VerticalAlignment="Center" FontSize="12.5" Opacity="0.75" />
+                    </Grid>
+                    <TextBlock x:Name="LabSummary" FontFamily="Consolas" FontSize="12.5" Opacity="0.9"
+                               TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <Border CornerRadius="4" Background="{DynamicResource ColorBrushToolTip}" Margin="0,0,0,10"
+                            local:MyScrollViewer.IgnoreMouseWheel="True"
+                            PreviewMouseWheel="MapArea_PreviewMouseWheel">
+                        <Grid>
+                            <local:MyScrollViewer x:Name="ScrollMap" Height="560" HorizontalScrollBarVisibility="Auto"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  local:MyScrollViewer.IgnoreMouseWheel="True">
+                                <Canvas x:Name="CanvasMindMap" Background="Transparent" HorizontalAlignment="Left"
+                                        VerticalAlignment="Top" />
+                            </local:MyScrollViewer>
+                            <TextBlock x:Name="LabMapEmpty" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       FontSize="13" Opacity="0.7" TextWrapping="Wrap" TextAlignment="Center"
+                                       Text="点击上方按钮开始分析当前实例的模组依赖。" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="图例：每个顶层模组使用一种分支颜色（左侧色条与连线）；加粗节点为顶层模组；虚线连接表示可选依赖；红色边框为缺失的前置；橙色圆点标记冲突或重复，红色圆点表示该模组还有缺失前置。最多绘制 120 个节点，超出时以问题列表与模组清单为准。"
+                               TextWrapping="Wrap" FontSize="12" Opacity="0.62" Margin="0,0,0,12" />
+                    <TextBlock Text="自动检查结果" FontSize="13" FontWeight="Bold" Opacity="0.9" Margin="0,4,0,6" />
+                    <TextBlock x:Name="LabIssues" FontFamily="Consolas" FontSize="12" Opacity="0.9"
+                               TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <TextBlock Text="已识别模组清单" FontSize="13" FontWeight="Bold" Opacity="0.9" Margin="0,4,0,6" />
+                    <TextBlock x:Name="LabMods" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

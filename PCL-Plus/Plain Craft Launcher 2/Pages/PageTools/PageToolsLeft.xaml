@@ -1,0 +1,271 @@
+﻿<local:MyPageLeft x:Class="PCL.PageToolsLeft"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                  xmlns:local="clr-namespace:PCL"
+                  mc:Ignorable="d">
+    <local:MyScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                          Style="{StaticResource ScrollViewerFullMargin}">
+        <StackPanel Orientation="Vertical" x:Name="PanItem" Margin="0,12,0,0">
+
+        <TextBlock Text="联机"
+                   Margin="13,5,5,3"
+                   Opacity="0.6" FontSize="12"
+                   x:Name="TextGameLinkCategory" />
+
+        <local:MyListItem x:Name="ItemGameLink"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="1"
+                          Check="PageCheck"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="{DynamicResource Tools.Left.Lobby}"
+                          LogoScale="0.85"
+                          SvgIcon="lucide/link-2">
+            <local:MyListItem.Buttons>
+                <x:Array Type="{x:Type local:MyIconButton}">
+                    <local:MyIconButton Tag="1"
+                                        ToolTip="{DynamicResource Common.Action.Refresh}"
+                                        ToolTipService.Placement="Right"
+                                        ToolTipService.InitialShowDelay="200"
+                                        ToolTipService.VerticalOffset="-1"
+                                        LogoScale="0.85"
+                                        Click="Refresh"
+                                        SvgIcon="lucide/refresh-cw" />
+                </x:Array>
+            </local:MyListItem.Buttons>
+        </local:MyListItem>
+
+        <TextBlock Text="游戏与实例"
+                   Margin="13,12,5,3"
+                   Opacity="0.6" FontSize="12"
+                   x:Name="TextInstanceCategory" />
+
+        <local:MyListItem x:Name="ItemInstanceTools"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="5"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="实例工具" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/file-archive" />
+        <local:MyListItem x:Name="ItemSaves"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="10"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="存档预览" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/box" />
+        <local:MyListItem x:Name="ItemJava"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="15"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="Java 管理" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/coffee" />
+        <local:MyListItem x:Name="ItemImport"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="21"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="启动器迁移+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/folder-input" />
+        <local:MyListItem x:Name="ItemMonitor"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="25"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="运行监控+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/gauge" />
+        <local:MyListItem x:Name="ItemBedrock"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="26"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="基岩版启动+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/package" />
+
+        <TextBlock Text="建造与探索"
+                   Margin="13,12,5,3"
+                   Opacity="0.6" FontSize="12"
+                   x:Name="TextBuildCategory" />
+
+        <local:MyListItem x:Name="ItemSeed"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="9"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="种子查找" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/earth" />
+        <local:MyListItem x:Name="ItemSchematic"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="8"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="投影预览" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/layers" />
+        <local:MyListItem x:Name="ItemRecipe"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="20"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="配方查询+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/book-marked" />
+
+        <TextBlock Text="创作与皮肤"
+                   Margin="13,12,5,3"
+                   Opacity="0.6" FontSize="12"
+                   x:Name="TextCreateCategory" />
+
+        <local:MyListItem x:Name="ItemCreator"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="4"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="创作者工具" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/palette" />
+        <local:MyListItem x:Name="ItemTextGen"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="16"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="文字生成+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/sparkles" />
+        <local:MyListItem x:Name="ItemSkinEditor"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="22"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="皮肤编辑+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/brush" />
+        <local:MyListItem x:Name="ItemWardrobe"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="18"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="皮肤衣柜+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/shirt" />
+
+        <TextBlock Text="模组与日志"
+                   Margin="13,12,5,3"
+                   Opacity="0.6" FontSize="12"
+                   x:Name="TextModLogCategory" />
+
+        <local:MyListItem x:Name="ItemModMap"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="11"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="模组依赖" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/git-pull-request-arrow" />
+        <local:MyListItem x:Name="ItemGameLog"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="12"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="游戏日志" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/scroll-text" />
+        <local:MyListItem x:Name="ItemDevEditor"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="13"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="开发者编辑" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/wrench" />
+        <local:MyListItem x:Name="ItemReplay"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="14"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="回放查看" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/play" />
+        <local:MyListItem x:Name="ItemDiag"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="19"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="诊断包+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/file-archive" />
+
+        <TextBlock Text="AI 与扩展"
+                   Margin="13,12,5,3"
+                   Opacity="0.6" FontSize="12"
+                   x:Name="TextExtCategory" />
+
+        <local:MyListItem x:Name="ItemAi"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="23"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="AI 助手+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/message-circle" />
+        <local:MyListItem x:Name="ItemMcp"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="24"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="MCP 服务+" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/server" />
+        <local:MyListItem x:Name="ItemPlugins"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="7"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="插件" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/puzzle" />
+        <local:MyListItem x:Name="ItemWebTools"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="6"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="网页工具" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/globe" />
+
+        <TextBlock Text="其他"
+                   Margin="13,12,5,3"
+                   Opacity="0.6" FontSize="12"
+                   x:Name="TextOtherCategory" />
+
+        <local:MyListItem x:Name="ItemTest"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="3"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="{DynamicResource Tools.Left.Utilities.Title}" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/tool-case" />
+
+        <local:MyListItem x:Name="ItemClicker"
+                          IsScaleAnimationEnabled="False"
+                          Type="RadioBox" Tag="27"
+                          MinPaddingRight="35" Height="36"
+                          VerticalAlignment="Top"
+                          Title="鼠标连点器" Check="PageCheck"
+                          LogoScale="0.9"
+                          SvgIcon="lucide/play" />
+
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageLeft>

@@ -1,0 +1,37 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsBedrock"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="基岩版启动+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="参考 PCL-Symbio-Edition 的基岩版支持思路：检测本机通过微软商店安装的 Minecraft 基岩版正式版与预览版（Windows 应用包信息，只读查询），通过 AppsFolder 协议一键启动，并可打开对应的微软商店页面与基岩版存档目录。不会修改已安装的游戏文件，也不会注入或绕过正版验证。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDetect" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="检测已安装版本" Click="BtnDetect_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLaunchRelease" Margin="0,0,15,15"
+                                        Text="启动正式版" Click="BtnLaunchRelease_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLaunchPreview" Margin="0,0,15,15"
+                                        Text="启动预览版" Click="BtnLaunchPreview_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnStore" Margin="0,0,15,15"
+                                        Text="打开微软商店" Click="BtnStore_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnWorlds" Margin="0,0,15,15"
+                                        Text="打开存档目录" Click="BtnWorlds_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopy" Margin="0,0,15,15"
+                                        Text="复制启动命令" Click="BtnCopy_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabStatus" FontFamily="Consolas" FontSize="12" Opacity="0.88"
+                               TextWrapping="Wrap" Margin="0,0,0,10" Text="正在检测本机安装的基岩版……" />
+                    <TextBlock Text="检测结果" FontSize="12.5" Opacity="0.7" Margin="0,0,0,6" />
+                    <TextBlock x:Name="LabList" FontFamily="Consolas" FontSize="12" Opacity="0.9"
+                               TextWrapping="Wrap" Margin="0,0,0,10" Text="尚未检测。" />
+                    <TextBlock Text="说明：检测通过 PowerShell 的 Get-AppxPackage 只读读取包名、版本与安装路径；启动使用 explorer.exe shell:AppsFolder\AUMID，由系统按已登录的微软账号正常拉起游戏；若本机未安装，请先通过「打开微软商店」安装基岩版。"
+                               TextWrapping="Wrap" FontSize="12" Opacity="0.62" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

@@ -1,0 +1,81 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsDev"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="NBT 树编辑器（存档 / 玩家数据 / servers.dat）">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="面向开发者的底层编辑工具：以树形结构展开任意 NBT 文件，逐项修改数值、字符串、数组，添加或删除标签，再原样写回。适用于修改 level.dat、playerdata、servers.dat、数据包内的 NBT 等。保存前会在 PCL\Backups\DevEditor 自动备份原文件，但仍请勿在游戏运行时修改正在使用的存档。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel Margin="0,0,0,8">
+                        <local:MyComboBox x:Name="ComboQuickFile" Width="460" Height="28" DropDownWidthSync="False" Margin="0,0,12,10" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenQuick" Margin="0,0,10,10" Text="打开选中" Click="BtnOpenQuick_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBrowseNbt" Margin="0,0,10,10" Text="浏览任意 NBT 文件…" Click="BtnBrowseNbt_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSaveNbt" Margin="0,0,10,10" ColorType="Highlight" Text="保存 NBT 修改" Click="BtnSaveNbt_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabNbtPath" FontFamily="Consolas" FontSize="12" Opacity="0.8" TextWrapping="Wrap"
+                               Margin="0,0,0,8" Text="尚未打开文件。存档的 level.dat 与 playerdata 使用 gzip 压缩，这里会自动识别并在写回时保持原压缩格式。" />
+                    <Border CornerRadius="4" Background="{DynamicResource ColorBrushToolTip}" Height="300" Margin="0,0,0,10">
+                        <TreeView x:Name="TreeNbt" Background="Transparent" BorderThickness="0" Padding="6"
+                                  Foreground="{DynamicResource ColorBrush1}" SelectedItemChanged="TreeNbt_SelectedItemChanged"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                    </Border>
+                    <TextBlock x:Name="LabNodeInfo" FontFamily="Consolas" FontSize="12" Opacity="0.85" TextWrapping="Wrap"
+                               Margin="0,0,0,6" Text="在上方树中选择一个标签后，可在这里查看并修改它的值。" />
+                    <TextBox x:Name="TextNodeValue" Height="64" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Padding="8"
+                             BorderThickness="0" Background="{DynamicResource ColorBrushToolTip}"
+                             Foreground="{DynamicResource ColorBrush1}" IsEnabled="False" Margin="0,0,0,8" />
+                    <WrapPanel Margin="0,0,0,6">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnApplyValue" Margin="0,0,10,8" ColorType="Highlight"
+                                        Text="应用修改" Click="BtnApplyValue_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDeleteNode" Margin="0,0,10,8" Text="删除选中标签"
+                                        Click="BtnDeleteNode_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExpandAll" Margin="0,0,10,8" Text="展开全部" Click="BtnExpandAll_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCollapseAll" Margin="0,0,10,8" Text="折叠全部" Click="BtnCollapseAll_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyNbt" Margin="0,0,10,8" Text="复制整棵树文本"
+                                        Click="BtnCopyNbt_Click" />
+                    </WrapPanel>
+                    <TextBlock Text="向选中的复合标签（compound）添加子标签" FontSize="12" Opacity="0.7" Margin="0,4,0,6" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <local:MyTextBox Grid.Column="0" x:Name="TextNewKey" Height="28" Margin="0,0,10,0" HintText="标签名，例如 Health" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboNewType" Height="28" DropDownWidthSync="False" Margin="0,0,10,0" />
+                        <local:MyTextBox Grid.Column="2" x:Name="TextNewValue" Height="28" Margin="0,0,10,0" HintText="值（compound / list 可留空）" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="3" x:Name="BtnAddChild" Text="添加子标签"
+                                        Click="BtnAddChild_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabNbtStatus" FontFamily="Consolas" FontSize="12" Opacity="0.85" TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="文本配置编辑（options.txt / config 文件）">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="直接编辑实例的 options.txt、optionsof.txt 或 config 目录下的文本配置文件。保存前同样会自动备份到 PCL\Backups\DevEditor。修改选项名或取值前请确认对应游戏版本的格式，错误的配置可能导致游戏重置选项。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel Margin="0,0,0,8">
+                        <local:MyComboBox x:Name="ComboQuickText" Width="460" Height="28" DropDownWidthSync="False" Margin="0,0,12,10" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLoadQuickText" Margin="0,0,10,10" Text="加载选中" Click="BtnLoadQuickText_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBrowseText" Margin="0,0,10,10" Text="浏览任意文本文件…" Click="BtnBrowseText_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSaveText" Margin="0,0,10,10" ColorType="Highlight" Text="保存文本修改" Click="BtnSaveText_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabTextPath" FontFamily="Consolas" FontSize="12" Opacity="0.8" TextWrapping="Wrap"
+                               Margin="0,0,0,8" Text="尚未打开文本文件。" />
+                    <TextBox x:Name="TextFileEditor" Height="300" AcceptsReturn="True" TextWrapping="NoWrap"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="12" Padding="8" BorderThickness="0"
+                             Background="{DynamicResource ColorBrushToolTip}" Foreground="{DynamicResource ColorBrush1}"
+                             Margin="0,0,0,8" />
+                    <TextBlock x:Name="LabTextStatus" FontFamily="Consolas" FontSize="12" Opacity="0.85" TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

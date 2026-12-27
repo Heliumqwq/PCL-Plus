@@ -1,0 +1,1022 @@
+﻿<local:MyPageRight x:Class="PCL.PageToolsInstance"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
+            <local:MyCard Margin="0,15" Title="实例备份+（含还原为副本）">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把当前实例的整个版本目录（含 mods、config、日志等）打包成 zip，便于迁移或改动前留底。还原时不会覆盖现有实例，而是解压成一份新副本。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <TextBlock x:Name="LabInstanceDetail" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12"
+                               TextWrapping="Wrap" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBackupInstance" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="备份当前实例+" Click="BtnBackupInstance_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRestoreInstance" Margin="0,0,15,15"
+                                        Text="从备份还原为副本" Click="BtnRestoreInstance_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenBackupFolder" Margin="0,0,15,15"
+                                        Text="打开备份目录" Click="BtnOpenBackupFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenInstanceFolder" Margin="0,0,15,15"
+                                        Text="打开实例目录" Click="BtnOpenInstanceFolder_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="世界存档">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="列出当前实例可见的存档，可单独备份某个存档，或直接打开存档目录手动整理。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="选择存档" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboWorld" />
+                    </Grid>
+                    <TextBlock x:Name="LabWorldInfo" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" TextWrapping="Wrap" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnWorldRefresh" Margin="0,0,15,15" Text="刷新列表"
+                                        Click="BtnWorldRefresh_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBackupWorld" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="备份所选存档+" Click="BtnBackupWorld_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenWorldFolder" Margin="0,0,15,15"
+                                        Text="打开存档目录" Click="BtnOpenWorldFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnWorldMeta" Margin="0,0,15,15"
+                                        Text="查看存档元数据" Click="BtnWorldMeta_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="截图相册+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="统计当前实例的截图，并可一键打包导出，方便整理素材或做封面。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <TextBlock x:Name="LabShotInfo" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" TextWrapping="Wrap" />
+                    <WrapPanel x:Name="PanShots" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnShotRefresh" Margin="0,0,15,15" Text="刷新统计"
+                                        Click="BtnShotRefresh_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnShotExport" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="打包所有截图+" Click="BtnShotExport_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenShotFolder" Margin="0,0,15,15"
+                                        Text="打开截图目录" Click="BtnOpenShotFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnShotWall" Margin="0,0,15,15"
+                                        Text="浏览截图" Click="BtnShotWall_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnShotArchive" Margin="0,0,15,15"
+                                        Text="按月份归档" Click="BtnShotArchive_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="实例体积分析">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="统计当前实例各主要目录的占用，并列出体积最大的文件，用于排查“实例为什么这么大”。分析在后台进行，大目录可能需要几秒。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnAnalyzeSize" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="开始分析" Click="BtnAnalyzeSize_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenSizeTarget" Margin="0,0,15,15"
+                                        Text="打开实例根目录" Click="BtnOpenSizeTarget_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabSizeResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="模组清单">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="读取 mods 目录下每个 jar 的元数据（Fabric / Quilt / Forge / NeoForge / 旧版 mcmod.info），整理成清单并导出 CSV，便于分享整合包或排查冲突。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnScanMods" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="扫描并导出 CSV" Click="BtnScanMods_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenModsFolder" Margin="0,0,15,15"
+                                        Text="打开 mods 目录" Click="BtnOpenModsFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnModManifest" Margin="0,0,15,15"
+                                        Text="导出 Markdown 清单" Click="BtnModManifest_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabModResult" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="性能参数预设">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="为当前实例写入一套经过验证的 JVM 参数模板并设置内存上限。仅修改实例的启动配置，不触碰游戏文件；修改后需重新启动游戏才会生效。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="参数模板" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboPerfPreset" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="作用范围" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="3" x:Name="ComboPerfScope" />
+                    </Grid>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="内存上限" Margin="0,0,25,0" />
+                        <local:MySlider Grid.Column="1" x:Name="SliderPerfRam" MaxValue="32" ValueByKey="1" />
+                    </Grid>
+                    <TextBlock x:Name="LabPerfRamHint" FontSize="12" Opacity="0.6" Margin="0,0,0,10" />
+                    <TextBlock x:Name="LabPerfDesc" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPerfApply" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="应用到当前实例" Click="BtnPerfApply_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPerfReset" Margin="0,0,15,15"
+                                        Text="还原为跟随全局" Click="BtnPerfReset_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabPerfInfo" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <TextBlock Text="JVM 参数解释" FontSize="12.5" Opacity="0.7" Margin="0,0,0,6" />
+                    <local:MyTextBox x:Name="TextJvmExplain" Height="60" AcceptsReturn="True" TextWrapping="Wrap"
+                                     FontFamily="Consolas" FontSize="12" Margin="0,0,0,10"
+                                     HintText="粘贴一段 JVM 参数，逐条解释含义" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExplainJvm" Margin="0,0,15,15"
+                                        Text="解释参数" Click="BtnExplainJvm_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabJvmExplain" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="自检">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="三项快速检查：模组是否存在重复 ModID、资源包是否缺少 pack.mcmeta、最新日志里的错误与高频关键词。结果只做提示，不会修改任何文件。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCheckMods" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="检查模组冲突" Click="BtnCheckMods_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCheckPacks" Margin="0,0,15,15"
+                                        Text="检查资源包" Click="BtnCheckPacks_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCheckDeps" Margin="0,0,15,15"
+                                        Text="检查依赖缺失" Click="BtnCheckDeps_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFixDeps" Margin="0,0,15,15"
+                                        Text="补齐缺失前置" Click="BtnFixDeps_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBatchUpdate" Margin="0,0,15,15"
+                                        Text="批量更新模组" Click="BtnBatchUpdate_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDepTree" Margin="0,0,15,15"
+                                        Text="依赖树" Click="BtnDepTree_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCheckLog" Margin="0,0,15,15"
+                                        Text="日志体检+" Click="BtnCheckLog_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCheckUpdates" Margin="0,0,15,15"
+                                        Text="模组更新检查+" Click="BtnCheckUpdates_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFixPackFormat" Margin="0,0,15,15"
+                                        Text="修正资源包格式" Click="BtnFixPackFormat_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPackConflict" Margin="0,0,15,15"
+                                        Text="资源包贴图冲突" Click="BtnPackConflict_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabSelfCheck" FontFamily="Consolas" FontSize="12.5" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="崩溃报告摘要+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="读取 crash-reports 中最新的报告，提取崩溃描述、游戏版本与首个异常，省去翻长文本的功夫。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnReadCrash" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="读取最新报告" Click="BtnReadCrash_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenCrashFolder" Margin="0,0,15,15"
+                                        Text="打开崩溃报告目录" Click="BtnOpenCrashFolder_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabCrashReport" FontFamily="Consolas" FontSize="12.5" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="实例克隆">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把当前实例复制成一份独立副本，用于试验整合或更换模组，不影响原实例。副本会一并修正 jar / json 名称，可直接在启动页选中。日志与崩溃报告不会复制。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <local:MyCheckBox x:Name="CheckCloneSaves" Text="同时复制存档（saves）" Height="22" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCloneInstance" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="克隆当前实例" Click="BtnCloneInstance_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabCloneInfo" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="实例诊断报告">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="汇总实例版本、加载器、内存设置、模组数量、冲突与缺失依赖、最近的日志与崩溃信息，生成一段可直接粘贴到求助帖的文本。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnMakeReport" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="生成诊断报告" Click="BtnMakeReport_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyReport" Margin="0,0,15,15"
+                                        Text="复制报告" Click="BtnCopyReport_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSaveReport" Margin="0,0,15,15"
+                                        Text="保存为 txt" Click="BtnSaveReport_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabReport" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="快捷操作">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="批量启用或禁用模组（通过重命名 jar 为 jar.disabled 实现，可随时恢复），以及测试服务器地址的连通性。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDisableMods" Margin="0,0,15,15"
+                                        Text="批量禁用模组+" Click="BtnDisableMods_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnEnableMods" Margin="0,0,15,15"
+                                        Text="批量启用模组+" Click="BtnEnableMods_Click" />
+                    </WrapPanel>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="服务器地址" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextServerHost" Height="28" Margin="0,0,12,0"
+                                         HintText="例如 mc.example.com 或 mc.example.com:25566" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="2" x:Name="BtnPing"
+                                        Text="连通测试+" Click="BtnPing_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabQuickInfo" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="日志监视+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="实时跟随当前实例的 latest.log，启动游戏后可以直接看到输出，不必反复打开文件。仅读取文件，不会写入或锁定日志。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnTailStart" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="开始监视" Click="BtnTailStart_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnTailStop" Margin="0,0,15,15"
+                                        Text="停止监视" Click="BtnTailStop_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnTailOpenLogs" Margin="0,0,15,15"
+                                        Text="打开日志目录" Click="BtnTailOpenLogs_Click" />
+                    </WrapPanel>
+                    <local:MyTextBox x:Name="TailView" Height="220" IsReadOnly="True" AcceptsReturn="True"
+                                     VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" FontFamily="Consolas"
+                                     FontSize="12" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="下载源测速">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="测量几个常用下载源接口的响应延迟，用于判断当前网络更适合官方源还是镜像源。测量的是接口响应，不等同于实际下载速度。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSpeedTest" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="开始测速" Click="BtnSpeedTest_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnApplyBestSource" Margin="0,0,15,15"
+                                        Text="应用最优下载源" Click="BtnApplyBestSource_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabSpeed" FontFamily="Consolas" FontSize="12.5" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="实例配置对比">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择两个实例，对比它们的模组差异与基础环境，用于判断「为什么这个整合包能启动、那个不行」。仅读取文件。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="实例 A" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboCompareA" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="实例 B" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="3" x:Name="ComboCompareB" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCompare" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="开始对比" Click="BtnCompare_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCompareRefresh" Margin="0,0,15,15"
+                                        Text="刷新列表" Click="BtnCompareRefresh_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabCompare" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="配置快照对比">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="给 config 目录与 options.txt 拍一份哈希快照，之后改完模组配置再对比，就能定位到底是哪个文件变了——比盯着崩溃日志猜要快。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSnapshot" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="拍摄当前快照" Click="BtnSnapshot_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCompareSnapshot" Margin="0,0,15,15"
+                                        Text="与最近快照对比" Click="BtnCompareSnapshot_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenSnapshot" Margin="0,0,15,15"
+                                        Text="打开快照目录" Click="BtnOpenSnapshot_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabSnapshot" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="服务器列表">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="解析当前实例的 servers.dat，把服务器名称与地址导出为表格，方便迁移或在群里分享。" TextWrapping="Wrap"
+                               FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExportServers" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="读取并导出" Click="BtnExportServers_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenServerFile" Margin="0,0,15,15"
+                                        Text="打开游戏目录" Click="BtnOpenServerFile_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabServers" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="实例完整性检查">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="离线校验实例的 JSON 与依赖文件：能否解析、版本 ID 是否与目录名一致、所需 libraries 与资源索引是否存在、游戏本体 jar 是否就位。用来定位「启动瞬间崩溃、日志里只有一句缺少文件」的情况。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCheckIntegrity" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="开始检查" Click="BtnCheckIntegrity_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabIntegrity" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="日志清理">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把 logs 与 crash-reports 打包留档后再清空，既腾出空间又不会丢失排障依据。打包文件保存在 PCL\Backups，可随时解压找回。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCleanLogs" Margin="0,0,15,15"
+                                        Text="打包并清理日志" Click="BtnCleanLogs_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenLogsForClean" Margin="0,0,15,15"
+                                        Text="打开日志目录" Click="BtnTailOpenLogs_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabClean" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="Java 环境体检">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="列出启动器扫描到的所有 Java，标出版本、位数与可用性，并给出当前实例建议的 Java 版本，便于排查「Java 版本不对导致无法启动」。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnJavaCheck" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="开始体检" Click="BtnJavaCheck_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabJava" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="启动耗时">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="从 logs 目录的多份日志中估算每次启动的耗时（日志首行到「Sound engine started」），用于判断加装模组后启动变慢了多少。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLaunchTime" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="统计启动耗时" Click="BtnLaunchTime_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabLaunchTime" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="模组图标墙">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="从 mods 目录里各模组的 jar 中取出图标，铺成一墙，快速辨认装了哪些模组。最多显示 60 个。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnModIcons" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="生成图标墙" Click="BtnModIcons_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabModIcons" FontSize="12.5" Opacity="0.7" Margin="0,0,0,8" TextWrapping="Wrap" />
+                    <WrapPanel x:Name="PanModIcons" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="模组文件管理">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="集中管理投影、结构、玩家模型这类「模态文件」：查看数量与体积、打开目录，必要时直接从 Modrinth 安装对应模组。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="文件类型" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboFileKind" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFileScan" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="刷新列表" Click="BtnFileScan_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFileOpen" Margin="0,0,15,15"
+                                        Text="打开目录" Click="BtnFileOpen_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFileInstallMod" Margin="0,0,15,15"
+                                        Text="安装对应模组" Click="BtnFileInstallMod_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFileDetail" Margin="0,0,15,15"
+                                        Text="查看文件详情" Click="BtnFileDetail_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFileImport" Margin="0,0,15,15"
+                                        Text="从下载目录导入" Click="BtnFileImport_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPaletteStats" Margin="0,0,15,15"
+                                        Text="投影方块统计" Click="BtnPaletteStats_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnArchiveModels" Margin="0,0,15,15"
+                                        Text="按日期归档" Click="BtnArchiveModels_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnConvertSchem" Margin="0,0,15,15"
+                                        Text="结构转投影（实验）" Click="BtnConvertSchem_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabFileInfo" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="服务器 MOTD 生成">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="编辑服务器列表里显示的两行文字，实时预览效果，并生成可直接粘贴到 server.properties 的 motd 值。支持 § 颜色代码。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <local:MyTextBox x:Name="TextMotd1" Height="28" Text="§aPCL+ §7服务器" Margin="0,0,0,8"
+                                     HintText="第一行" />
+                    <local:MyTextBox x:Name="TextMotd2" Height="28" Text="§7第二行描述" Margin="0,0,0,10"
+                                     HintText="第二行" />
+                    <Border Background="#FF1A1A1A" CornerRadius="4" Padding="14,10" Margin="0,0,0,12">
+                        <StackPanel x:Name="PanMotdPreview" />
+                    </Border>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnMotdPreview" Margin="0,0,15,15"
+                                        Text="刷新预览" Click="BtnMotdPreview_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnMotdCopy" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="复制 server.properties 值" Click="BtnMotdCopy_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabMotd" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="服务器管理+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="读取 servers.dat 列出服务器，并逐个测试 TCP 延迟、按延迟排序，比原版只显示列表多一步实测。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnServerPingAll" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="列出并测延迟" Click="BtnServerPingAll_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabServerList" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="数据包管理+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="扫描各存档的 datapacks 目录，列出数据包并检查格式是否与当前游戏版本匹配，便于发现装错版本的数据包。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDatapacks" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="扫描数据包" Click="BtnDatapacks_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabDatapacks" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="联机辅助+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="开房或局域网联机时的常用信息：本机局域网地址、25565 端口占用情况，以及可直接复制的连接地址。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLanInfo" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="检测本机网络" Click="BtnLanInfo_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyLocal" Margin="0,0,15,15"
+                                        Text="复制 localhost:25565" Click="BtnCopyLocal_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabLan" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="外观快捷设置+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把最常用的外观选项集中在这里：明暗模式与窗口透明度，改动立即先生效，详细设置仍在「设置 → 界面」。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnThemeLight" Margin="0,0,15,15" Text="浅色"
+                                        Click="BtnThemeLight_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnThemeDark" Margin="0,0,15,15" Text="深色"
+                                        Click="BtnThemeDark_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnThemeSystem" Margin="0,0,15,15" Text="跟随系统"
+                                        Click="BtnThemeSystem_Click" />
+                    </WrapPanel>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="窗口透明度" Margin="0,0,25,0" />
+                        <local:MySlider Grid.Column="1" x:Name="SliderOpacityQuick" MaxValue="600" ValueByKey="10"
+                                        Change="SliderOpacityQuick_Change" />
+                    </Grid>
+                    <TextBlock x:Name="LabTheme" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="启动器设置备份">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把启动器自身的配置（config.v1.yml）打包留档，换机或改坏设置后可还原。仅包含本地设置，不含游戏实例与存档。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBackupConfig" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="备份启动器设置" Click="BtnBackupConfig_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRestoreConfig" Margin="0,0,15,15"
+                                        Text="还原设置" Click="BtnRestoreConfig_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabConfigBackup" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="开服文件生成">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="为当前实例对应的游戏版本生成一套可用的服务端目录：eula.txt、server.properties 与 start.bat，并可下载官方服务端 jar。适合临时和朋友联机。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="端口" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextServerPort" Height="28" Text="25565" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="最大内存 (GB)" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextServerRam" Height="28" Text="4" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnGenServer" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="生成开服文件" Click="BtnGenServer_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDownloadServer" Margin="0,0,15,15"
+                                        Text="下载服务端 jar" Click="BtnDownloadServer_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenServerDir" Margin="0,0,15,15"
+                                        Text="打开目录" Click="BtnOpenServerDir_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabServer" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="配置文件浏览+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="列出当前实例 config 目录下的配置文件（按修改时间排序），点「打开选中」用默认程序打开。原版只能打开整个目录。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="选择文件" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboConfigFile" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnConfigRefresh" Margin="0,0,15,15" Text="刷新"
+                                        Click="BtnConfigRefresh_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnConfigOpen" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="打开选中文件" Click="BtnConfigOpen_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabConfigList" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="游戏设置快捷编辑+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="直接读写 options.txt 里最常改的几项（语言、分辨率、全屏、帧率），其余键原样保留。适用于游戏进不去、没法在游戏内改设置的情况。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="语言" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboOptLang" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="最大帧率" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="3" x:Name="ComboOptFps" />
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="窗口宽" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextOptWidth" Height="28" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="窗口高" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextOptHeight" Height="28" />
+                    </Grid>
+                    <local:MyCheckBox x:Name="CheckOptFullscreen" Text="全屏" Height="22" Margin="0,0,0,10" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOptApply" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="写入 options.txt" Click="BtnOptApply_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOptReload" Margin="0,0,15,15"
+                                        Text="重新读取" Click="BtnOptReload_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabOpt" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="资源包加载顺序">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="从 options.txt 读出资源包列表的实际顺序。列表靠上的资源包会被靠下的覆盖，排查「我的材质没生效」时先看这里。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPackOrder" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="读取加载顺序" Click="BtnPackOrder_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabPackOrder" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="Java 进程清理+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="游戏异常退出后 java/javaw 进程可能残留，导致模组文件被占用、无法删除或替换。这里列出这些进程及内存占用，可选择性结束。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="选择进程" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="1" x:Name="ComboJavaProc" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnJavaProcRefresh" Margin="0,0,15,15" Text="刷新列表"
+                                        Click="BtnJavaProcRefresh_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnJavaProcKill" Margin="0,0,15,15"
+                                        Text="结束选中进程" Click="BtnJavaProcKill_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabJavaProc" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="服务端配置+">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="编辑「开服文件生成」产出的 server.properties 常用项。注释与其余键原样保留，仅改动下面几项。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="端口" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextPropPort" Height="28" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="最大玩家" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextPropMaxPlayers" Height="28" />
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="视距" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextPropViewDistance" Height="28" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="正版验证" Margin="0,0,25,0" />
+                        <local:MyComboBox Height="28" DropDownWidthSync="False" Grid.Column="3" x:Name="ComboPropOnline" />
+                    </Grid>
+                    <local:MyTextBox x:Name="TextPropMotd" Height="28" Margin="0,0,0,10" HintText="MOTD（支持 § 颜色代码）" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPropReload" Margin="0,0,15,15" Text="读取"
+                                        Click="BtnPropReload_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPropSave" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="保存配置" Click="BtnPropSave_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabProp" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="配置文件语法检查">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="逐个解析 config 目录下的 JSON 文件，报出语法错误（含行号）。模组配置写坏是启动崩溃的常见原因之一。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnJsonCheck" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="检查 JSON" Click="BtnJsonCheck_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabJsonCheck" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="重复文件检测">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="按内容哈希找出 mods 与 resourcepacks 里完全相同的文件（同一文件被重复下载）。仅报告，不会自动删除。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDupScan" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="扫描重复文件" Click="BtnDupScan_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDupMove" Margin="0,0,15,15"
+                                        Text="重复项移入备份" Click="BtnDupMove_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabDup" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="启动时间线">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="分析日志里相邻两行的时间间隔，找出耗时最长（超过 2 秒）的停顿点，用于定位启动慢、卡在某个阶段的环节。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnTimeline" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="分析最新日志" Click="BtnTimeline_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabTimeline" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="配置内容搜索">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="在 config 目录的所有文本文件里搜索关键词（支持 json / toml / cfg / txt），列出命中的文件与行内容，用于定位「哪个配置文件在管这个」。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="关键词" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextSearchKey" Height="28" HintText="例如 enableMixin 或某个模组 ID" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSearch" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="开始搜索" Click="BtnSearch_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabSearch" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="JAR 内容速览">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择一个 mod jar，统计条目数、解压后总大小，以及占用最大的目录（按名字粗分），快速判断某个 jar 是否是「体积异常」的那一个。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnJarPeek" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="选择 jar 分析" Click="BtnJarPeek_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabJar" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="存档体积统计">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="统计每个存档的区块文件数量、占用体积与最后修改时间，用于判断哪个存档最该清理，或确认存档是否被异常写大。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSaveStats" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="统计存档体积" Click="BtnSaveStats_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabSaveStats" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="启动参数导出">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把当前实例生效的 JVM 参数、内存设置与 Java 路径整理成文本，便于贴到求助帖或与自己其他实例对比。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExportArgs" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="生成参数文本" Click="BtnExportArgs_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyArgs" Margin="0,0,15,15"
+                                        Text="复制" Click="BtnCopyArgs_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabArgs" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="日志过滤">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="只保留日志中的 WARN / ERROR 行，并可按关键词二次过滤，比在几千行里翻找快。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="关键词（可空）" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextLogFilter" Height="28" HintText="例如 mixin 或 fabric" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLogFilter" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="筛选最新日志" Click="BtnLogFilter_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabLogFilter" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="模组文件名规范化">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="去掉文件名里的「- 副本」「(1)」「【下载站】」这类冗余后缀。先预览改动清单，确认后才重命名，并记录映射以便撤销。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRenamePreview" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="预览改名" Click="BtnRenamePreview_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRenameApply" Margin="0,0,15,15"
+                                        Text="执行改名" Click="BtnRenameApply_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRenameUndo" Margin="0,0,15,15"
+                                        Text="撤销上次" Click="BtnRenameUndo_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabRename" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="资源包格式分布">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="读取每个资源包的 pack.mcmeta，统计格式号分布并标出与当前实例版本不一致的包。只读，不移动任何文件。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPackDist" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="统计格式分布" Click="BtnPackDist_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabPackDist" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="配置与模组一致性">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="对比 config 目录与已安装模组，找出「有配置文件但没有对应模组」的残留项——这类残留有时会让新版本模组读到旧配置而出错。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnConfigMatch" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="检查一致性" Click="BtnConfigMatch_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabConfigMatch" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="依赖图导出">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把模组依赖关系导出为 Mermaid 文本（可直接粘贴到支持 Mermaid 的编辑器渲染成图），便于在群里或帖子里说明结构。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnMermaid" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="导出 Mermaid" Click="BtnMermaid_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabMermaid" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="综合体检报告">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="一次跑完：依赖缺失、ModID 重复、可更新模组与日志告警计数，汇总成一份 Markdown 报告保存到 PCL\Backups。需要联网查询更新。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFullReport" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="生成综合报告" Click="BtnFullReport_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabFullReport" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="自定义检查规则">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="自己定规则：给出关键词与提示语，检查时会扫描模组文件名、config 条目名与最新日志，命中即列出。规则保存在 PCL\Data\custom-rules.json。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="关键词" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextRuleKeyword" Height="28" HintText="例如 optifine" />
+                    </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="提示语" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextRuleAdvice" Height="28" HintText="例如 与其他模组存在兼容问题" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRuleAdd" Margin="0,0,15,15" Text="添加规则"
+                                        Click="BtnRuleAdd_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRuleRun" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="运行检查" Click="BtnRuleRun_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRuleClear" Margin="0,0,15,15" Text="清空规则"
+                                        Click="BtnRuleClear_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabRules" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="一键体检">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把依赖、重复、JSON 语法、日志告警、资源包格式与 Java 版本等检查合并跑一遍，按严重程度排序输出并给出评分。仅本地检查，不联网。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnHealthCheck" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="开始体检" Click="BtnHealthCheck_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnAutoFix" Margin="0,0,15,15"
+                                        Text="一键修复可自动项" Click="BtnAutoFix_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabHealth" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="存档信息汇总">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="读取每个存档的 level.dat，汇总名称、创建版本、最后游玩、游戏模式与作弊状态。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSaveSummary" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="汇总存档信息" Click="BtnSaveSummary_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabSaveSummary" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="配置清单导出">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把 config 目录的文件清单（相对路径、大小、修改时间）导出为 Markdown，便于记录或分享自己的配置方案。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnConfigManifest" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="导出配置清单" Click="BtnConfigManifest_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabConfigManifest" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="配置基线">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="把当前 mods 列表存为基线，之后对比就能看出这段时间装了什么、删了什么——排查「改了什么导致崩」时很有用。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBaselineSave" Margin="0,0,15,15" ColorType="Highlight"
+                                        Text="保存当前为基线" Click="BtnBaselineSave_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBaselineDiff" Margin="0,0,15,15"
+                                        Text="与最近基线对比" Click="BtnBaselineDiff_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBaselineOpen" Margin="0,0,15,15"
+                                        Text="打开基线目录" Click="BtnBaselineOpen_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabBaseline" FontFamily="Consolas" FontSize="12" Opacity="0.85"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="常用目录">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="一键跳转到当前实例常用的几个文件夹，省去逐层翻目录。" TextWrapping="Wrap"
+                               FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Margin="0,0,15,15" Text="游戏根目录" Tag="root"
+                                        Click="BtnOpenCommonFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Margin="0,0,15,15" Text="mods" Tag="mods"
+                                        Click="BtnOpenCommonFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Margin="0,0,15,15" Text="config" Tag="config"
+                                        Click="BtnOpenCommonFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Margin="0,0,15,15" Text="logs" Tag="logs"
+                                        Click="BtnOpenCommonFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Margin="0,0,15,15" Text="resourcepacks" Tag="resourcepacks"
+                                        Click="BtnOpenCommonFolder_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" Margin="0,0,15,15" Text="实例文件目录" Tag="instance"
+                                        Click="BtnOpenCommonFolder_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>
