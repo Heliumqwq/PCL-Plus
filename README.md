@@ -105,6 +105,7 @@
 - 最新版：[v1.13.0](https://github.com/Heliumqwq/PCL-Plus/releases/tag/v1.13.0)
 - 历史版本：共 **87 个** Release（v1.2.1 – v1.13.0），每个版本都保留独立成品，不覆盖历史版本
 - 源码快照：v1.9.6 起，每个 Release 同时附带 `PCL+ <版本>-source.zip`；v1.9.6 之前的版本仅保留了可执行文件，未保存对应源码快照
+- 夸克网盘（备用）：https://pan.quark.cn/s/0a4efb1a3b76?pwd=LVux 提取码 `LVux`（`PCL+ 1.13.0.exe`，下载慢时可用）
 - 全部文件的 SHA-256 见 [SHA256SUMS.txt](SHA256SUMS.txt)
 
 **v1.13.0 成品校验：**
