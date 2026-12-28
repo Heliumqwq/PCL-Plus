@@ -13,19 +13,12 @@ public static class UpdateManager
     public static bool isUpdateWaitingRestart;
 
     /// <summary>
-    ///     更新源。
-    ///     PCL+ 不提供自动更新，所有更新地址均指向本机回环地址，使更新检查必定失败，
-    ///     同时保留更新相关设置项与界面，行为与原版一致。
+    ///     更新源：使用 PCL+ 自身的远程更新源（默认 GitHub Releases API，可在更新页配置为自托管 JSON 清单），
+    ///     不再使用本机回环地址或依赖付费 CDK。
     /// </summary>
     public static UpdatesWrapperModel remoteServer = new(new List<IUpdateSource>
     {
-        new UpdatesMirrorChyanModel(),
-        new UpdatesRandomModel(new[]
-        {
-            new UpdatesMinioModel("http://127.0.0.1/pcl/", "Local"),
-            new UpdatesMinioModel("http://127.0.0.1/pcl-ce/", "Local")
-        }),
-        new UpdatesMinioModel("http://127.0.0.1/pcl-server/", "Local")
+        new UpdatesPclPlusModel()
     });
 
     public static bool IsCurrentVersionBeta

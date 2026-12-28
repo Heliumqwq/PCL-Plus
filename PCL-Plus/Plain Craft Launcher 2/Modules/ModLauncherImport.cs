@@ -134,11 +134,19 @@ public static class ModLauncherImport
 
             try
             {
-                // 1) Prism / MultiMC：根目录本身就是 instances
+                // 1) Prism / MultiMC：根目录可能是 instances 目录，也可能是包含 instances 子目录的启动器数据目录
                 if (LooksLikeInstancesContainer(root))
                 {
-                    foreach (var dir in SafeDirs(root))
-                        TryAddMultiMcLike(dir, root, Add);
+                    var container = root;
+                    var rootName = Path.GetFileName(root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                    if (!rootName.Equals("instances", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var nested = Path.Combine(root, "instances");
+                        if (Directory.Exists(nested)) container = nested;
+                    }
+
+                    foreach (var dir in SafeDirs(container))
+                        TryAddMultiMcLike(dir, container, Add);
                     continue;
                 }
 
@@ -551,13 +559,24 @@ public static class ModLauncherImport
         }
     }
 
+    private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+    };
+
     private static string SanitizeName(string name)
     {
         var invalid = Path.GetInvalidFileNameChars();
         var chars = (name ?? "").Trim().Select(c => invalid.Contains(c) ? '_' : c).ToArray();
-        var cleaned = new string(chars).Trim().TrimEnd('.');
-        if (string.IsNullOrWhiteSpace(cleaned)) cleaned = "ImportedInstance";
-        if (cleaned.Length > 64) cleaned = cleaned[..64];
+        var cleaned = new string(chars).Trim();
+        // Windows 会忽略结尾的点与空格，保留它们会导致目录名异常或与预期不一致
+        cleaned = cleaned.TrimEnd('.', ' ').Trim();
+        if (cleaned.Length > 64) cleaned = cleaned[..64].TrimEnd('.', ' ').Trim();
+        if (cleaned.Length == 0) cleaned = "ImportedInstance";
+        var stem = cleaned.Split('.')[0];
+        if (ReservedNames.Contains(stem)) cleaned = "_" + cleaned;
         return cleaned;
     }
 

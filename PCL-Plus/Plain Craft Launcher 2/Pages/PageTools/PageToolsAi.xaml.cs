@@ -317,6 +317,11 @@ public partial class PageToolsAi
                 _RenderChat();
                 LabConfigStatus.Text = $"已收到回复（{cfg.Model}，共 {reply.Content.Length} 字符）。";
             }
+            else if (cts.IsCancellationRequested)
+            {
+                _RenderChat();
+                LabConfigStatus.Text = "已停止生成。";
+            }
             else
             {
                 _RenderChat();

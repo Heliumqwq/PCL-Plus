@@ -121,6 +121,7 @@ public sealed class SkinCanvas
     {
         BeginStroke();
         FillAll(r, g, b, a);
+        IsDirty = true;
     }
 
     public void FillAll(byte r, byte g, byte b, byte a = 255)

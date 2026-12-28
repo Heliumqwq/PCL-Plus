@@ -38,8 +38,8 @@ public sealed record AiRequest(string Url, string Body, bool IsOllama, string Mo
 /// </summary>
 public static class ModAiAssistant
 {
-    private static readonly Regex WinUserPathRegex = new(@"([A-Za-z]:\\Users\\)[^\\/\s:""'<>|]+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex LinuxHomeRegex = new(@"((?:^|[\s'""=])/home/)[^/\s'""]+", RegexOptions.Compiled);
+    private static readonly Regex WinUserPathRegex = new(@"([A-Za-z]:[\\/]Users[\\/])[^\\/\s:""'<>|]+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex LinuxHomeRegex = new(@"((?:^|[\s'""=])/(?:home|Users)/)[^/\s'""]+", RegexOptions.Compiled);
     private static readonly Regex EmailRegex = new(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", RegexOptions.Compiled);
     private static readonly Regex Ipv4Regex = new(@"\b(?:\d{1,3}\.){3}\d{1,3}\b", RegexOptions.Compiled);
     private static readonly Regex GuidRegex = new(@"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", RegexOptions.Compiled);
@@ -68,17 +68,38 @@ public static class ModAiAssistant
     {
         try
         {
-            var dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            var temp = path + ".pcltmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
-            if (File.Exists(path)) File.Replace(temp, path, null);
-            else File.Move(temp, path);
+            AtomicWrite(path, JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
             return true;
         }
         catch
         {
             return false;
+        }
+    }
+
+    private static void AtomicWrite(string path, string content)
+    {
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        var temp = path + ".pcltmp";
+        try
+        {
+            File.WriteAllText(temp, content, new UTF8Encoding(false));
+            if (File.Exists(path)) File.Replace(temp, path, null);
+            else File.Move(temp, path);
+        }
+        catch
+        {
+            try
+            {
+                if (File.Exists(temp)) File.Delete(temp);
+            }
+            catch
+            {
+                // 清理临时文件失败时忽略，保留原始异常
+            }
+
+            throw;
         }
     }
 
@@ -100,13 +121,8 @@ public static class ModAiAssistant
     {
         try
         {
-            var dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             var list = messages.TakeLast(Math.Max(1, limit)).ToList();
-            var temp = path + ".pcltmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true }));
-            if (File.Exists(path)) File.Replace(temp, path, null);
-            else File.Move(temp, path);
+            AtomicWrite(path, JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true }));
             return true;
         }
         catch
@@ -151,7 +167,6 @@ public static class ModAiAssistant
         {
             writer.WriteStartObject();
             writer.WriteString("model", config.Model ?? "");
-            writer.WriteBoolean("stream", false);
             writer.WritePropertyName("messages");
             writer.WriteStartArray();
             foreach (var m in all)
@@ -165,6 +180,7 @@ public static class ModAiAssistant
             writer.WriteEndArray();
             if (isOllama)
             {
+                writer.WriteBoolean("stream", false);
                 writer.WritePropertyName("options");
                 writer.WriteStartObject();
                 writer.WriteNumber("temperature", config.Temperature);
@@ -194,9 +210,15 @@ public static class ModAiAssistant
             var root = doc.RootElement;
             if (root.TryGetProperty("error", out var err))
             {
-                error = err.ValueKind == JsonValueKind.String
-                    ? err.GetString() ?? "服务端返回错误"
-                    : err.GetProperty("message").GetString() ?? "服务端返回错误";
+                error = err.ValueKind switch
+                {
+                    JsonValueKind.String => err.GetString() ?? "",
+                    JsonValueKind.Object when err.TryGetProperty("message", out var msg) && msg.ValueKind == JsonValueKind.String
+                        => msg.GetString() ?? "",
+                    JsonValueKind.Object => err.GetRawText(),
+                    _ => err.ToString()
+                };
+                if (string.IsNullOrWhiteSpace(error)) error = "服务端返回错误";
                 return "";
             }
 
@@ -362,11 +384,19 @@ public static class ModAiAssistant
         try
         {
             using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var take = (int)Math.Min(fs.Length, maxChars);
+            var fileLength = fs.Length;
+            var take = (int)Math.Min(fileLength, maxChars);
             fs.Seek(-take, SeekOrigin.End);
             var buf = new byte[take];
             var read = fs.Read(buf, 0, take);
-            return Encoding.UTF8.GetString(buf, 0, read);
+            var start = 0;
+            if (take < fileLength)
+            {
+                // 从文件中间截取时跳过开头不完整的 UTF-8 字符（最多 3 个续字节）
+                while (start < read && start < 3 && (buf[start] & 0xC0) == 0x80) start++;
+            }
+
+            return Encoding.UTF8.GetString(buf, start, read - start);
         }
         catch (Exception ex)
         {

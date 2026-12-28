@@ -25,8 +25,8 @@ public static class ModDiagnostics
     private const int MaxCrashReports = 3;
     private const int MaxLauncherLogs = 5;
 
-    private static readonly Regex WinUserPathRegex = new(@"([A-Za-z]:\\Users\\)[^\\/\s:""'<>|]+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex LinuxHomeRegex = new(@"((?:^|[\s'""=])/home/)[^/\s'""]+", RegexOptions.Compiled);
+    private static readonly Regex WinUserPathRegex = new(@"([A-Za-z]:[\\/]Users[\\/])[^\\/\s:""'<>|]+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex LinuxHomeRegex = new(@"((?:^|[\s'""=])/(?:home|Users)/)[^/\s'""]+", RegexOptions.Compiled);
     private static readonly Regex EmailRegex = new(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", RegexOptions.Compiled);
     private static readonly Regex Ipv4Regex = new(@"\b(?:\d{1,3}\.){3}\d{1,3}\b", RegexOptions.Compiled);
     private static readonly Regex GuidRegex = new(@"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", RegexOptions.Compiled);
@@ -84,6 +84,19 @@ public static class ModDiagnostics
                 written.Add(entry);
             }
 
+            // 单个日志/报告被占用或不可读时跳过该文件并记录提示，不让整个诊断包导出失败
+            void AddTailFile(string entry, string path)
+            {
+                try
+                {
+                    AddText(entry, ReadTail(path));
+                }
+                catch (Exception ex)
+                {
+                    warnings.Add($"跳过 {entry}：{ex.Message}");
+                }
+            }
+
             // 环境概要
             var env = new StringBuilder();
             env.AppendLine("PCL+ 诊断包");
@@ -104,7 +117,7 @@ public static class ModDiagnostics
                 var logs = new DirectoryInfo(launcherLogDir).GetFiles("*.log")
                     .OrderByDescending(f => f.LastWriteTime).Take(MaxLauncherLogs).ToList();
                 foreach (var log in logs)
-                    AddText("launcher-logs/" + log.Name, ReadTail(log.FullName));
+                    AddTailFile("launcher-logs/" + log.Name, log.FullName);
                 if (logs.Count == 0) warnings.Add("PCL\\Log 目录下没有启动器日志。");
             }
             else warnings.Add("未找到启动器日志目录。");
@@ -120,12 +133,12 @@ public static class ModDiagnostics
                     if (Directory.Exists(logDir))
                     {
                         var latest = Path.Combine(logDir, "latest.log");
-                        if (File.Exists(latest)) AddText("instance/logs/latest.log", ReadTail(latest));
+                        if (File.Exists(latest)) AddTailFile("instance/logs/latest.log", latest);
                         else
                         {
                             var newest = new DirectoryInfo(logDir).GetFiles("*.log")
                                 .OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
-                            if (newest is not null) AddText("instance/logs/" + newest.Name, ReadTail(newest.FullName));
+                            if (newest is not null) AddTailFile("instance/logs/" + newest.Name, newest.FullName);
                             else warnings.Add("实例 logs 目录中没有可用日志。");
                         }
                     }
@@ -137,13 +150,13 @@ public static class ModDiagnostics
                         var crashes = new DirectoryInfo(crashDir).GetFiles("*.txt")
                             .OrderByDescending(f => f.LastWriteTime).Take(MaxCrashReports).ToList();
                         foreach (var crash in crashes)
-                            AddText("instance/crash-reports/" + crash.Name, ReadTail(crash.FullName));
+                            AddTailFile("instance/crash-reports/" + crash.Name, crash.FullName);
                     }
 
                     if (includeOptions)
                     {
                         var options = Path.Combine(indie, "options.txt");
-                        if (File.Exists(options)) AddText("instance/options.txt", ReadTail(options));
+                        if (File.Exists(options)) AddTailFile("instance/options.txt", options);
                         else warnings.Add("实例没有 options.txt。");
                     }
 
@@ -205,16 +218,28 @@ public static class ModDiagnostics
     /// <summary>读取文本文件末尾（超过上限只保留后段，避免超大日志撑爆内存与压缩包）。</summary>
     public static string ReadTail(string path)
     {
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        if (stream.Length > MaxTextBytes)
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var length = stream.Length;
+        if (length > MaxTextBytes)
         {
             stream.Seek(-MaxTextBytes, SeekOrigin.End);
-            using var reader = new StreamReader(stream, Encoding.UTF8, true);
-            return "（文件过大，仅保留末尾 " + MaxTextBytes / 1024 + " KB）\n" + reader.ReadToEnd();
+            var buf = new byte[MaxTextBytes];
+            var read = 0;
+            while (read < buf.Length)
+            {
+                var n = stream.Read(buf, read, buf.Length - read);
+                if (n <= 0) break;
+                read += n;
+            }
+
+            var start = 0;
+            while (start < read && start < 3 && (buf[start] & 0xC0) == 0x80) start++;
+            return "（文件过大，仅保留末尾 " + MaxTextBytes / 1024 + " KB）\n" +
+                   new UTF8Encoding(false, false).GetString(buf, start, read - start);
         }
 
-        using (var reader = new StreamReader(stream, Encoding.UTF8, true))
-            return reader.ReadToEnd();
+        using var reader = new StreamReader(stream, Encoding.UTF8, true);
+        return reader.ReadToEnd();
     }
 
     /// <summary>对文本执行脱敏替换，并把各类命中计数累加到 redactions。</summary>

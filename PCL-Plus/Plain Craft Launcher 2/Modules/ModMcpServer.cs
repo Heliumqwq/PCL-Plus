@@ -21,6 +21,8 @@ public sealed class McpHandlers
     public string LauncherVersion { get; set; } = "";
     public string GameFolder { get; set; } = "";
     public string SelectedInstance { get; set; } = "";
+    /// <summary>可选的动态选中实例读取器，避免服务运行期间切换实例后仍返回旧值。</summary>
+    public Func<string>? SelectedInstanceGetter { get; set; }
     public Func<IReadOnlyList<McpInstanceSummary>> ListInstances { get; set; } = () => [];
     public Func<string?, string> GetInstanceInfo { get; set; } = _ => "";
     public Func<string?, string> ListMods { get; set; } = _ => "";
@@ -38,19 +40,27 @@ public static class McpProtocol
     public const string ServerName = "PCL+";
     public const string ProtocolVersion = "2024-11-05";
 
-    private static readonly Regex WinUserPath = new(@"([A-Za-z]:\\Users\\)[^\\/\s:""'<>|]+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex WinUserPath = new(@"([A-Za-z]:[\\/]Users[\\/])[^\\/\s:""'<>|]+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex UnixHome = new(@"((?:^|[\s'""=])/(?:home|Users)/)[^/\s'""]+", RegexOptions.Compiled);
     private static readonly Regex Email = new(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", RegexOptions.Compiled);
+    private static readonly Regex Ipv4 = new(@"\b(?:\d{1,3}\.){3}\d{1,3}\b", RegexOptions.Compiled);
+    private static readonly Regex GuidRegex = new(@"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", RegexOptions.Compiled);
     private static readonly Regex Bearer = new(@"Bearer\s+[A-Za-z0-9._~+/=\-]+", RegexOptions.Compiled);
+    private static readonly Regex ArgToken = new(@"(?i)(--accessToken|--session|--clientToken)\s+\S+", RegexOptions.Compiled);
     private static readonly Regex Secret = new(
         @"(?i)(accessToken|clientToken|session|password|api[_-]?key|token)(""?\s*[:=]\s*""?)([^""\s,;}]+)", RegexOptions.Compiled);
 
-    /// <summary>对返回给 MCP 客户端的日志文本做基础脱敏（令牌、邮箱、用户目录）。</summary>
+    /// <summary>对返回给 MCP 客户端的文本做脱敏（用户目录、邮箱、IP、UUID、令牌）。</summary>
     public static string Redact(string text)
     {
         if (string.IsNullOrEmpty(text)) return "";
         var s = WinUserPath.Replace(text, "$1[USER]");
+        s = UnixHome.Replace(s, "$1[USER]");
         s = Email.Replace(s, "[EMAIL]");
+        s = Ipv4.Replace(s, m => m.Value is "127.0.0.1" or "0.0.0.0" ? m.Value : "[IP]");
+        s = GuidRegex.Replace(s, "[UUID]");
         s = Bearer.Replace(s, "Bearer [SECRET]");
+        s = ArgToken.Replace(s, m => m.Groups[1].Value + " [SECRET]");
         s = Secret.Replace(s, m => $"{m.Groups[1].Value}{m.Groups[2].Value}[SECRET]");
         return s;
     }
@@ -172,12 +182,13 @@ public static class McpProtocol
                 case "launcher_status":
                 {
                     var instances = h.ListInstances();
+                    var selected = h.SelectedInstanceGetter?.Invoke() ?? h.SelectedInstance;
                     var payload = new
                     {
                         launcher = ServerName,
                         version = h.LauncherVersion,
                         game_folder = h.GameFolder,
-                        selected_instance = string.IsNullOrEmpty(h.SelectedInstance) ? null : h.SelectedInstance,
+                        selected_instance = string.IsNullOrEmpty(selected) ? null : selected,
                         instance_count = instances.Count
                     };
                     return (JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true }), false);
@@ -221,7 +232,7 @@ public static class McpProtocol
         };
     }
 
-    private static string Escape(string s) => s.Replace("\\", "\\\\").Replace("\"", "\\\"");
+    private static string Escape(string s) => JsonEncodedText.Encode(s ?? "").ToString();
 
     private static string ResultResponse(JsonElement? id, string resultJson) =>
         "{\"jsonrpc\":\"2.0\",\"id\":" + EncodeId(id) + ",\"result\":" + resultJson + "}";
@@ -261,12 +272,32 @@ public sealed class McpHttpServer : IDisposable
     public void Start()
     {
         if (IsRunning) return;
-        _listener = new TcpListener(IPAddress.Loopback, _requestedPort);
-        _listener.Start(16);
-        Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
-        _cts = new CancellationTokenSource();
-        var listener = _listener;
-        _loop = Task.Run(() => AcceptLoopAsync(listener, _cts.Token));
+        var listener = new TcpListener(IPAddress.Loopback, _requestedPort);
+        try
+        {
+            listener.Start(16);
+            Port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            _listener = listener;
+            _cts = new CancellationTokenSource();
+            var token = _cts.Token;
+            _loop = Task.Run(() => AcceptLoopAsync(listener, token));
+        }
+        catch
+        {
+            try
+            {
+                listener.Stop();
+            }
+            catch
+            {
+                // 忽略清理异常
+            }
+
+            _listener = null;
+            _cts?.Dispose();
+            _cts = null;
+            throw;
+        }
     }
 
     public void Stop()
@@ -318,6 +349,9 @@ public sealed class McpHttpServer : IDisposable
     {
         using (client)
         {
+            using var clientCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+            clientCts.CancelAfter(TimeSpan.FromSeconds(15));
+            var ctoken = clientCts.Token;
             try
             {
                 client.ReceiveTimeout = 10000;
@@ -327,7 +361,7 @@ public sealed class McpHttpServer : IDisposable
                 var buffer = new byte[1];
                 while (headerBytes.Length < 32 * 1024)
                 {
-                    var n = await stream.ReadAsync(buffer.AsMemory(0, 1), token).ConfigureAwait(false);
+                    var n = await stream.ReadAsync(buffer.AsMemory(0, 1), ctoken).ConfigureAwait(false);
                     if (n == 0) return;
                     headerBytes.WriteByte(buffer[0]);
                     if (headerBytes.Length >= 4)
@@ -365,26 +399,26 @@ public sealed class McpHttpServer : IDisposable
                 var readTotal = 0;
                 while (readTotal < body.Length)
                 {
-                    var n = await stream.ReadAsync(body.AsMemory(readTotal, body.Length - readTotal), token).ConfigureAwait(false);
+                    var n = await stream.ReadAsync(body.AsMemory(readTotal, body.Length - readTotal), ctoken).ConfigureAwait(false);
                     if (n == 0) break;
                     readTotal += n;
                 }
 
                 if (path != "/mcp")
                 {
-                    await WriteResponseAsync(stream, 404, "Not Found", "{\"error\":\"not found\"}", token).ConfigureAwait(false);
+                    await WriteResponseAsync(stream, 404, "Not Found", "{\"error\":\"not found\"}", ctoken).ConfigureAwait(false);
                     return;
                 }
 
                 if (method == "OPTIONS")
                 {
-                    await WriteResponseAsync(stream, 204, "No Content", "", token, extraHeaders: "Allow: POST, OPTIONS\r\n").ConfigureAwait(false);
+                    await WriteResponseAsync(stream, 204, "No Content", "", ctoken, extraHeaders: "Allow: POST, OPTIONS\r\n").ConfigureAwait(false);
                     return;
                 }
 
                 if (method != "POST")
                 {
-                    await WriteResponseAsync(stream, 405, "Method Not Allowed", "{\"error\":\"use POST /mcp\"}", token, extraHeaders: "Allow: POST, OPTIONS\r\n").ConfigureAwait(false);
+                    await WriteResponseAsync(stream, 405, "Method Not Allowed", "{\"error\":\"use POST /mcp\"}", ctoken, extraHeaders: "Allow: POST, OPTIONS\r\n").ConfigureAwait(false);
                     return;
                 }
 
@@ -393,14 +427,14 @@ public sealed class McpHttpServer : IDisposable
                     var auth = headers.TryGetValue("Authorization", out var a) ? a : "";
                     if (!string.Equals(auth, "Bearer " + _token, StringComparison.Ordinal))
                     {
-                        await WriteResponseAsync(stream, 401, "Unauthorized", "{\"error\":\"unauthorized\"}", token).ConfigureAwait(false);
+                        await WriteResponseAsync(stream, 401, "Unauthorized", "{\"error\":\"unauthorized\"}", ctoken).ConfigureAwait(false);
                         return;
                     }
                 }
 
                 if (contentLength <= 0 || contentLength > 512 * 1024 || contentLength > body.Length)
                 {
-                    await WriteResponseAsync(stream, 400, "Bad Request", "{\"error\":\"invalid content length\"}", token).ConfigureAwait(false);
+                    await WriteResponseAsync(stream, 400, "Bad Request", "{\"error\":\"invalid content length\"}", ctoken).ConfigureAwait(false);
                     return;
                 }
 
@@ -431,9 +465,9 @@ public sealed class McpHttpServer : IDisposable
                 }
 
                 if (response is null)
-                    await WriteResponseAsync(stream, 202, "Accepted", "", token).ConfigureAwait(false);
+                    await WriteResponseAsync(stream, 202, "Accepted", "", ctoken).ConfigureAwait(false);
                 else
-                    await WriteResponseAsync(stream, 200, "OK", response, token).ConfigureAwait(false);
+                    await WriteResponseAsync(stream, 200, "OK", response, ctoken).ConfigureAwait(false);
             }
             catch (Exception ex)
             {

@@ -172,6 +172,8 @@ public partial class PageToolsImport
         _busy = true;
         BtnImport.IsEnabled = false;
         BtnScan.IsEnabled = false;
+        BtnAddRoot.IsEnabled = false;
+        BtnResetRoots.IsEnabled = false;
         LabResult.Text = $"正在导入「{item.Name}」……";
         try
         {
@@ -212,6 +214,8 @@ public partial class PageToolsImport
             _busy = false;
             BtnImport.IsEnabled = true;
             BtnScan.IsEnabled = true;
+            BtnAddRoot.IsEnabled = true;
+            BtnResetRoots.IsEnabled = true;
         }
     }
 }

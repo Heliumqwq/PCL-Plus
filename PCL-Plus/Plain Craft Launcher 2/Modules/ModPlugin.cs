@@ -50,6 +50,33 @@ public class ModPlugin
 
     public static readonly string[] SupportedExtensions = [".pclplugin", ".json", ".zip"];
 
+    private const int MaxJsonChars = 512 * 1024;
+    private const int MaxManifestChars = 64 * 1024;
+    private const int MaxIconBytes = 2 * 1024 * 1024;
+
+    /// <summary>严格校验 http(s) 绝对地址，避免 httpfoo: / http: 等伪装协议被当成链接。</summary>
+    public static bool IsHttpUrl(string? url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+    /// <summary>按上限读取文本，防止伪造 zip 条目长度或超大文件耗尽内存。</summary>
+    internal static string ReadTextBounded(Stream stream, int maxChars)
+    {
+        using var reader = new StreamReader(stream, Encoding.UTF8, true);
+        var buffer = new char[8192];
+        var sb = new StringBuilder();
+        while (true)
+        {
+            var read = reader.Read(buffer, 0, buffer.Length);
+            if (read <= 0) break;
+            if (sb.Length + read > maxChars)
+                throw new InvalidDataException("插件定义文件过大");
+            sb.Append(buffer, 0, read);
+        }
+
+        return sb.ToString();
+    }
+
     /// <summary>去掉 .disabled 后缀，得到真实文件名。</summary>
     public static string EffectiveName(string path) =>
         path.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase) ? path[..^9] : path;
@@ -89,7 +116,13 @@ public class ModPlugin
         IEnumerable<string> files;
         try
         {
-            files = Directory.EnumerateFiles(PluginFolder, "*", SearchOption.AllDirectories)
+            var options = new EnumerationOptions
+            {
+                RecurseSubdirectories = true,
+                IgnoreInaccessible = true,
+                AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System
+            };
+            files = Directory.EnumerateFiles(PluginFolder, "*", options)
                 .Where(IsPluginFile)
                 .Where(f => !Path.GetFileName(f).StartsWith('.'))
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
@@ -145,7 +178,8 @@ public class ModPlugin
 
     private static (List<ModPlugin>, string?) ParseJsonFile(string path)
     {
-        var text = File.ReadAllText(path);
+        using var stream = File.OpenRead(path);
+        var text = ReadTextBounded(stream, MaxJsonChars);
         return ParseJsonText(text, path, "", Path.GetFileNameWithoutExtension(path));
     }
 
@@ -155,7 +189,7 @@ public class ModPlugin
         using var archive = ZipFile.OpenRead(path);
         var entries = archive.Entries
             .Where(e => e.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
-            .Where(e => e.Length <= 256 * 1024)
+            .Where(e => e.Length <= MaxJsonChars)
             .OrderBy(e => e.FullName, StringComparer.OrdinalIgnoreCase)
             .Take(20).ToList();
 
@@ -165,29 +199,34 @@ public class ModPlugin
         var packName = Path.GetFileNameWithoutExtension(path);
         var manifest = archive.Entries.FirstOrDefault(e =>
             string.Equals(e.FullName, "manifest.json", StringComparison.OrdinalIgnoreCase));
-        if (manifest is not null && manifest.Length <= 64 * 1024)
-            using (var reader = new StreamReader(manifest.Open()))
+        if (manifest is not null && manifest.Length <= MaxManifestChars)
+        {
+            try
             {
-                try
-                {
-                    var node = JsonNode.Parse(reader.ReadToEnd());
-                    var name = node?["name"]?.ToString();
-                    if (!string.IsNullOrWhiteSpace(name)) packName = name!;
-                }
-                catch (JsonException)
-                {
-                    // 清单损坏不影响插件本体
-                }
+                var node = JsonNode.Parse(ReadTextBounded(manifest.Open(), MaxManifestChars));
+                var name = node?["name"]?.ToString();
+                if (!string.IsNullOrWhiteSpace(name)) packName = name!;
             }
+            catch (Exception ex) when (ex is JsonException or InvalidDataException)
+            {
+                // 清单损坏不影响插件本体
+            }
+        }
 
         var errors = new StringBuilder();
         foreach (var entry in entries)
         {
             if (entry.FullName.Equals("manifest.json", StringComparison.OrdinalIgnoreCase)) continue;
-            using var reader = new StreamReader(entry.Open());
-            var (plugins, error) = ParseJsonText(reader.ReadToEnd(), path, entry.FullName, packName);
-            result.AddRange(plugins);
-            if (error is not null) errors.Append(entry.FullName).Append("：").Append(error).Append("；");
+            try
+            {
+                var (plugins, error) = ParseJsonText(ReadTextBounded(entry.Open(), MaxJsonChars), path, entry.FullName, packName);
+                result.AddRange(plugins);
+                if (error is not null) errors.Append(entry.FullName).Append("：").Append(error).Append("；");
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or JsonException)
+            {
+                errors.Append(entry.FullName).Append("：").Append(ex.Message).Append("；");
+            }
         }
 
         if (result.Count == 0) return (result, errors.Length > 0 ? errors.ToString() : "包内没有有效的插件定义");
@@ -238,9 +277,9 @@ public class ModPlugin
         if (node["links"] is JsonArray linkArray)
             foreach (var item in linkArray)
             {
-                var url = item?["url"]?.ToString();
+                var url = item?["url"]?.ToString()?.Trim();
                 if (string.IsNullOrWhiteSpace(url)) continue;
-                if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) continue; // 只允许 http(s)
+                if (!IsHttpUrl(url)) continue; // 只允许标准 http / https 地址
                 links.Add((
                     item?["name"]?.ToString() ?? url,
                     url,
@@ -418,19 +457,35 @@ public class ModPlugin
 
             var entry = archive.Entries.FirstOrDefault(e =>
                 candidates.Any(c => string.Equals(e.FullName, c, StringComparison.OrdinalIgnoreCase)));
-            if (entry is null || entry.Length > 2 * 1024 * 1024) return null;
+            if (entry is null || entry.Length > MaxIconBytes) return null;
 
             var cacheFolder = Path.Combine(PluginFolder, ".cache");
             Directory.CreateDirectory(cacheFolder);
+            // 缓存键包含来源文件大小与修改时间：插件包更新图标后不会继续命中旧缓存
+            var info = new FileInfo(SourceFile);
+            var cacheSeed = $"{SourceFile}|{info.Length}|{info.LastWriteTimeUtc.Ticks}|{entry.FullName}";
             var hash = Convert.ToHexString(
-                System.Security.Cryptography.SHA1.HashData(
-                    Encoding.UTF8.GetBytes(SourceFile + "|" + entry.FullName)))[..16];
+                System.Security.Cryptography.SHA1.HashData(Encoding.UTF8.GetBytes(cacheSeed)))[..16];
             var target = Path.Combine(cacheFolder, hash + Path.GetExtension(entry.Name));
 
             if (!File.Exists(target))
-                using (var source = entry.Open())
-                using (var destination = File.Create(target))
-                    source.CopyTo(destination);
+            {
+                using var source = entry.Open();
+                using var buffer = new MemoryStream();
+                var chunk = new byte[81920];
+                while (true)
+                {
+                    var read = source.Read(chunk, 0, chunk.Length);
+                    if (read <= 0) break;
+                    if (buffer.Length + read > MaxIconBytes) return null;
+                    buffer.Write(chunk, 0, read);
+                }
+
+                var temp = target + ".pcltmp";
+                File.WriteAllBytes(temp, buffer.ToArray());
+                if (File.Exists(target)) File.Delete(target);
+                File.Move(temp, target);
+            }
 
             return target;
         }

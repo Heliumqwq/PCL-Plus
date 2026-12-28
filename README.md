@@ -6,9 +6,9 @@
 
 [官网](https://heliumqwq.github.io/PCL-Plus/) · [全部版本下载](https://github.com/Heliumqwq/PCL-Plus/releases) · [更新日志](CHANGELOG.md) · [全量差异清单](deliverables/PCL%2B%20全量差异清单.md) · [问题反馈](https://github.com/Heliumqwq/PCL-Plus/issues)
 
-> 当前最新版本：**v1.12.1**（2026-12-27） · Windows 10 / 11 (x64) · 约 24.8 MB
+> 当前最新版本：**v1.13.0**（2026-12-28） · Windows 10 / 11 (x64) · 约 24.9 MB
 >
-> 仓库已收录 **83 个历史版本**（v1.2.1 – v1.12.1）；其中 v1.9.6 起每个版本同时提供完整源码快照。
+> 仓库已收录 **87 个历史版本**（v1.2.1 – v1.13.0）；其中 v1.9.6 起每个版本同时提供完整源码快照。
 
 ---
 
@@ -47,7 +47,8 @@
 
 ### 启动器本体、界面与设置
 
-- 改名 PCL+，停用自动更新和遥测上报，更新源改到本地
+- 改名 PCL+，停用遥测上报；支持远程更新源的一键更新+：默认 GitHub Releases API，可配置为任意远程地址或自托管 JSON 清单，SHA-256 / 大小 / PE 头校验，失败自动回滚
+- 稳定性与安全加固：NBT / 投影 / 存档 / 插件解析限流防溢出；AI / MCP / 诊断脱敏与并发修复；工具页 / 连点器 / 配方 / 迁移 / 衣柜缺陷修复
 - 彩色主题：静态 / 动态彩色主题与彩虹主题，色相跨度、彩度、流动速度可调，全部免费
 - 界面布局预设：工具页左栏 7 大分类，简洁 / 标准 / 完整 / 创作者 / 模组玩家五种预设
 - 无边框全屏（默认关闭）、输入法卡顿优化（默认关闭，游戏内 F6 手动切换）
@@ -101,15 +102,15 @@
 
 请前往 **[GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases)** 下载：
 
-- 最新版：[v1.12.1](https://github.com/Heliumqwq/PCL-Plus/releases/tag/v1.12.1)
-- 历史版本：共 **83 个** Release（v1.2.1 – v1.12.1），每个版本都保留独立成品，不覆盖历史版本
+- 最新版：[v1.13.0](https://github.com/Heliumqwq/PCL-Plus/releases/tag/v1.13.0)
+- 历史版本：共 **87 个** Release（v1.2.1 – v1.13.0），每个版本都保留独立成品，不覆盖历史版本
 - 源码快照：v1.9.6 起，每个 Release 同时附带 `PCL+ <版本>-source.zip`；v1.9.6 之前的版本仅保留了可执行文件，未保存对应源码快照
 - 全部文件的 SHA-256 见 [SHA256SUMS.txt](SHA256SUMS.txt)
 
-**v1.12.1 成品校验：**
+**v1.13.0 成品校验：**
 
-- 文件：`PCL+ 1.12.1.exe`（GitHub 上的资产文件名会显示为 `PCL+.1.12.1.exe`，内容相同；约 24.8 MB）
-- SHA-256：`dc0edfeff3c396f91774cde0cb5c7f8df02a83b78bc94de2f6113614f0134298`
+- 文件：`PCL+ 1.13.0.exe`（GitHub 上的资产文件名会显示为 `PCL+.1.13.0.exe`，内容相同；约 24.9 MB）
+- SHA-256：`44c1a9ae235ecec50e431bcf4e1db5251afbd7afbe65e0dae6e86eddedccbc0a`
 
 > 首次运行可能被 SmartScreen 拦一下，点「更多信息 → 仍要运行」即可。没有代码签名证书，个人项目也买不起，属于正常现象。
 >
@@ -131,15 +132,15 @@
 
 | 路径 | 内容 |
 |---|---|
-| `PCL-Plus/` | 最新版（v1.12.1）完整源代码（WPF / .NET 10，来自 PCL CE 基线） |
+| `PCL-Plus/` | 最新版（v1.13.0）完整源代码（WPF / .NET 10，来自 PCL CE 基线） |
 | `docs/index.html` | 官网页面源码（已启用 GitHub Pages） |
-| `CHANGELOG.md` | v1.2.1 – v1.12.1 全部 83 个版本的更新日志 |
+| `CHANGELOG.md` | v1.2.1 – v1.13.0 全部 87 个版本的更新日志 |
 | `DISCLAIMER.md` | 完整免责声明 |
 | `NOTICE.md` | 上游署名、第三方组件与许可说明 |
 | `LICENSE` | MIT + No Capture License（MITNC-1.1，适用于 PCL+ 新增原创代码与文档） |
 | `LICENSE-APACHE-2.0` | Apache License 2.0（适用于上游 PCL CE 的 `PCL.Core` 等目录） |
 | `PCL-Plus/Plain Craft Launcher 2/LICENCE` | 《PCL 分发有限许可》与《PCL 存储库合理使用指南》 |
-| `deliverables/` | v1.12.1 变更说明与截至 v1.12.1 的全量差异清单 |
+| `deliverables/` | v1.12.4 / v1.13.0 变更说明与截至 v1.13.0 的全量差异清单 |
 | `sources/README.md` | 各版本源码快照与成品 SHA-256 清单 |
 | `examples/` | 示例插件、示例插件包与示例插件源 `index.json` |
 | `SHA256SUMS.txt` | 全部成品与源码快照的 SHA-256 校验值 |
@@ -163,7 +164,7 @@ dotnet publish "PCL-Plus/Plain Craft Launcher 2/Plain Craft Launcher 2.csproj" -
 
 > 项目约定：每个新功能 / 修复单独发布独立版本号，成品保留在 `dist/`，并同步保存完整源码快照到 `sources/` 与更新 SHA-256 清单。
 >
-> 注意：源码中的自动更新源已指向 `http://127.0.0.1/...`（用于停用自动更新），检查更新失败属于预期行为。
+> 注意：默认更新源为 GitHub Releases API（`https://api.github.com/repos/Heliumqwq/PCL-Plus/releases/latest`），可在设置 → 更新中改为自托管 JSON 清单；不再使用本机回环地址。
 
 ---
 

@@ -1,14 +1,15 @@
-# PCL+ 全量差异清单（截至 1.12.1）
+# PCL+ 全量差异清单（截至 1.13.0）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.12.1
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.13.0
 每条给出「功能 — 实现方式」；标注「+」的是原版已有功能的增强版，其余为本改版新增。
 
 ---
 
 ## 1. 启动器本体、界面与设置
 
-- 改名 PCL+、窗口标题描边、独立关于页、更新源指向 127.0.0.1 — 修改 `metadata.json`、窗口标题与资源、版本检查地址。
-- 停用启动器自动更新与全部遥测上报，恢复社区版被限制的下载与安装功能 — 网络调用与设置项开关改造；更新相关设置保留。
+- 改名 PCL+、窗口标题描边、独立关于页 — 修改 `metadata.json`、窗口标题与资源。
+- 停用全部遥测上报，恢复社区版被限制的下载与安装功能 — 网络调用与设置项开关改造。
+- 一键更新+（1.13.0）：更新页支持真正的远程一键更新，点击后自动检查版本、下载、SHA-256/大小/PE 头校验、备份替换并重启生效；默认更新源为公开免费的 GitHub Releases API（`https://api.github.com/repos/Heliumqwq/PCL-Plus/releases/latest`），可在界面配置为任意远程地址或自托管 JSON 清单，拒绝本机回环地址；支持进度与取消、失败自动重试 3 次、替换后哈希复核、替换失败或新版本 5 秒内异常退出自动回滚并弹窗说明原因；原 127.0.0.1 更新源与付费 CDK 依赖已移除 — `Modules/Updates/ModSelfUpdate.cs`、`Modules/Updates/UpdatesPclPlusModel.cs`、`Pages/PageSetup/PageSetupUpdate.xaml(.cs)`、`PCL.Core/App/Config.cs`（`Update.UpdateSourceUrl`）、`PCL.Core/App/Essentials/UpdateHelper.cs`、`UpdateService.cs`。
 - 彩色主题：静态 / 动态彩色主题与「彩虹（静态）」「彩虹（动态）」，色相跨度、彩度、流动速度可调且全部免费 — 主题配置项 + 画刷 / 动画渲染层（`PageSetupUI` 彩虹面板）。
 - 界面布局预设：工具页左栏按用途分为 7 个分类，提供简洁 / 标准 / 完整 / 创作者 / 模组玩家五种预设 — `Modules/ModLayoutPresets.cs` + `PageToolsLeft.ApplyLayout()` + 设置页「界面布局预设」卡片 + `Config.Preference.LayoutPreset`。
 - 无边框全屏（默认关闭，游戏窗口出现后铺满显示器）— 窗口样式与 `ModGameWindow`。
@@ -70,7 +71,13 @@
 - MCP 服务+（1.11.2）：仅监听 127.0.0.1 的 MCP（Streamable HTTP）服务，支持 initialize / tools/list / tools/call，向外部 AI 客户端只读提供启动器状态、实例列表、实例摘要、模组清单、latest.log 末尾与最新崩溃报告；可配置端口与 Bearer 令牌并一键复制客户端配置 — `Modules/ModMcpServer.cs` + `Pages/PageTools/PageToolsMcp`。
 - 插件系统：`.pclplugin` / JSON 单插件与 zip 多插件包（递归扫描 `PCL\Plugins`）、图标提取、批量导入、分享包导出、`.disabled` 启停、冲突提示、静态索引源与更新、源可用性探测、SHA-256 校验、权限声明、多源优先级、`index.json` 导出 — `Modules/ModPlugin.cs`、`Modules/ModPluginSource.cs`，纯 JSON 声明式、不执行代码。
 
-## 7. 工程约定
+## 7. 稳定性与安全修复（1.12.2–1.12.4）
+
+- NBT / 投影 / 存档 / 插件解析加固（1.12.2）：限制递归深度、数组与压缩数据体积，整数溢出改用 long，拒绝截断数据与未知标签类型，插件链接严格校验 http(s)，插件目录跳过符号链接并限流读取，图标缓存键包含来源大小与修改时间，插件源保存原子写 — `Modules/ModNbt.cs`、`ModSchematic.cs`、`ModSavePreview.cs`、`ModPlugin.cs`、`ModPluginSource.cs`。
+- AI / MCP / 诊断修复（1.12.3）：OpenAI 请求体去重 `stream`，错误对象无 `message` 仍提取信息，脱敏覆盖正斜杠路径、macOS `/Users`、IPv4、UUID 与命令行令牌，配置/历史原子写并清理临时文件，MCP 每连接 15 秒超时、UI 线程实例快照、动态返回当前选中实例与临时状态提示保护，诊断日志支持共享读、跳过单文件失败并避免 UTF-8 截断乱码 — `Modules/ModAiAssistant.cs`、`ModMcpServer.cs`、`ModDiagnostics.cs`、`Pages/PageTools/PageToolsAi.xaml.cs`、`PageToolsMcp.xaml.cs`。
+- 工具页 / 连点器 / 配方 / 迁移 / 皮肤衣柜修复（1.12.4）：布局预设切换后隐藏页自动落到首个可见页；连点器停止不崩溃、自停不卡死、热键不重复挂钩并忽略自动重复；皮肤编辑器清空画布标记未保存；配方缓存按实例隔离、切实例丢弃旧结果并重试、搜索与树异常捕获、重载重置缓存；迁移支持 Prism/MultiMC 数据根目录并清理保留设备名与结尾点/空格；衣柜与披风库在索引保存成功后再清旧文件、仅加载库内披风、先释放源图句柄、索引原子写；批量导入期间锁定更改目录按钮 — `Pages/PageTools/PageToolsLeft.xaml.cs`、`PageToolsClicker.xaml.cs`、`PageToolsRecipe.xaml.cs`、`PageToolsImport.xaml.cs`、`Modules/ModAutoClicker.cs`、`ModSkinEditor.cs`、`ModLauncherImport.cs`、`Modules/Minecraft/ModWardrobe.cs`、`ModCapeLibrary.cs`。
+
+## 8. 工程约定
 
 - 每个功能独立版本号发布，成品保留在 `dist/PCL+ <版本>.exe`，并同步保存该版本完整源码快照 `sources/PCL+ <版本>-source.zip` 与 SHA-256 清单（`sources/README.md`）— 项目约定。
 - 四语言（zh-CN / zh-TW / en-US / en-GB）版本说明统一维护在 `Update.CommunityNotice.Body`。

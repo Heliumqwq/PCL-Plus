@@ -12,6 +12,7 @@ public partial class PageToolsRecipe
 {
     private RecipeBook? _book;
     private Task<RecipeBook?>? _loadTask;
+    private string _bookKey = "";
     private readonly List<string> _resultIds = [];
     private bool _loading;
 
@@ -21,9 +22,29 @@ public partial class PageToolsRecipe
         PageEnter += _OnPageEnter;
     }
 
+    private static string _InstanceKey(McInstance? inst) =>
+        inst is null ? "" : (inst.PathInstance ?? "") + "|" + (inst.PathIndie ?? "");
+
+    private void _ResetBookCache()
+    {
+        _book = null;
+        _loadTask = null;
+        _resultIds.Clear();
+        ComboResult.Items.Clear();
+        LabTree.Text = "";
+    }
+
     private void _OnPageEnter()
     {
         _RefreshInstanceInfo();
+        var key = _InstanceKey(ModInstanceList.McMcInstanceSelected);
+        if (!string.Equals(_bookKey, key, StringComparison.OrdinalIgnoreCase))
+        {
+            _ResetBookCache();
+            _bookKey = key;
+            LabRecipes.Text = "已切换实例，请点击「搜索配方」重新读取。";
+        }
+
         if (_book is null && !_loading)
             _ = EnsureBookAsync();
     }
@@ -42,6 +63,13 @@ public partial class PageToolsRecipe
         if (_loadTask is not null) return await _loadTask;
 
         var instance = ModInstanceList.McMcInstanceSelected;
+        var instanceKey = _InstanceKey(instance);
+        if (!string.Equals(_bookKey, instanceKey, StringComparison.OrdinalIgnoreCase))
+        {
+            _ResetBookCache();
+            _bookKey = instanceKey;
+        }
+
         if (instance is null)
         {
             LabStatus.Text = "未选择实例，无法读取配方。";
@@ -65,12 +93,23 @@ public partial class PageToolsRecipe
             return RecipeBook.Load(jars);
         });
 
+        var retry = false;
         try
         {
             var book = await _loadTask;
+            if (!string.Equals(instanceKey, _InstanceKey(ModInstanceList.McMcInstanceSelected), StringComparison.OrdinalIgnoreCase))
+            {
+                // 读取期间切换了实例：丢弃旧结果并为新实例重新加载
+                _book = null;
+                _loadTask = null;
+                retry = true;
+                return null;
+            }
+
             _book = book;
             if (book is null)
             {
+                _loadTask = null;
                 LabStatus.Text = "没有找到可读取的 jar（实例目录与 mods 目录均为空）。";
             }
             else
@@ -93,29 +132,47 @@ public partial class PageToolsRecipe
             BtnSearch.IsEnabled = true;
             BtnTree.IsEnabled = true;
             BtnReload.IsEnabled = true;
+            if (retry && IsLoaded) _ = EnsureBookAsync();
         }
 
         return _book;
     }
 
+    private void _HandleRecipeError(Exception ex)
+    {
+        ModBase.Log(ex, "[Recipe] 操作失败", ModBase.LogLevel.Debug);
+        LabStatus.Text = "操作失败：" + ex.Message;
+    }
+
     private async void BtnSearch_Click(object sender, MouseButtonEventArgs e)
     {
-        await SearchAsync();
+        try
+        {
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            _HandleRecipeError(ex);
+        }
     }
 
     private async void BtnTree_Click(object sender, MouseButtonEventArgs e)
     {
-        await BuildTreeAsync();
+        try
+        {
+            await BuildTreeAsync();
+        }
+        catch (Exception ex)
+        {
+            _HandleRecipeError(ex);
+        }
     }
 
     private void BtnReload_Click(object sender, MouseButtonEventArgs e)
     {
-        _book = null;
-        _loadTask = null;
-        ComboResult.Items.Clear();
-        _resultIds.Clear();
+        _ResetBookCache();
+        _bookKey = _InstanceKey(ModInstanceList.McMcInstanceSelected);
         LabRecipes.Text = "已清除缓存，请点击「搜索配方」重新读取。";
-        LabTree.Text = "";
         _RefreshInstanceInfo();
         _ = EnsureBookAsync();
     }

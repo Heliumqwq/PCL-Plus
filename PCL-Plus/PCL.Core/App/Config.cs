@@ -123,6 +123,11 @@ public static partial class Config
         [ConfigItem<LauncherAutoUpdateBehavior>("SystemSystemUpdate", LauncherAutoUpdateBehavior.DownloadAndAnnounce, ConfigSource.Local)] public partial LauncherAutoUpdateBehavior UpdateMode { get; set; }
 
         /// <summary>
+        /// 一键更新使用的远程更新源地址（GitHub Releases API 或自托管 JSON 清单）。
+        /// </summary>
+        [ConfigItem<string>("SystemUpdateSourceUrl", "https://api.github.com/repos/Heliumqwq/PCL-Plus/releases/latest", ConfigSource.Local)] public partial string UpdateSourceUrl { get; set; }
+
+        /// <summary>
         /// 更新分支。
         /// </summary>
         [ConfigItem<UpdateChannel>("SystemUpdateChannel", UpdateChannel.Release, ConfigSource.Local)] public partial UpdateChannel UpdateChannel { get; set; }

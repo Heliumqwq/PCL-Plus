@@ -1,262 +1,303 @@
-﻿using System.Windows;
+using System;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using PCL.Core.App;
-using PCL.Core.Utils;
-using PCL.Core.App.Localization;
-using PCL.Core.Utils.OS;
 
 namespace PCL;
 
 public partial class PageSetupUpdate
 {
-    public VersionDataModel updateInfo;
+    private UpdateInfo? _latestInfo;
+    private CancellationTokenSource? _cts;
+    private bool _busy;
+    private bool _exiting;
 
     public PageSetupUpdate()
     {
         InitializeComponent();
         Loaded += (_, _) => Init();
+        Unloaded += (_, _) => _cts?.Cancel();
     }
 
     private void Init()
     {
         ModAnimation.AniControlEnabled += 1;
-        TextMirrorCDK.Password = Config.Update.MirrorChyanKey;
-
-        ComboSystemUpdateChannel.SelectedIndex = (int)Config.Update.UpdateChannel;
-        ComboSystemUpdateMode.SelectedIndex = (int)Config.Update.UpdateMode;
-
+        var source = Config.Update.UpdateSourceUrl;
+        TextUpdateSource.Text = string.IsNullOrWhiteSpace(source) ? ModSelfUpdate.DefaultSourceUrl : source;
+        ComboSystemUpdateMode.SelectedIndex = Math.Clamp((int)Config.Update.UpdateMode, 0, 3);
         TextCurrentVersion.Text = "PCL+ " + VersionNameFormat(ModBase.versionBaseName);
         ModAnimation.AniControlEnabled -= 1;
-        CheckUpdate();
+        _ = CheckUpdateAsync();
     }
 
-    private async Task<UpdateStatus> IsLatestAsync()
+    private async Task CheckUpdateAsync()
     {
+        if (_busy) return;
+        var source = (TextUpdateSource.Text ?? "").Trim();
+        if (!ModSelfUpdate.ValidateSourceUrl(source, out var urlError))
+        {
+            CardUpdate.Visibility = Visibility.Collapsed;
+            CardCheck.Visibility = Visibility.Visible;
+            TextCurrentDesc.Text = "更新源无效：" + urlError;
+            BtnCheckAgain.IsEnabled = true;
+            HintService.Hint(urlError, HintType.Error);
+            return;
+        }
+
+        _busy = true;
+        _latestInfo = null;
+        BtnCheckAgain.IsEnabled = false;
+        BtnUpdate.IsEnabled = false;
+        CardUpdate.Visibility = Visibility.Collapsed;
+        CardCheck.Visibility = Visibility.Visible;
+        TextCurrentDesc.Text = "正在检查更新…";
         try
         {
-            // 修复：使用 dynamic 绕过命名空间重名导致的编译期类型冲突，
-            // 或者你可以尝试替换为 PCL.Core.App.SemVer.Parse(ModBase.versionBaseName)
-            if (await UpdateManager.remoteServer.IsLatestAsync(
-                    UpdateManager.IsCurrentVersionBeta ? UpdateChannel.beta : UpdateChannel.stable,
-                    SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64,
-                    SemVer.Parse(ModBase.versionBaseName),
-                    ModBase.versionCode))
+            var result = await ModSelfUpdate.CheckAsync(source, ModBase.versionBaseName);
+            if (result.UpdateAvailable && result.Info is not null)
             {
-                ModBase.Log("[Update] 已是最新版本");
-                return UpdateStatus.Latest;
+                _latestInfo = result.Info;
+                TextUpdateName.Text = "PCL+ " + result.Info.Version;
+                TextUpdateDesc.Text = "当前版本 " + ModBase.versionBaseName + " · 来源：" + FormatSourceHost(source);
+                TextChangelog.Text = BuildSummary(result.Info.Notes);
+                TextUpdateStatus.Text = result.Message;
+                ProgressUpdate.Visibility = Visibility.Collapsed;
+                ProgressUpdate.Value = 0;
+                BtnUpdate.Text = "一键更新";
+                BtnUpdate.IsEnabled = true;
+                BtnCancel.Visibility = Visibility.Collapsed;
+                CardUpdate.Visibility = Visibility.Visible;
+                CardCheck.Visibility = Visibility.Collapsed;
+                ModBase.Log("[Update] " + result.Message);
             }
-
-            ModBase.Log("[Update] 有可用的新版本");
-            return UpdateStatus.Available;
+            else
+            {
+                TextCurrentDesc.Text = result.Message;
+                CardCheck.Visibility = Visibility.Visible;
+                CardUpdate.Visibility = Visibility.Collapsed;
+                ModBase.Log("[Update] " + result.Message);
+            }
+        }
+        catch (SelfUpdateException ex)
+        {
+            TextCurrentDesc.Text = "检查更新失败：" + ex.Message;
+            ModBase.Log(ex, "[Update] 检查更新失败", ModBase.LogLevel.Debug);
         }
         catch (Exception ex)
         {
-            ModBase.Log(
-                ex,
-                Lang.Text("Setup.Update.Error.NetworkFailed"),
-                ModBase.LogLevel.Hint,
-                userSummary: Lang.Text("Setup.Update.Error.NetworkFailed"));
-            return UpdateStatus.Error;
+            TextCurrentDesc.Text = "检查更新失败：" + ex.Message;
+            ModBase.Log(ex, "[Update] 检查更新失败", ModBase.LogLevel.Debug);
+        }
+        finally
+        {
+            _busy = false;
+            BtnCheckAgain.IsEnabled = true;
+            BtnUpdate.IsEnabled = _latestInfo is not null;
         }
     }
 
-    public async void CheckUpdate()
+    private static string FormatSourceHost(string source)
     {
-        ModBase.Log("[Update] 开始检查更新");
-        CardUpdate.Visibility = Visibility.Collapsed;
-        CardCheck.Visibility = Visibility.Visible;
-        TextCurrentDesc.Text = Lang.Text("Setup.Update.Checking");
-        BtnCheckAgain.IsEnabled = false;
-        switch (await IsLatestAsync())
-        {
-            case UpdateStatus.Available:
-            {
-                Exception checkUpdateEx = null;
-                try
-                {
-                    updateInfo = UpdateManager.remoteServer.GetLatestVersion(
-                        UpdateManager.IsCurrentVersionBeta
-                            ? UpdateChannel.beta
-                            : UpdateChannel.stable, SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64);
-                    TextUpdateName.Text = "PCL+ " + VersionNameFormat(updateInfo.VersionName);
-                    var summary = updateInfo.Changelog.Between("<summary>", "</summary>");
-                    if (!updateInfo.Changelog.Contains("<summary>") || string.IsNullOrWhiteSpace(summary.Trim()))
-                        TextChangelog.Text = Lang.Text("Setup.Update.Changelog.Empty");
-                    else
-                        TextChangelog.Text = summary;
-                }
-                catch (Exception ex)
-                {
-                    checkUpdateEx = ex;
-                }
+        return Uri.TryCreate(source, UriKind.Absolute, out var uri) ? uri.Host : source;
+    }
 
-                BtnCheckAgain.IsEnabled = true;
-                if (updateInfo is null)
+    private static string BuildSummary(string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(notes)) return "更新源未提供更新说明。";
+        var text = notes.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        return text.Length > 600 ? text[..600] + "…" : text;
+    }
+
+    private void OnProgress(SelfUpdateProgress progress)
+    {
+        ProgressUpdate.Visibility = Visibility.Visible;
+        ProgressUpdate.Value = Math.Clamp(progress.Percent, 0d, 100d);
+        TextUpdateStatus.Text = progress.Message;
+    }
+
+    private void SetUpdateControlsEnabled(bool enabled)
+    {
+        BtnSaveSource.IsEnabled = enabled;
+        BtnResetSource.IsEnabled = enabled;
+        BtnCheckAgain.IsEnabled = enabled;
+        BtnUpdate.IsEnabled = enabled && _latestInfo is not null;
+    }
+
+    private async void BtnUpdate_Click(object sender, MouseButtonEventArgs e)
+    {
+        await RunOneClickUpdateAsync();
+    }
+
+    private async Task RunOneClickUpdateAsync()
+    {
+        if (_busy) return;
+        var source = (TextUpdateSource.Text ?? "").Trim();
+        if (!ModSelfUpdate.ValidateSourceUrl(source, out var urlError))
+        {
+            HintService.Hint(urlError, HintType.Error);
+            TextUpdateStatus.Text = "更新源无效：" + urlError;
+            return;
+        }
+
+        _busy = true;
+        _exiting = false;
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        SetUpdateControlsEnabled(false);
+        BtnCancel.Visibility = Visibility.Visible;
+        BtnCancel.IsEnabled = true;
+        ProgressUpdate.Visibility = Visibility.Visible;
+        ProgressUpdate.Value = 0;
+        TextUpdateStatus.Text = "正在准备一键更新…";
+        IProgress<SelfUpdateProgress> progress = new Progress<SelfUpdateProgress>(OnProgress);
+        try
+        {
+            var info = _latestInfo;
+            if (info is null)
+            {
+                progress.Report(new SelfUpdateProgress(SelfUpdateStage.Checking, 0, "正在检查更新…"));
+                var check = await ModSelfUpdate.CheckAsync(source, ModBase.versionBaseName, null, ct);
+                if (!check.UpdateAvailable || check.Info is null)
                 {
-                    TextCurrentDesc.Text = Lang.Text("Setup.Update.CheckFailed");
-                    if (checkUpdateEx is not null)
-                        ModBase.Log(
-                            checkUpdateEx,
-                            "[Update] 检查更新失败",
-                            ModBase.LogLevel.Msgbox,
-                            userSummary: Lang.Text("Update.Check.Failed"));
-                    else
-                        ModBase.Log(
-                            "[Update] 检查更新失败",
-                            ModBase.LogLevel.Msgbox,
-                            userSummary: Lang.Text("Update.Check.Failed"));
+                    TextUpdateStatus.Text = check.Message;
+                    HintService.Hint(check.Message, HintType.Info);
                     return;
                 }
 
-                if (UpdateManager.updateLoader is not null && UpdateManager.updateLoader.State == ModBase.LoadState.Loading)
-                {
-                    BtnUpdate_Timer();
-                    BtnUpdate.IsEnabled = false;
-                }
-                else if (UpdateManager.isUpdateWaitingRestart)
-                {
-                    BtnUpdate.Text = Lang.Text("Setup.Update.RestartInstall");
-                    BtnUpdate.IsEnabled = true;
-                }
-                else
-                {
-                    BtnUpdate.Text = Lang.Text("Setup.Update.Install");
-                    BtnUpdate.IsEnabled = true;
-                }
+                info = check.Info;
+                _latestInfo = info;
+                TextUpdateName.Text = "PCL+ " + info.Version;
+                TextChangelog.Text = BuildSummary(info.Notes);
+            }
 
-                CardUpdate.Visibility = Visibility.Visible;
-                CardCheck.Visibility = Visibility.Collapsed;
-                break;
-            }
-            case UpdateStatus.Latest:
+            TextUpdateDesc.Text = "当前版本 " + ModBase.versionBaseName + " · 来源：" + FormatSourceHost(source);
+            var updateDir = Path.Combine(ModBase.exePath, "PCL", "Update");
+            var existing = Path.Combine(updateDir, $"PCL+ {info.Version}.exe");
+            string downloaded;
+            if (ModSelfUpdate.VerifyFile(existing, info.Sha256, info.Size, out _))
             {
-                CardUpdate.Visibility = Visibility.Collapsed;
-                CardCheck.Visibility = Visibility.Visible;
-                BtnCheckAgain.IsEnabled = true;
-                TextCurrentDesc.Text = Lang.Text("Setup.Update.Latest");
-                break;
+                downloaded = existing;
+                progress.Report(new SelfUpdateProgress(SelfUpdateStage.Verifying, 100,
+                    "已找到校验通过的更新包，跳过重复下载。", new FileInfo(existing).Length, info.Size));
             }
-            case UpdateStatus.Error:
+            else
             {
-                CardUpdate.Visibility = Visibility.Collapsed;
-                CardCheck.Visibility = Visibility.Visible;
-                BtnCheckAgain.IsEnabled = true;
-                TextCurrentDesc.Text = Lang.Text("Setup.Update.CheckFailed");
-                break;
+                downloaded = await ModSelfUpdate.DownloadAsync(info, updateDir, progress, null, ct);
             }
+
+            ct.ThrowIfCancellationRequested();
+            progress.Report(new SelfUpdateProgress(SelfUpdateStage.Installing, 100,
+                "正在启动更新程序，随后重启并应用更新…"));
+            ModSelfUpdate.ApplyAndRestart(downloaded, Basics.ExecutablePath, info.Sha256, info.Size);
+            _exiting = true;
+            ModBase.Log($"[Update] 已启动更新程序，准备重启：{ModBase.versionBaseName} → {info.Version}");
+            TextUpdateStatus.Text = "更新程序已启动，正在重启以完成更新…";
+            HintService.Hint("更新程序已启动，启动器即将重启完成更新。", HintType.Success);
+            ModMain.frmMain.EndProgram(false, true);
         }
-    }
-
-    public void BtnUpdate_Timer()
-    {
-        while (UpdateManager.updateLoader is not null && UpdateManager.updateLoader.State == ModBase.LoadState.Loading)
+        catch (OperationCanceledException)
         {
-            ModBase.RunInUi(() => BtnUpdate.Text = Lang.Number(UpdateManager.updateLoader.Progress, "P2"));
-            Thread.Sleep(200);
+            ProgressUpdate.Visibility = Visibility.Collapsed;
+            TextUpdateStatus.Text = "已取消更新。";
+            HintService.Hint("已取消更新。", HintType.Info);
+        }
+        catch (SelfUpdateException ex)
+        {
+            ProgressUpdate.Visibility = Visibility.Collapsed;
+            TextUpdateStatus.Text = "更新失败：" + ex.Message;
+            HintService.Hint("更新失败：" + ex.Message, HintType.Error);
+            ModBase.Log(ex, "[Update] 一键更新失败", ModBase.LogLevel.Debug);
+        }
+        catch (Exception ex)
+        {
+            ProgressUpdate.Visibility = Visibility.Collapsed;
+            TextUpdateStatus.Text = "更新失败：" + ex.Message;
+            HintService.Hint("更新失败：" + ex.Message, HintType.Error);
+            ModBase.Log(ex, "[Update] 一键更新失败", ModBase.LogLevel.Debug);
+        }
+        finally
+        {
+            _busy = false;
+            _cts?.Dispose();
+            _cts = null;
+            if (!_exiting)
+            {
+                SetUpdateControlsEnabled(true);
+                BtnCancel.Visibility = Visibility.Collapsed;
+                BtnCancel.IsEnabled = true;
+            }
         }
     }
 
-    private void BtnUpdate_Click(object sender, MouseButtonEventArgs e)
+    private void BtnCancel_Click(object sender, MouseButtonEventArgs e)
     {
-        if (UpdateManager.isUpdateWaitingRestart) UpdateManager.UpdateRestart(true);
-        // 开始更新流程
-        UpdateManager.UpdateStart(UpdateEnums.UpdateType.UpdateNow);
+        if (_cts is null) return;
+        BtnCancel.IsEnabled = false;
+        TextUpdateStatus.Text = "正在取消…";
+        _cts.Cancel();
+    }
+
+    private void BtnSaveSource_Click(object sender, MouseButtonEventArgs e)
+    {
+        var url = (TextUpdateSource.Text ?? "").Trim();
+        if (!ModSelfUpdate.ValidateSourceUrl(url, out var error))
+        {
+            HintService.Hint(error, HintType.Error);
+            return;
+        }
+
+        Config.Update.UpdateSourceUrl = url;
+        TextUpdateSource.Text = url;
+        HintService.Hint("更新源已保存，正在重新检查更新。", HintType.Success);
+        _ = CheckUpdateAsync();
+    }
+
+    private void BtnResetSource_Click(object sender, MouseButtonEventArgs e)
+    {
+        Config.Update.UpdateSourceUrl = ModSelfUpdate.DefaultSourceUrl;
+        TextUpdateSource.Text = ModSelfUpdate.DefaultSourceUrl;
+        HintService.Hint("已恢复默认更新源，正在重新检查更新。", HintType.Success);
+        _ = CheckUpdateAsync();
     }
 
     private void BtnChangelogDetail_Click(object sender, EventArgs e)
     {
-        if (updateInfo is null)
-            ModMain.MyMsgBox(Lang.Text("Setup.Update.Changelog.Unavailable"), Lang.Text("Setup.Update.Changelog.Title"));
+        if (_latestInfo is null)
+            ModMain.MyMsgBox("请先检查更新。", "更新日志");
+        else if (string.IsNullOrWhiteSpace(_latestInfo.Notes))
+            ModMain.MyMsgBox("更新源未提供更新说明。", "更新日志");
         else
-            ModMain.MyMsgBoxMarkdown(updateInfo.Changelog, Lang.Text("Setup.Update.Changelog.Title"));
-    }
-
-    private void ComboSystemUpdateMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (ModAnimation.AniControlEnabled == 0)
-            Config.Update.UpdateMode = (LauncherAutoUpdateBehavior)ComboSystemUpdateMode.SelectedIndex;
-    }
-
-    private void ComboSystemUpdateBranch_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (ModAnimation.AniControlEnabled != 0)
-            return;
-
-        var isCancelled = false;
-        switch (ComboSystemUpdateChannel.SelectedIndex)
-        {
-            case 0:
-            {
-                break;
-            }
-            case 1:
-            {
-                if (ModMain.MyMsgBox(Lang.Text("Setup.Update.Channel.Beta.Warning.Message"),
-                        Lang.Text("Setup.Update.Channel.Common.Warning.Title"),
-                        Lang.Text("Setup.Update.Channel.Common.Warning.Confirm"),
-                        Lang.Text("Common.Action.Cancel"), isWarn: true) == 2)
-                    isCancelled = true;
-                else
-                    CheckUpdate();
-                break;
-            }
-            case 2:
-            {
-                if (ModMain.MyMsgBox(Lang.Text("Setup.Update.Channel.Dev.Warning.Message"),
-                        Lang.Text("Setup.Update.Channel.Common.Warning.Title"),
-                        Lang.Text("Setup.Update.Channel.Common.Warning.Confirm"),
-                        Lang.Text("Common.Action.Cancel"), isWarn: true) == 2)
-                {
-                    isCancelled = true;
-                    break;
-                }
-
-                var confirmText = Lang.Text("Setup.Update.Channel.Dev.FinalConfirm.ExpectedInput");
-                var ret = ModMain.MyMsgBoxInput(
-                    Lang.Text("Setup.Update.Channel.Dev.FinalConfirm.Title"),
-                    Lang.Text("Setup.Update.Channel.Dev.FinalConfirm.Message", confirmText),
-                    button1: Lang.Text("Setup.Update.Channel.Dev.FinalConfirm.Submit"),
-                    button2: Lang.Text("Common.Action.Cancel"), isWarn: true);
-    
-                if (ret == confirmText)
-                {
-                    CheckUpdate();
-                }
-                else
-                {
-                    HintService.Hint(Lang.Text("Setup.Update.Channel.Dev.FinalConfirm.WrongInput"));
-                    isCancelled = true;
-                }
-                break;
-            }
-        }
-
-        if (isCancelled)
-        {
-            ModAnimation.AniControlEnabled += 1;
-            ComboSystemUpdateChannel.SelectedItem = e.RemovedItems[0];
-            ModAnimation.AniControlEnabled -= 1;
-        }
-        else
-        {
-            Config.Update.UpdateChannel = (Core.App.UpdateChannel)ComboSystemUpdateChannel.SelectedIndex;
-        }
-    }
-
-    private void TextMirrorCDK_PasswordChanged(object sender, EventArgs e)
-    {
-        Config.Update.MirrorChyanKey = TextMirrorCDK.Password;
-    }
-
-    private void BtnGetMirrorCDK_Click(object sender, MouseButtonEventArgs e)
-    {
-        ModBase.OpenWebsite("https://mirrorchyan.com/");
+            ModMain.MyMsgBoxMarkdown(_latestInfo.Notes, "更新日志");
     }
 
     private void BtnChangelog_Click(object sender, MouseButtonEventArgs e)
     {
-        ModBase.OpenWebsite("https://github.com/PCL-Community/PCL2-CE/releases/v" + ModBase.versionBaseName);
+        var url = _latestInfo?.PageUrl;
+        if (string.IsNullOrWhiteSpace(url)) url = ModSelfUpdate.DefaultReleasesPageUrl;
+        try
+        {
+            ModBase.OpenWebsite(url);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("无法打开浏览器：" + ex.Message, HintType.Error);
+        }
+    }
+
+    private void ComboSystemUpdateMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ModAnimation.AniControlEnabled == 0 && ComboSystemUpdateMode.SelectedIndex >= 0)
+            Config.Update.UpdateMode = (LauncherAutoUpdateBehavior)ComboSystemUpdateMode.SelectedIndex;
+    }
+
+    private void BtnCheckAgain_OnClick(object sender, MouseButtonEventArgs e)
+    {
+        _ = CheckUpdateAsync();
     }
 
     public string VersionNameFormat(string str)
@@ -267,18 +308,5 @@ public partial class PageSetupUpdate
         var add = str.AfterLast("-");
         str = str.BeforeLast("-");
         return $"{str} {add.Replace(".", " ").Replace("beta", "Beta").Replace("rc", "RC")}";
-    }
-
-    private void BtnCheckAgain_OnClick(object sender, MouseButtonEventArgs e)
-    {
-        CheckUpdate();
-    }
-
-    private enum UpdateStatus
-    {
-        Checking = 0,
-        Available = 1,
-        Error = 2,
-        Latest = 3
     }
 }

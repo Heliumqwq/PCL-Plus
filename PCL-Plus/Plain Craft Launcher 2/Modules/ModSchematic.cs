@@ -71,14 +71,14 @@ public class SchematicVolume
         var regions = root.GetCompound("Regions");
         if (regions is null || regions.Count == 0) throw new InvalidDataException("投影里没有任何区域");
 
-        // 第一遍：计算各区域规范化后的范围，得出整体包围盒
-        var parsed = new List<(int Px, int Py, int Pz, int Sx, int Sy, int Sz, Dictionary<string, object?> Region)>();
-        var minX = int.MaxValue;
-        var minY = int.MaxValue;
-        var minZ = int.MaxValue;
-        var maxX = int.MinValue;
-        var maxY = int.MinValue;
-        var maxZ = int.MinValue;
+        // 第一遍：用 long 计算各区域规范化后的范围，避免极端坐标/尺寸造成 int 溢出
+        var parsed = new List<(long Px, long Py, long Pz, int Sx, int Sy, int Sz, Dictionary<string, object?> Region)>();
+        long minX = long.MaxValue;
+        long minY = long.MaxValue;
+        long minZ = long.MaxValue;
+        long maxX = long.MinValue;
+        long maxY = long.MinValue;
+        long maxZ = long.MinValue;
 
         foreach (var (_, value) in regions)
         {
@@ -86,18 +86,20 @@ public class SchematicVolume
             var size = region.GetCompound("Size");
             var position = region.GetCompound("Position");
             if (size is null) continue;
-            var sx = size.GetInt("x");
-            var sy = size.GetInt("y");
-            var sz = size.GetInt("z");
-            var px = position.GetInt("x");
-            var py = position.GetInt("y");
-            var pz = position.GetInt("z");
+            long sx = size.GetInt("x");
+            long sy = size.GetInt("y");
+            long sz = size.GetInt("z");
+            long px = position.GetInt("x");
+            long py = position.GetInt("y");
+            long pz = position.GetInt("z");
             if (sx < 0) { px += sx; sx = -sx; }
             if (sy < 0) { py += sy; sy = -sy; }
             if (sz < 0) { pz += sz; sz = -sz; }
             if (sx <= 0 || sy <= 0 || sz <= 0) continue;
+            if (sx > MaxVolume || sy > MaxVolume || sz > MaxVolume)
+                throw new InvalidDataException("投影区域尺寸异常（超过单区域上限）");
 
-            parsed.Add((px, py, pz, sx, sy, sz, region));
+            parsed.Add((px, py, pz, (int)sx, (int)sy, (int)sz, region));
             minX = Math.Min(minX, px);
             minY = Math.Min(minY, py);
             minZ = Math.Min(minZ, pz);
@@ -108,12 +110,16 @@ public class SchematicVolume
 
         if (parsed.Count == 0) throw new InvalidDataException("投影区域尺寸无效");
 
-        var sizeX = maxX - minX + 1;
-        var sizeY = maxY - minY + 1;
-        var sizeZ = maxZ - minZ + 1;
+        var spanX = maxX - minX + 1;
+        var spanY = maxY - minY + 1;
+        var spanZ = maxZ - minZ + 1;
+        if (spanX <= 0 || spanY <= 0 || spanZ <= 0 || spanX > MaxVolume || spanY > MaxVolume || spanZ > MaxVolume
+            || spanX * spanY > MaxVolume / spanZ)
+            throw new InvalidDataException($"投影体积过大（{spanX}×{spanY}×{spanZ}），超过预览上限");
+        var sizeX = (int)spanX;
+        var sizeY = (int)spanY;
+        var sizeZ = (int)spanZ;
         var volume = (long)sizeX * sizeY * sizeZ;
-        if (volume > MaxVolume)
-            throw new InvalidDataException($"投影体积过大（{sizeX}×{sizeY}×{sizeZ}），超过预览上限");
 
         var result = new SchematicVolume
         {
@@ -152,9 +158,10 @@ public class SchematicVolume
 
             var states = region.GetValueOrDefault("BlockStates") as long[];
             var cellCount = (long)sx * sy * sz;
-            var offsetX = px - minX;
-            var offsetY = py - minY;
-            var offsetZ = pz - minZ;
+            if (cellCount <= 0 || cellCount > MaxVolume) continue;
+            var offsetX = (int)(px - minX);
+            var offsetY = (int)(py - minY);
+            var offsetZ = (int)(pz - minZ);
 
             if (states is null || states.Length == 0)
             {
@@ -247,14 +254,22 @@ public class SchematicVolume
         {
             var value = 0;
             var shift = 0;
+            var complete = false;
             while (cursor < blockData.Length)
             {
                 var b = blockData[cursor++];
                 value |= (b & 0x7F) << shift;
-                if ((b & 0x80) == 0) break;
+                if ((b & 0x80) == 0)
+                {
+                    complete = true;
+                    break;
+                }
+
                 shift += 7;
                 if (shift > 35) throw new InvalidDataException("BlockData 编码异常");
             }
+
+            if (!complete) throw new InvalidDataException("BlockData 数据不完整（文件可能已损坏）");
 
             var y = (int)(i / ((long)width * length));
             var rem = i % ((long)width * length);

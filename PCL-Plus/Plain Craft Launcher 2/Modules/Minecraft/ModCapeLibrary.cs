@@ -68,7 +68,7 @@ public static class ModCapeLibrary
                 var data = JsonSerializer.Deserialize<LibraryFile>(File.ReadAllText(IndexPath)) ??
                            new LibraryFile([]);
                 foreach (var item in data.Items)
-                    if (!item.BuiltIn && File.Exists(item.FilePath))
+                    if (!item.BuiltIn && IsInsideLibrary(item.FilePath) && File.Exists(item.FilePath))
                         result.Add(item with { IsPreset = false });
             }
         }
@@ -90,12 +90,15 @@ public static class ModCapeLibrary
             var info = new FileInfo(sourcePath);
             if (info.Length > 512 * 1024)
                 return new CapeApplyResult(false, "披风文件过大（上限 512 KB）。", null);
-            using var image = Image.FromFile(sourcePath);
-            if (image.RawFormat.Guid != System.Drawing.Imaging.ImageFormat.Png.Guid)
-                return new CapeApplyResult(false, "披风材质必须是 PNG 格式。", null);
-            if (image.Width != TextureWidth || (image.Height != TextureHeight && image.Height != 64))
-                return new CapeApplyResult(false,
-                    $"披风尺寸不符合要求：应为 64×32 或 64×64，当前为 {image.Width}×{image.Height}。", null);
+            // 校验完成后立即释放源文件句柄，避免复制时与 GDI+ 文件锁冲突
+            using (var image = Image.FromFile(sourcePath))
+            {
+                if (image.RawFormat.Guid != System.Drawing.Imaging.ImageFormat.Png.Guid)
+                    return new CapeApplyResult(false, "披风材质必须是 PNG 格式。", null);
+                if (image.Width != TextureWidth || (image.Height != TextureHeight && image.Height != 64))
+                    return new CapeApplyResult(false,
+                        $"披风尺寸不符合要求：应为 64×32 或 64×64，当前为 {image.Width}×{image.Height}。", null);
+            }
 
             Directory.CreateDirectory(LibraryRoot);
             var id = "custom-" + Guid.NewGuid().ToString("N")[..12];
@@ -105,8 +108,16 @@ public static class ModCapeLibrary
                 "自定义披风材质", target, false, false);
             var items = GetAll().Where(x => !x.BuiltIn).ToList();
             items.Add(item);
-            File.WriteAllText(IndexPath, JsonSerializer.Serialize(new LibraryFile(items),
-                new JsonSerializerOptions { WriteIndented = true }));
+            try
+            {
+                SaveIndex(items);
+            }
+            catch
+            {
+                try { if (File.Exists(target)) File.Delete(target); } catch { }
+                throw;
+            }
+
             return new CapeApplyResult(true, "已添加到披风库：" + item.Name, target);
         }
         catch (Exception ex)
@@ -123,14 +134,46 @@ public static class ModCapeLibrary
         try
         {
             var items = GetAll().Where(x => !x.BuiltIn && x.Id != item.Id).ToList();
-            File.WriteAllText(IndexPath, JsonSerializer.Serialize(new LibraryFile(items),
-                new JsonSerializerOptions { WriteIndented = true }));
-            if (File.Exists(item.FilePath)) File.Delete(item.FilePath);
+            SaveIndex(items);
+            if (IsInsideLibrary(item.FilePath) && File.Exists(item.FilePath)) File.Delete(item.FilePath);
             return true;
         }
         catch (Exception ex)
         {
             ModBase.Log(ex, "[Cape] 删除披风失败", ModBase.LogLevel.Debug);
+            return false;
+        }
+    }
+
+    private static void SaveIndex(IEnumerable<CapeItem> items)
+    {
+        var temp = IndexPath + ".pcltmp";
+        try
+        {
+            File.WriteAllText(temp, JsonSerializer.Serialize(new LibraryFile(items.ToList()),
+                new JsonSerializerOptions { WriteIndented = true }));
+            if (File.Exists(IndexPath)) File.Replace(temp, IndexPath, null);
+            else File.Move(temp, IndexPath);
+        }
+        catch
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            throw;
+        }
+    }
+
+    private static bool IsInsideLibrary(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        try
+        {
+            var root = Path.GetFullPath(LibraryRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                       + Path.DirectorySeparatorChar;
+            var full = Path.GetFullPath(path);
+            return full.StartsWith(root, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
             return false;
         }
     }

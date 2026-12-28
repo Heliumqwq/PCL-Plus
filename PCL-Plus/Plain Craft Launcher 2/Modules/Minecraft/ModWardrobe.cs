@@ -158,12 +158,20 @@ public static class ModWardrobe
             var updated = old with { Name = string.IsNullOrWhiteSpace(name) ? "未命名搭配" : name.Trim(), SkinFile = newSkin, CapeFile = newCape, Slim = slim };
             items[index] = updated;
             SaveAll(items);
-            // 仅在索引成功保存后删除被替换的旧文件
+            // 仅在索引成功保存后清理被替换的旧文件；清理失败不影响已保存的新搭配
             if (!string.Equals(old.SkinFile, newSkin, StringComparison.OrdinalIgnoreCase) && File.Exists(old.SkinFile))
-                File.Delete(old.SkinFile);
+            {
+                try { File.Delete(old.SkinFile); }
+                catch (Exception ex) { ModBase.Log(ex, "[Wardrobe] 清理旧皮肤文件失败", ModBase.LogLevel.Debug); }
+            }
+
             if (capeChanged && old.CapeFile is not null && File.Exists(old.CapeFile) &&
                 !string.Equals(old.CapeFile, newCape, StringComparison.OrdinalIgnoreCase))
-                File.Delete(old.CapeFile);
+            {
+                try { File.Delete(old.CapeFile); }
+                catch (Exception ex) { ModBase.Log(ex, "[Wardrobe] 清理旧披风文件失败", ModBase.LogLevel.Debug); }
+            }
+
             return new WardrobeResult(true, "已更新搭配：" + updated.Name, updated);
         }
         catch (Exception ex)
@@ -178,15 +186,33 @@ public static class ModWardrobe
         try
         {
             SaveAll(LoadAll().Where(o => o.Id != outfit.Id));
-            if (File.Exists(outfit.SkinFile)) File.Delete(outfit.SkinFile);
-            if (outfit.CapeFile is not null && File.Exists(outfit.CapeFile)) File.Delete(outfit.CapeFile);
-            return true;
         }
         catch (Exception ex)
         {
             ModBase.Log(ex, "[Wardrobe] 删除搭配失败", ModBase.LogLevel.Debug);
             return false;
         }
+
+        // 索引已更新成功，旧文件清理失败只记录日志，避免误报删除失败
+        try
+        {
+            if (File.Exists(outfit.SkinFile)) File.Delete(outfit.SkinFile);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Wardrobe] 清理旧皮肤文件失败", ModBase.LogLevel.Debug);
+        }
+
+        try
+        {
+            if (outfit.CapeFile is not null && File.Exists(outfit.CapeFile)) File.Delete(outfit.CapeFile);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Wardrobe] 清理旧披风文件失败", ModBase.LogLevel.Debug);
+        }
+
+        return true;
     }
 
     /// <summary>把搭配应用到离线账号：覆盖该 UUID 的本地皮肤与披风文件。</summary>

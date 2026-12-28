@@ -14,11 +14,13 @@ public partial class PageToolsClicker
     private const int HotkeyId = 0x5043;
     private const int WmHotkey = 0x0312;
     private const int VkF8 = 0x77;
+    private const uint ModNoRepeat = 0x4000;
 
     private readonly AutoClicker _clicker = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private HwndSource? _source;
     private bool _hotkeyRegistered;
+    private bool _hookAttached;
     private bool _suppress;
 
     public PageToolsClicker()
@@ -67,7 +69,7 @@ public partial class PageToolsClicker
 
     private void TextFrequency_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (_suppress) return;
+        if (_suppress || SliderFrequency is null) return;
         _suppress = true;
         SliderFrequency.Value = CurrentFrequency;
         _suppress = false;
@@ -133,10 +135,16 @@ public partial class PageToolsClicker
         try
         {
             if (_hotkeyRegistered) return;
-            _source = PresentationSource.FromVisual(this) as HwndSource;
+            _source ??= PresentationSource.FromVisual(this) as HwndSource;
             if (_source is null) return;
-            _source.AddHook(_OnHotkey);
-            _hotkeyRegistered = RegisterHotKey(_source.Handle, HotkeyId, 0, VkF8);
+            if (!_hookAttached)
+            {
+                _source.AddHook(_OnHotkey);
+                _hookAttached = true;
+            }
+
+            // MOD_NOREPEAT 避免按住 F8 时系统连续触发切换
+            _hotkeyRegistered = RegisterHotKey(_source.Handle, HotkeyId, ModNoRepeat, VkF8);
             LabHotkey.Text = _hotkeyRegistered
                 ? "F8（全局开始 / 停止）"
                 : "F8 注册失败（可能已被其他程序占用），请使用页面按钮停止";
@@ -155,7 +163,7 @@ public partial class PageToolsClicker
             if (_source is not null)
             {
                 if (_hotkeyRegistered) UnregisterHotKey(_source.Handle, HotkeyId);
-                _source.RemoveHook(_OnHotkey);
+                if (_hookAttached) _source.RemoveHook(_OnHotkey);
             }
         }
         catch
@@ -164,6 +172,7 @@ public partial class PageToolsClicker
         }
 
         _hotkeyRegistered = false;
+        _hookAttached = false;
         _source = null;
     }
 

@@ -201,7 +201,7 @@
         <a class="btn" href="#changes">看看改动说明</a>
         <a class="btn" href="#changelog">查看更新日志</a>
       </div>
-      <p class="meta">v1.12.1 · 2026-12-27 · Windows 10 / 11 (x64) · 24.8 MB</p>
+      <p class="meta">v1.13.0 · 2026-12-28 · Windows 10 / 11 (x64) · 24.9 MB</p>
     </div>
   </section>
 
@@ -233,7 +233,7 @@
       <h2>这是什么</h2>
       <p>
         说到底，这就是一个我自己在用的启动器。PCL CE本身已经把PCL2里一些毛病修过了，
-        我在它上面又改了一层，加了些原版和CE都没有的功能，比如投影预览、皮肤衣柜、
+        我在它上面又改了一层，加了些原版和CE都没有的功能，比如投影预览、皮肤衣柜、一键更新+、
         模组依赖导图，都是我自己用着需要才做的
       </p>
       <p>
@@ -258,7 +258,8 @@
       <div class="change-group">
         <h3>启动器本体、界面与设置</h3>
         <ul>
-          <li>改名PCL+，停用自动更新和遥测上报，更新源改到本地</li>
+          <li>改名PCL+，停用遥测上报，支持远程更新源的一键更新+（GitHub Releases / 自托管清单，SHA-256 校验与失败回滚）</li>
+          <li>解析与稳定性加固：NBT / 投影 / 存档 / 插件限流防溢出，AI / MCP / 诊断脱敏与并发修复，连点器 / 配方 / 迁移 / 衣柜修复</li>
           <li>彩色主题，静态和动态都有，色相、彩度、速度可调，全部免费</li>
           <li>界面布局预设，简洁/标准/完整/创作者/模组玩家五种</li>
           <li>输入法卡顿优化，默认关闭，游戏内F6手动切换</li>
@@ -325,15 +326,15 @@
       <h2>下载</h2>
       <div class="dl-box">
         <div>
-          <p class="dl-title">PCL+ v1.12.1</p>
-          <p class="dl-sub">Windows 10 / 11 · x64 · 24.8 MB · 2026-12-27</p>
+          <p class="dl-title">PCL+ v1.13.0</p>
+          <p class="dl-sub">Windows 10 / 11 · x64 · 24.9 MB · 2026-12-28</p>
         </div>
-        <a class="btn btn-primary" href="https://github.com/Heliumqwq/PCL-Plus/releases/download/v1.12.1/PCL%2B.1.12.1.exe">下载 .exe</a>
+        <a class="btn btn-primary" href="https://github.com/Heliumqwq/PCL-Plus/releases/download/v1.13.0/PCL%2B.1.13.0.exe">下载 .exe</a>
       </div>
       <div class="dl-box netdisk-box">
         <div>
           <p class="dl-title">下载太慢？试试网盘下载</p>
-          <p class="dl-sub">夸克网盘 · PCL+ 1.12.1.exe · 提取码 <code>YRXs</code></p>
+          <p class="dl-sub">夸克网盘 · 暂仍为 PCL+ 1.12.1.exe · 提取码 <code>YRXs</code></p>
         </div>
         <div class="netdisk-actions">
           <a class="btn btn-primary" href="https://pan.quark.cn/s/bdc551b40fc8?pwd=YRXs" target="_blank" rel="noopener noreferrer">夸克网盘下载</a>
@@ -342,13 +343,13 @@
       </div>
       <p class="note">
         我用夸克网盘分享了「PCL+ 1.12.1.exe」，点击链接或复制整段内容，打开「夸克APP」即可获取。提取码：<code>YRXs</code>
-        网盘里只有 v1.12.1 的 exe，旧版本还是去 GitHub Releases 下。
+        网盘里暂时还是 v1.12.1 的 exe，最新版请用上方 GitHub 下载；旧版本去 GitHub Releases 下。
       </p>
       <p class="note">
-        需要旧版本？<a href="https://github.com/Heliumqwq/PCL-Plus/releases" target="_blank" rel="noopener">GitHub Releases</a> 收录了全部 83 个版本（v1.2.1 – v1.12.1），v1.9.6 起同时附带完整源码快照。
+        需要旧版本？<a href="https://github.com/Heliumqwq/PCL-Plus/releases" target="_blank" rel="noopener">GitHub Releases</a> 收录了全部 87 个版本（v1.2.1 – v1.13.0），v1.9.6 起同时附带完整源码快照。
       </p>
       <p class="note">
-        成品 SHA-256：<code>dc0edfeff3c396f91774cde0cb5c7f8df02a83b78bc94de2f6113614f0134298</code>（全部版本的校验值见 <a href="https://github.com/Heliumqwq/PCL-Plus/blob/main/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>）
+        成品 SHA-256：<code>44c1a9ae235ecec50e431bcf4e1db5251afbd7afbe65e0dae6e86eddedccbc0a</code>（全部版本的校验值见 <a href="https://github.com/Heliumqwq/PCL-Plus/blob/main/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>）
       </p>
       <p class="note">
         第一次运行可能被SmartScreen拦一下，点「更多信息 → 仍要运行」就行。
@@ -364,6 +365,49 @@
   <section class="section" id="changelog">
     <div class="wrap">
       <h2>更新日志</h2>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.13.0</span>
+          <span class="date">2026-12-28</span>
+        </div>
+        <ul>
+          <li>启动器内「一键更新+」：点击后自动检查版本、下载、校验、备份替换并重启生效</li>
+          <li>默认更新源为 GitHub Releases API，可在设置 → 更新改为任意远程地址或自托管 JSON 清单，不支持本机回环地址</li>
+          <li>下载进度与取消、失败自动重试 3 次、SHA-256 / 大小 / PE 头校验，新版本启动异常自动回滚并提示原因</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.12.4</span>
+          <span class="date">2026-12-28</span>
+        </div>
+        <ul>
+          <li>修复布局预设切换后隐藏工具页无选中项、连点器停止崩溃与回调自停卡死、F8 热键重复挂钩</li>
+          <li>配方缓存按实例隔离，迁移支持 Prism / MultiMC 数据根目录与保留设备名，衣柜与披风库原子写并限制库内文件</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.12.3</span>
+          <span class="date">2026-12-28</span>
+        </div>
+        <ul>
+          <li>AI 助手 / MCP / 诊断包稳定性与脱敏修复：原子写配置与历史、每连接超时、日志共享读取与大文件截断</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="ver">v1.12.2</span>
+          <span class="date">2026-12-28</span>
+        </div>
+        <ul>
+          <li>NBT / 投影 / 存档预览 / 插件解析安全加固：限制递归深度与体积、long 防溢出、插件限流与缓存键校验</li>
+        </ul>
+      </div>
 
       <div class="entry">
         <div class="entry-head">
@@ -427,8 +471,8 @@
       </div>
 
       <p class="note" style="margin-top:22px;">
-        以上仅列出近期版本，<a href="https://github.com/Heliumqwq/PCL-Plus/blob/main/CHANGELOG.md" target="_blank" rel="noopener">查看完整更新日志（v1.2.1 – v1.12.1）</a>；
-        全部 83 个历史版本与源码快照见 <a href="https://github.com/Heliumqwq/PCL-Plus/releases" target="_blank" rel="noopener">GitHub Releases</a>。
+        以上仅列出近期版本，<a href="https://github.com/Heliumqwq/PCL-Plus/blob/main/CHANGELOG.md" target="_blank" rel="noopener">查看完整更新日志（v1.2.1 – v1.13.0）</a>；
+        全部 87 个历史版本与源码快照见 <a href="https://github.com/Heliumqwq/PCL-Plus/releases" target="_blank" rel="noopener">GitHub Releases</a>。
       </p>
     </div>
   </section>

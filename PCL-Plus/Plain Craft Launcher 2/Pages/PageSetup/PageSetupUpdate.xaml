@@ -12,59 +12,54 @@
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
-                            <ColumnDefinition />
+                            <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="75" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="28" />
                             <RowDefinition Height="7" />
                             <RowDefinition Height="28" />
-                            <RowDefinition Height="7" />
-                            <RowDefinition Height="28" />
+                            <RowDefinition Height="10" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="{DynamicResource Setup.Update.Channel.Title}" Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                        <TextBlock Text="更新源地址" Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Left"
                                    Margin="0,0,25,0" />
-                        <local:MyComboBox x:Name="ComboSystemUpdateChannel" Tag="SystemUpdateChannel" Grid.Column="1"
-                                          Grid.ColumnSpan="3" Grid.Row="0"
-                                          SelectionChanged="ComboSystemUpdateBranch_SelectionChanged">
-                            <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Channel.Release}"
-                                                  ToolTip="{DynamicResource Setup.Update.Channel.Release.ToolTip}" />
-                            <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Channel.Beta}"
-                                                  ToolTip="{DynamicResource Setup.Update.Channel.Beta.ToolTip}" />
-                            <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Channel.Dev}"
-                                                  ToolTip="{DynamicResource Setup.Update.Channel.Dev.ToolTip}"
-                                                  Visibility="Collapsed" />
-                        </local:MyComboBox>
-                        <TextBlock Text="{DynamicResource Setup.Update.Auto.Title}" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Left"
+                        <local:MyTextBox x:Name="TextUpdateSource" Grid.Column="1" Grid.ColumnSpan="5" Grid.Row="0"
+                                         Height="28" HintText="GitHub Releases API 或自托管 JSON 清单地址" />
+                        <TextBlock Text="启动时自动更新" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Left"
                                    Margin="0,0,25,0" />
                         <local:MyComboBox x:Name="ComboSystemUpdateMode" Tag="SystemUpdateMode" Grid.Column="1"
-                                          Grid.ColumnSpan="3" Grid.Row="2"
+                                          Grid.ColumnSpan="5" Grid.Row="2"
                                           SelectionChanged="ComboSystemUpdateMode_SelectionChanged">
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.DownloadAndInstall}" ToolTip="{DynamicResource Setup.Update.Auto.DownloadAndInstall.ToolTip}" />
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.DownloadAndNotify}" ToolTip="{DynamicResource Setup.Update.Auto.DownloadAndNotify.ToolTip}" />
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.NotifyOnly}" ToolTip="{DynamicResource Setup.Update.Auto.NotifyOnly.ToolTip}" />
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.Disabled}" ToolTip="{DynamicResource Setup.Update.Auto.Disabled.ToolTip}" />
                         </local:MyComboBox>
-                        <TextBlock Text="{DynamicResource Setup.Update.MirrorChyanCdk.Label}" Grid.Row="4" VerticalAlignment="Center"
-                                   HorizontalAlignment="Left" Margin="0,0,25,0" />
-                        <PasswordBox x:Name="TextMirrorCDK"
-                                      ToolTip="{DynamicResource Setup.Update.MirrorChyanCdk.ToolTip}"
-                                     Grid.Row="4" Grid.Column="1"
-                                     PasswordChanged="TextMirrorCDK_PasswordChanged" />
-                        <local:MyButton x:Name="BtnGetMirrorCDK" Text="{DynamicResource Setup.Update.MirrorChyanCdk.Get}" Grid.Column="3" Grid.Row="4"
-                                        ColorType="Highlight" Click="BtnGetMirrorCDK_Click" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="6" TextWrapping="Wrap" FontSize="12"
+                                   Text="默认使用 GitHub Releases（Heliumqwq/PCL-Plus），也可以填写自托管的 JSON 更新清单地址。仅允许 http/https 远程地址，不支持本机回环地址；下载完成后会校验 SHA-256 与文件完整性，替换失败会自动回滚。" />
                     </Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <local:MyButton x:Name="BtnSaveSource" Text="保存更新源" Height="28" MinWidth="140" Padding="13,0"
+                                        Margin="0,0,10,0" Click="BtnSaveSource_Click" />
+                        <local:MyButton x:Name="BtnResetSource" Text="恢复默认" Height="28" MinWidth="140" Padding="13,0"
+                                        Click="BtnResetSource_Click" />
+                    </StackPanel>
                 </StackPanel>
             </local:MyCard>
-            <local:MyCard x:Name="CardUpdate" Margin="0,15">
+            <local:MyCard x:Name="CardUpdate" Margin="0,15" Visibility="Collapsed">
                 <StackPanel Margin="20,20,20,20">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="50" />
                             <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="85" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="95" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="95" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="29" />
@@ -74,29 +69,37 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="10" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="6" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <!-- <Image Source="/Images/Icons/Tahoe.png" Grid.Column="0" Grid.Row="0" Grid.RowSpan="3" Height="50" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center" /> -->
-                        <local:MyImage x:Name="ImgUpdateIcon" Source="https://www.pclc.cc/img/pcl-ce/icon.webp"
-                                       Grid.Column="0" Grid.Row="0" Grid.RowSpan="3" Height="50" Width="50"
-                                       HorizontalAlignment="Left" VerticalAlignment="Center" />
-                        <TextBlock x:Name="TextUpdateName" Text="PCL+ 2.14.0" FontWeight="Bold" FontSize="20"
+                        <Image Source="pack://application:,,,/Images/icon.png" Grid.Column="0" Grid.Row="0"
+                               Grid.RowSpan="3" Height="50" Width="50" HorizontalAlignment="Left"
+                               VerticalAlignment="Center" />
+                        <TextBlock x:Name="TextUpdateName" Text="PCL+ 新版本" FontWeight="Bold" FontSize="20"
                                    Grid.Row="0" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
-                        <TextBlock x:Name="TextUpdateDesc" Text="by PCL-Community" FontSize="14" Grid.Row="2"
+                        <TextBlock x:Name="TextUpdateDesc" Text="来自远程更新源" FontSize="14" Grid.Row="2"
                                    Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                        <local:MyButton x:Name="BtnUpdate" Text="{DynamicResource Setup.Update.Install}" ColorType="Highlight" Grid.Row="0"
+                        <local:MyButton x:Name="BtnUpdate" Text="一键更新" ColorType="Highlight" Grid.Row="0"
                                         Grid.RowSpan="2" Grid.Column="3" HorizontalAlignment="Center"
-                                        VerticalAlignment="Center" Width="85" Height="30"
-                                        Click="BtnUpdate_Click" />
-                        <TextBlock x:Name="TextChangelog"
-                                    Text="{DynamicResource Setup.Update.Changelog.Placeholder}"
-                                   Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" TextWrapping="Wrap" />
-                        <local:MyTextButton x:Name="BtnChangelogDetail" Text="{DynamicResource Setup.Update.Changelog.MoreInfo}" FontWeight="Thin"
-                                            Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="4" HorizontalAlignment="Left"
+                                        VerticalAlignment="Center" Width="95" Height="30" Click="BtnUpdate_Click" />
+                        <local:MyButton x:Name="BtnCancel" Text="取消" Grid.Row="0" Grid.RowSpan="2" Grid.Column="5"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" Width="95" Height="30"
+                                        Visibility="Collapsed" Click="BtnCancel_Click" />
+                        <TextBlock x:Name="TextChangelog" Text=""
+                                   Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="6" TextWrapping="Wrap" />
+                        <ProgressBar x:Name="ProgressUpdate" Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="6"
+                                     Height="8" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed" />
+                        <TextBlock x:Name="TextUpdateStatus" Text="" Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="6"
+                                   TextWrapping="Wrap" FontSize="13" />
+                        <local:MyTextButton x:Name="BtnChangelogDetail" Text="查看完整更新日志" FontWeight="Thin"
+                                            Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="6" HorizontalAlignment="Left"
                                             VerticalAlignment="Center" Click="BtnChangelogDetail_Click" />
                     </Grid>
                 </StackPanel>
             </local:MyCard>
-            <local:MyCard x:Name="CardCheck" Margin="0,15" Visibility="Collapsed">
+            <local:MyCard x:Name="CardCheck" Margin="0,15">
                 <StackPanel Margin="20,20,20,20">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -115,55 +118,16 @@
                         <Image Source="pack://application:,,,/Images/icon.png" Grid.Column="0" Grid.Row="0"
                                Grid.RowSpan="3" Height="50" Width="50" HorizontalAlignment="Left"
                                VerticalAlignment="Center" />
-                        <!-- <local:MyImage x:Name="ImgUpdateIcon" FallbackSource="pack://application:,,,/images/icon.ico" Source="https://www.pclc.cc/img/pcl-ce/icon.webp" Grid.Column="0" Grid.Row="0" Grid.RowSpan="3" Height="50" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/> -->
-                        <TextBlock x:Name="TextCurrentVersion" Text="PCL+ 2.13.4" FontWeight="Bold" FontSize="20"
+                        <TextBlock x:Name="TextCurrentVersion" Text="PCL+" FontWeight="Bold" FontSize="20"
                                    Grid.Row="0" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
-                        <TextBlock x:Name="TextCurrentDesc" Text="{DynamicResource Setup.Update.Latest}" FontSize="14" Grid.Row="2" Grid.Column="2"
-                                   HorizontalAlignment="Left" VerticalAlignment="Top" />
-                        <local:MyButton x:Name="BtnCheckAgain" Text="{DynamicResource Setup.Update.CheckAgain}" ColorType="Highlight" Grid.Row="0"
+                        <TextBlock x:Name="TextCurrentDesc" Text="正在检查更新…" FontSize="14" Grid.Row="2"
+                                   Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Top" TextWrapping="Wrap" />
+                        <local:MyButton x:Name="BtnCheckAgain" Text="检查更新" ColorType="Highlight" Grid.Row="0"
                                         Grid.RowSpan="2" Grid.Column="3" HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch" Click="BtnCheckAgain_OnClick" />
-                        <local:MyButton x:Name="BtnChangelog" Text="{DynamicResource Setup.Update.Changelog.View}" ColorType="Normal" Grid.Row="0"
+                        <local:MyButton x:Name="BtnChangelog" Text="查看发布页" ColorType="Normal" Grid.Row="0"
                                         Grid.RowSpan="2" Grid.Column="5" HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch" Click="BtnChangelog_Click" />
-                    </Grid>
-                </StackPanel>
-            </local:MyCard>
-            <local:MyCard x:Name="CardOtherOption" Title="{DynamicResource Setup.Update.OtherOptions.Title}" CanSwap="True" IsSwapped="True"
-                          Visibility="Collapsed">
-                <StackPanel Margin="20,40,20,20">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="50" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="85" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="29" />
-                            <RowDefinition Height="1" />
-                            <RowDefinition Height="20" />
-                            <RowDefinition Height="8" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="10" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Image Source="/Images/Icons/Tahoe.png" Grid.Column="0" Grid.Row="0" Grid.RowSpan="3"
-                               Height="50" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                        <!--<local:MyImage x:Name="ImgUpdateIcon" FallbackSource="pack://application:,,,/images/icon.ico" Source="https://www.pclc.cc/img/pcl-ce/icon.webp" Grid.Column="0" Grid.Row="0" Grid.RowSpan="3" Height="50" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>-->
-                        <TextBlock x:Name="TextOptionalUpdateName" Text="AquaCL 3.0.0" FontWeight="Bold" FontSize="20"
-                                   Grid.Row="0" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
-                        <TextBlock x:Name="TextOptionalUpdateDesc" Text="20.0 MiB" FontSize="14" Grid.Row="2"
-                                   Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                        <local:MyButton x:Name="BtnOptionalUpdate" Text="{DynamicResource Setup.Update.Install}" ColorType="Highlight" Grid.Row="0"
-                                        Grid.RowSpan="2" Grid.Column="3" HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch" />
-                        <TextBlock x:Name="TextOptionalChangelog"
-                                    Text="{DynamicResource Setup.Update.OtherOptions.Placeholder}"
-                                   Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" TextWrapping="Wrap" />
-                        <local:MyTextButton x:Name="BtnOptionalChangelogDetail" Text="{DynamicResource Setup.Update.Changelog.MoreInfo}" FontWeight="Thin"
-                                            Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="4" HorizontalAlignment="Left"
-                                            VerticalAlignment="Center" />
                     </Grid>
                 </StackPanel>
             </local:MyCard>

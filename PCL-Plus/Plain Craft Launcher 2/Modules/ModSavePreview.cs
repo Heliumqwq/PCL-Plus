@@ -73,43 +73,55 @@ public sealed class SavePreviewMap
         _ => 0
     };
 
-    private static byte[]? _ReadChunkPayload(string regionPath, int chunkX, int chunkZ)
+    private const int MaxChunkPayloadBytes = 16 * 1024 * 1024;
+    private const int MaxChunkDecompressedBytes = 32 * 1024 * 1024;
+
+    /// <summary>从区域文件数据中读取指定区块的压缩载荷，使用 long 计算扇区偏移避免整数溢出。</summary>
+    private static bool TryGetChunkPayload(byte[] data, int chunkX, int chunkZ, out byte compression, out byte[] payload)
     {
-        var data = File.ReadAllBytes(regionPath);
-        if (data.Length < 8192) return null;
+        compression = 0;
+        payload = [];
+        if (data.Length < 8192) return false;
         var index = (chunkX & 31) + (chunkZ & 31) * 32;
         var pos = index * 4;
         var offset = (data[pos] << 16) | (data[pos + 1] << 8) | data[pos + 2];
         var sectors = data[pos + 3];
-        if (offset == 0 || sectors == 0) return null;
-        var start = offset * 4096;
-        if (start + 5 > data.Length) return null;
-        var length = _ReadBigEndianInt(data, start);
-        if (length < 1 || start + 4 + length > data.Length) return null;
-        var compression = data[start + 4];
+        if (offset == 0 || sectors == 0) return false;
+        var start = (long)offset * 4096;
+        if (start + 5 > data.Length) return false;
+        var p = (int)start;
+        var length = _ReadBigEndianInt(data, p);
+        if (length < 1 || start + 4 + length > data.Length) return false;
+        compression = data[p + 4];
         var payloadLength = length - 1;
-        if (payloadLength <= 0 || payloadLength > 64 * 1024 * 1024) return null;
-        var payload = new byte[payloadLength];
-        Buffer.BlockCopy(data, start + 5, payload, 0, payloadLength);
+        if (payloadLength <= 0 || payloadLength > MaxChunkPayloadBytes) return false;
+        payload = new byte[payloadLength];
+        Buffer.BlockCopy(data, p + 5, payload, 0, payloadLength);
+        return true;
+    }
+
+    /// <summary>解压单个区块载荷，限制解压后体积，损坏或过大时返回 null 跳过该区块。</summary>
+    private static byte[]? DecompressChunk(byte compression, byte[] payload)
+    {
         try
         {
+            if (compression == 3) return payload;
+            if (compression is not (1 or 2)) return null;
             using var input = new MemoryStream(payload);
+            using Stream decompressor = compression == 1
+                ? new GZipStream(input, CompressionMode.Decompress)
+                : new ZLibStream(input, CompressionMode.Decompress);
             using var output = new MemoryStream();
-            if (compression == 1)
+            var buffer = new byte[81920];
+            while (true)
             {
-                using var gzip = new GZipStream(input, CompressionMode.Decompress);
-                gzip.CopyTo(output);
-                return output.ToArray();
+                var read = decompressor.Read(buffer, 0, buffer.Length);
+                if (read <= 0) break;
+                if (output.Length + read > MaxChunkDecompressedBytes) return null;
+                output.Write(buffer, 0, read);
             }
 
-            if (compression == 2)
-            {
-                using var zlib = new ZLibStream(input, CompressionMode.Decompress);
-                zlib.CopyTo(output);
-                return output.ToArray();
-            }
-
-            return compression == 3 ? payload : null;
+            return output.ToArray();
         }
         catch
         {
@@ -281,44 +293,13 @@ public sealed class SavePreviewMap
             if (regionData is null) continue;
             try
             {
-                var index = (chunkX & 31) + (chunkZ & 31) * 32;
-                var pos = index * 4;
-                var offset = (regionData[pos] << 16) | (regionData[pos + 1] << 8) | regionData[pos + 2];
-                var sectors = regionData[pos + 3];
-                if (offset == 0 || sectors == 0) continue;
-                var start = offset * 4096;
-                if (start + 5 > regionData.Length) continue;
-                var length = _ReadBigEndianInt(regionData, start);
-                if (length < 1 || start + 4 + length > regionData.Length) continue;
-                var compression = regionData[start + 4];
-                var payloadLength = length - 1;
-                if (payloadLength <= 0 || payloadLength > 64 * 1024 * 1024) continue;
-                var payload = new byte[payloadLength];
-                Buffer.BlockCopy(regionData, start + 5, payload, 0, payloadLength);
+                if (!TryGetChunkPayload(regionData, chunkX, chunkZ, out var compression, out var payload)) continue;
+                var raw = DecompressChunk(compression, payload);
+                if (raw is null) continue;
 
                 Dictionary<string, object?>? chunk;
-                using (var input = new MemoryStream(payload))
-                {
-                    if (compression == 1)
-                    {
-                        using var gzip = new GZipStream(input, CompressionMode.Decompress);
-                        chunk = ModNbt.Read(gzip);
-                    }
-                    else if (compression == 2)
-                    {
-                        using var zlib = new ZLibStream(input, CompressionMode.Decompress);
-                        chunk = ModNbt.Read(zlib);
-                    }
-                    else if (compression == 3)
-                    {
-                        input.Position = 0;
-                        chunk = ModNbt.Read(input);
-                    }
-                    else
-                    {
-                        chunk = null;
-                    }
-                }
+                using (var input = new MemoryStream(raw))
+                    chunk = ModNbt.Read(input);
 
                 if (chunk is null) continue;
                 var dataVersion = chunk.GetInt("DataVersion", 3000);

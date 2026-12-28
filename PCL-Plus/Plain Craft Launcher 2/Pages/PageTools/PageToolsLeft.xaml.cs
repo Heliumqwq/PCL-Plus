@@ -108,10 +108,28 @@ public partial class PageToolsLeft
         ApplyLayout();
         var isHiddenPage = false;
         var hide = Config.Preference.Hide;
+        var forceShow = PageSetupUI.HiddenForceShow;
+        var presetKey = Config.Preference.LayoutPreset;
 
-        if (ItemGameLink.Checked && hide.ToolsGameLink) isHiddenPage = true;
-        if (ItemTest.Checked && hide.ToolsTest) isHiddenPage = true;
-        if (PageSetupUI.HiddenForceShow)
+        // 当前页面可能因「功能隐藏」或「布局预设」被隐藏，此时需要切换到第一个可见页面
+        var current = _entries.FirstOrDefault(x => x.Type == (int)pageID);
+        if (current.Item is not null)
+        {
+            var visible = forceShow || ModLayoutPresets.IsItemVisible(presetKey, current.Type);
+            if (!forceShow && current.Type == ModLayoutPresets.ItemGameLink && hide.ToolsGameLink) visible = false;
+            if (!forceShow && current.Type == ModLayoutPresets.ItemTest && hide.ToolsTest) visible = false;
+            isHiddenPage = !visible;
+        }
+        else if (ItemGameLink.Checked && hide.ToolsGameLink)
+        {
+            isHiddenPage = true;
+        }
+        else if (ItemTest.Checked && hide.ToolsTest)
+        {
+            isHiddenPage = true;
+        }
+
+        if (forceShow)
             isHiddenPage = false;
         // 若页面错误，或尚未加载，则继续
         if (isLoad && !isHiddenPage)

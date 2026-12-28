@@ -62,7 +62,9 @@ public sealed class AutoClicker
             _stopEvent = new ManualResetEventSlim(false);
             var stop = _stopEvent;
             var action = injector ?? DefaultInjector;
-            _thread = new Thread(() => Loop(stop, action))
+            var interval = 1000d / Math.Max(1, Frequency);
+            var buttonSnapshot = Button;
+            _thread = new Thread(() => Loop(stop, action, buttonSnapshot, interval))
             {
                 IsBackground = true,
                 Name = "PCL+ AutoClicker"
@@ -71,47 +73,57 @@ public sealed class AutoClicker
         }
     }
 
-    /// <summary>停止连点。</summary>
+    /// <summary>停止连点；确保不会在后台线程仍运行时释放其等待事件。</summary>
     public void Stop()
     {
         Thread? thread;
+        ManualResetEventSlim? stopEvent;
         lock (_sync)
         {
             if (!IsRunning) return;
             IsRunning = false;
-            _stopEvent?.Set();
+            stopEvent = _stopEvent;
+            stopEvent?.Set();
             thread = _thread;
         }
 
-        try
+        // 若从 Clicked 回调内调用 Stop，不能 Join 自己，否则会阻塞直到超时
+        if (thread is not null && !ReferenceEquals(Thread.CurrentThread, thread))
         {
-            thread?.Join(1200);
-        }
-        catch
-        {
-            // 忽略线程结束异常
+            try
+            {
+                thread.Join(1500);
+            }
+            catch
+            {
+                // 忽略线程结束异常
+            }
         }
 
         lock (_sync)
         {
-            _stopEvent?.Dispose();
-            _stopEvent = null;
-            _thread = null;
+            if (ReferenceEquals(_thread, thread))
+            {
+                _thread = null;
+                if (ReferenceEquals(_stopEvent, stopEvent)) _stopEvent = null;
+            }
+
+            // 后台线程仍存活时不释放事件，避免其 Wait 抛出 ObjectDisposedException
+            if (thread is null || !thread.IsAlive) stopEvent?.Dispose();
         }
     }
 
     /// <summary>清零计数（不停止连点）。</summary>
     public void ResetCount() => Interlocked.Exchange(ref _clickCount, 0);
 
-    private void Loop(ManualResetEventSlim stop, Action<ClickButton> injector)
+    private void Loop(ManualResetEventSlim stop, Action<ClickButton> injector, ClickButton button, double interval)
     {
-        var interval = 1000d / Math.Max(1, Frequency);
         while (!stop.IsSet)
         {
             var sw = Stopwatch.StartNew();
             try
             {
-                injector(Button);
+                injector(button);
             }
             catch
             {
@@ -128,9 +140,17 @@ public sealed class AutoClicker
                 // 忽略回调异常
             }
 
-            var wait = (int)(interval - sw.ElapsedMilliseconds);
-            if (wait > 0) stop.Wait(wait);
-            else if (wait < -200) stop.Wait(1);
+            if (stop.IsSet) break;
+            var wait = (int)(interval - sw.Elapsed.TotalMilliseconds);
+            try
+            {
+                if (wait > 0) stop.Wait(wait);
+                else if (wait < -200) stop.Wait(1);
+            }
+            catch (ObjectDisposedException)
+            {
+                break;
+            }
         }
     }
 

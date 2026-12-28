@@ -17,6 +17,7 @@ public partial class PageToolsMcp
     private static string _serverSignature = "";
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _loaded;
+    private DateTime _noticeUntil = DateTime.MinValue;
 
     private sealed class McpConfig
     {
@@ -66,10 +67,17 @@ public partial class PageToolsMcp
         catch (Exception ex)
         {
             ModBase.Log(ex, "[MCP] 读取配置失败", ModBase.LogLevel.Debug);
-            LabStatus.Text = "读取配置失败，已使用默认端口与随机令牌：" + ex.Message;
             TextPort.Text = "39217";
             TextToken.Text = _NewToken();
+            _Notify("读取配置失败，已使用默认端口与随机令牌：" + ex.Message);
         }
+    }
+
+    /// <summary>临时提示：在若干秒内保留消息，避免被每秒刷新的状态文本立即覆盖。</summary>
+    private void _Notify(string text, int milliseconds = 3500)
+    {
+        _noticeUntil = DateTime.UtcNow.AddMilliseconds(milliseconds);
+        LabStatus.Text = text;
     }
 
     private static string _NewToken()
@@ -119,19 +127,20 @@ public partial class PageToolsMcp
 
     private void _UpdateStatus()
     {
-        if (_server is { IsRunning: true })
+        var running = _server is { IsRunning: true };
+        BtnStart.IsEnabled = !running;
+        BtnStop.IsEnabled = running;
+        if (DateTime.UtcNow < _noticeUntil) return;
+        if (running)
         {
-            LabStatus.Text = $"服务运行中：http://127.0.0.1:{_server.Port}/mcp\n" +
+            var selected = _GetSelectedInstanceName();
+            LabStatus.Text = $"服务运行中：http://127.0.0.1:{_server!.Port}/mcp\n" +
                              $"已处理请求：{_server.RequestCount} 次　最近工具：{(_server.LastTool.Length > 0 ? _server.LastTool : "无")}\n" +
-                             $"当前选中实例：{ModInstanceList.McMcInstanceSelected?.Name ?? "未选择"}　游戏目录：{ModFolder.mcFolderSelected}";
-            BtnStart.IsEnabled = false;
-            BtnStop.IsEnabled = true;
+                             $"当前选中实例：{(selected.Length > 0 ? selected : "未选择")}　游戏目录：{ModFolder.mcFolderSelected}";
         }
         else
         {
             LabStatus.Text = "服务未启动。设置端口与令牌后点击「启动服务」。";
-            BtnStart.IsEnabled = true;
-            BtnStop.IsEnabled = false;
         }
     }
 
@@ -167,9 +176,9 @@ public partial class PageToolsMcp
     {
         if (!_SaveConfig(out var port, out _)) return;
         HintService.Hint("MCP 设置已保存。运行中的服务需停止后重新启动才会应用新设置。", HintType.Success);
-        LabStatus.Text = _server is { IsRunning: true }
+        _Notify(_server is { IsRunning: true }
             ? $"设置已保存（端口 {port}）。当前运行中的服务仍使用旧设置，请停止后重新启动。"
-            : $"设置已保存（端口 {port}）。";
+            : $"设置已保存（端口 {port}）。");
     }
 
     private void BtnNewToken_Click(object sender, MouseButtonEventArgs e)
@@ -201,25 +210,35 @@ public partial class PageToolsMcp
         }
 
         if (!_SaveConfig(out var port, out var token)) return;
+        McpHttpServer? server = null;
         try
         {
             var handlers = BuildHandlers();
-            var server = new McpHttpServer(port, token, handlers);
+            server = new McpHttpServer(port, token, handlers);
             server.Start();
             _server = server;
             _serverSignature = $"{port}|{token}";
+            _UpdateStatus();
+            _Notify($"MCP 服务已启动：http://127.0.0.1:{port}/mcp");
             HintService.Hint($"MCP 服务已启动：http://127.0.0.1:{port}/mcp", HintType.Success);
         }
         catch (Exception ex)
         {
+            try
+            {
+                server?.Dispose();
+            }
+            catch
+            {
+                // 忽略失败实例的清理异常
+            }
+
             ModBase.Log(ex, "[MCP] 启动服务失败", ModBase.LogLevel.Debug);
             _server = null;
-            LabStatus.Text = "启动失败：" + ex.Message + "\n请检查端口是否被占用，或换一个端口重试。";
+            _UpdateStatus();
+            _Notify("启动失败：" + ex.Message + "\n请检查端口是否被占用，或换一个端口重试。", 6000);
             HintService.Hint("MCP 服务启动失败：" + ex.Message, HintType.Error);
-            return;
         }
-
-        _UpdateStatus();
     }
 
     private void BtnStop_Click(object sender, MouseButtonEventArgs e)
@@ -237,45 +256,96 @@ public partial class PageToolsMcp
         _server = null;
         _serverSignature = "";
         _UpdateStatus();
+        _Notify("MCP 服务已停止。", 2500);
         HintService.Hint("MCP 服务已停止。", HintType.Info);
     }
 
     // ================= 数据提供 =================
 
-    private static IEnumerable<McInstance> _AllInstances()
+    private sealed record InstanceSnapshot(string Name, string PathInstance, string PathIndie);
+
+    /// <summary>在 UI 线程读取实例列表快照，避免 HTTP 线程枚举字典时遇到集合被修改。</summary>
+    private static List<InstanceSnapshot> _SnapshotInstances()
     {
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var card in ModInstanceList.mcInstanceList.Values)
+        List<InstanceSnapshot> Snapshot()
         {
-            if (card is null) continue;
-            foreach (var inst in card)
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var list = new List<InstanceSnapshot>();
+            foreach (var card in ModInstanceList.mcInstanceList.Values)
             {
-                if (inst is null || string.IsNullOrEmpty(inst.PathInstance)) continue;
-                if (seen.Add(inst.PathInstance)) yield return inst;
+                if (card is null) continue;
+                foreach (var inst in card)
+                {
+                    if (inst is null || string.IsNullOrEmpty(inst.PathInstance)) continue;
+                    if (seen.Add(inst.PathInstance))
+                        list.Add(new InstanceSnapshot(inst.Name, inst.PathInstance, inst.PathIndie));
+                }
             }
+
+            return list;
+        }
+
+        try
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher is not null && !dispatcher.CheckAccess()) return dispatcher.Invoke(Snapshot);
+            return Snapshot();
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[MCP] 读取实例列表失败", ModBase.LogLevel.Debug);
+            return [];
         }
     }
 
-    private static McInstance? _ResolveInstance(string? name)
+    private static string _GetSelectedInstanceName()
     {
-        if (string.IsNullOrWhiteSpace(name))
-            return ModInstanceList.McMcInstanceSelected;
-        return _AllInstances().FirstOrDefault(i => string.Equals(i.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
+        try
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher is not null && !dispatcher.CheckAccess())
+                return dispatcher.Invoke(() => ModInstanceList.McMcInstanceSelected?.Name ?? "");
+            return ModInstanceList.McMcInstanceSelected?.Name ?? "";
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[MCP] 读取当前选中实例失败", ModBase.LogLevel.Debug);
+            return "";
+        }
     }
 
-    private static string _ModsFolder(McInstance inst) => Path.Combine(inst.PathIndie, "mods");
+    private static InstanceSnapshot? _ResolveInstance(IReadOnlyList<InstanceSnapshot> instances, string? name)
+    {
+        if (instances.Count == 0) return null;
+        var target = string.IsNullOrWhiteSpace(name) ? _GetSelectedInstanceName() : name.Trim();
+        if (string.IsNullOrWhiteSpace(target)) return null;
+        return instances.FirstOrDefault(i => string.Equals(i.Name, target, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string _ModsFolder(InstanceSnapshot inst) => Path.Combine(inst.PathIndie, "mods");
 
     private static string _TailFile(string path, int lines)
     {
         using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         const int maxBytes = 256 * 1024;
-        var take = (int)Math.Min(fs.Length, maxBytes);
+        var fileLength = fs.Length;
+        var take = (int)Math.Min(fileLength, maxBytes);
         fs.Seek(-take, SeekOrigin.End);
         var buf = new byte[take];
         var read = fs.Read(buf, 0, take);
-        var text = Encoding.UTF8.GetString(buf, 0, read);
-        var all = text.Split('\n');
-        return string.Join("\n", all.TakeLast(Math.Clamp(lines, 1, 300))).TrimEnd('\r');
+        var start = 0;
+        if (take < fileLength)
+        {
+            // 截断读取时跳过开头不完整 UTF-8 字符和半行日志
+            while (start < read && start < 3 && (buf[start] & 0xC0) == 0x80) start++;
+            var firstNewline = Array.IndexOf(buf, (byte)'\n', start, read - start);
+            if (firstNewline >= 0 && firstNewline + 1 < read) start = firstNewline + 1;
+        }
+
+        var text = Encoding.UTF8.GetString(buf, start, read - start).Replace("\r\n", "\n").Replace('\r', '\n');
+        var all = text.Split('\n').ToList();
+        if (all.Count > 0 && all[^1].Length == 0) all.RemoveAt(all.Count - 1);
+        return string.Join("\n", all.TakeLast(Math.Clamp(lines, 1, 300)));
     }
 
     private static McpHandlers BuildHandlers()
@@ -284,8 +354,9 @@ public partial class PageToolsMcp
         {
             LauncherVersion = ModBase.versionBaseName,
             GameFolder = ModFolder.mcFolderSelected ?? "",
-            SelectedInstance = ModInstanceList.McMcInstanceSelected?.Name ?? "",
-            ListInstances = () => _AllInstances().Select(i =>
+            SelectedInstance = _GetSelectedInstanceName(),
+            SelectedInstanceGetter = _GetSelectedInstanceName,
+            ListInstances = () => _SnapshotInstances().Select(i =>
             {
                 var log = Path.Combine(i.PathIndie, "logs", "latest.log");
                 var modsDir = _ModsFolder(i);
@@ -294,7 +365,7 @@ public partial class PageToolsMcp
             }).ToList(),
             GetInstanceInfo = name =>
             {
-                var inst = _ResolveInstance(name);
+                var inst = _ResolveInstance(_SnapshotInstances(), name);
                 if (inst is null)
                     return string.IsNullOrWhiteSpace(name)
                         ? "当前没有选中实例，请通过 instance 参数指定实例名称（可先用 list_instances 查看）。"
@@ -322,7 +393,7 @@ public partial class PageToolsMcp
             },
             ListMods = name =>
             {
-                var inst = _ResolveInstance(name);
+                var inst = _ResolveInstance(_SnapshotInstances(), name);
                 if (inst is null) return "找不到实例，请先通过 list_instances 查看实例名称。";
                 var modsDir = _ModsFolder(inst);
                 if (!Directory.Exists(modsDir)) return $"实例「{inst.Name}」没有 mods 目录。";
@@ -339,7 +410,7 @@ public partial class PageToolsMcp
             },
             TailLog = (name, lines) =>
             {
-                var inst = _ResolveInstance(name);
+                var inst = _ResolveInstance(_SnapshotInstances(), name);
                 if (inst is null) return "找不到实例，请先通过 list_instances 查看实例名称。";
                 var logPath = Path.Combine(inst.PathIndie, "logs", "latest.log");
                 if (!File.Exists(logPath)) return $"实例「{inst.Name}」没有 logs/latest.log。";
@@ -347,14 +418,18 @@ public partial class PageToolsMcp
             },
             GetCrashReport = name =>
             {
-                var inst = _ResolveInstance(name);
+                var inst = _ResolveInstance(_SnapshotInstances(), name);
                 if (inst is null) return "找不到实例，请先通过 list_instances 查看实例名称。";
                 var crashDir = Path.Combine(inst.PathIndie, "crash-reports");
                 if (!Directory.Exists(crashDir)) return $"实例「{inst.Name}」没有 crash-reports 目录。";
                 var latest = Directory.GetFiles(crashDir, "*.txt").OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
                 if (latest is null) return $"实例「{inst.Name}」没有崩溃报告。";
-                var text = File.ReadAllText(latest, Encoding.UTF8);
-                if (text.Length > 6000) text = text[..6000] + "\n…（已截断）";
+                using var fs = new FileStream(latest, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var reader = new StreamReader(fs, Encoding.UTF8, true);
+                var buffer = new char[6001];
+                var read = reader.ReadBlock(buffer, 0, 6001);
+                var text = new string(buffer, 0, Math.Min(read, 6000));
+                if (read > 6000 || reader.Peek() >= 0) text += "\n…（已截断）";
                 return $"实例「{inst.Name}」最新崩溃报告 {Path.GetFileName(latest)}：\n{text}";
             }
         };
