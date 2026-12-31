@@ -169,10 +169,20 @@ public static class ModModGraph
                 _AddRangeUnique(meta.Optional, [prop.Name]);
     }
 
+    /// <summary>单个模组元数据条目允许读取的最大字节数，防止异常 jar 占用过多内存。</summary>
+    private const long MaxEntryBytes = 4L * 1024 * 1024;
+
+    private static string _ReadEntryText(ZipArchiveEntry entry)
+    {
+        if (entry.Length > MaxEntryBytes)
+            throw new InvalidDataException("模组元数据文件过大：" + entry.FullName);
+        using var reader = new StreamReader(entry.Open());
+        return reader.ReadToEnd();
+    }
+
     private static ModMeta? _ParseFabric(ZipArchiveEntry entry, string fileName)
     {
-        using var reader = new StreamReader(entry.Open());
-        using var doc = JsonDocument.Parse(reader.ReadToEnd());
+        using var doc = JsonDocument.Parse(_ReadEntryText(entry));
         var root = doc.RootElement;
         var id = _NormalizeId(root.TryGetProperty("id", out var idEl) ? idEl.GetString() ?? "" : "");
         if (id.Length == 0) return null;
@@ -199,8 +209,7 @@ public static class ModModGraph
 
     private static ModMeta? _ParseQuilt(ZipArchiveEntry entry, string fileName)
     {
-        using var reader = new StreamReader(entry.Open());
-        using var doc = JsonDocument.Parse(reader.ReadToEnd());
+        using var doc = JsonDocument.Parse(_ReadEntryText(entry));
         var root = doc.RootElement;
         if (!root.TryGetProperty("quilt_loader", out var loader)) return null;
         var id = _NormalizeId(loader.TryGetProperty("id", out var idEl) ? idEl.GetString() ?? "" : "");
@@ -243,8 +252,7 @@ public static class ModModGraph
 
     private static ModMeta? _ParseToml(ZipArchiveEntry entry, string fileName)
     {
-        using var reader = new StreamReader(entry.Open());
-        var text = reader.ReadToEnd();
+        var text = _ReadEntryText(entry);
         var idMatch = Regex.Match(text, "^\\s*modId\\s*=\\s*\"([^\"]+)\"", RegexOptions.Multiline);
         if (!idMatch.Success) return null;
         var id = _NormalizeId(idMatch.Groups[1].Value);
@@ -302,8 +310,7 @@ public static class ModModGraph
 
     private static ModMeta? _ParseLegacy(ZipArchiveEntry entry, string fileName)
     {
-        using var reader = new StreamReader(entry.Open());
-        var text = reader.ReadToEnd();
+        var text = _ReadEntryText(entry);
         try
         {
             using var doc = JsonDocument.Parse(text);

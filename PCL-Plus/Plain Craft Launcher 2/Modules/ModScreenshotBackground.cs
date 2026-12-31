@@ -54,8 +54,9 @@ public static class ModScreenshotBackground
         var invalid = Path.GetInvalidFileNameChars();
         var chars = name.Select(c => invalid.Contains(c) ? '_' : c).ToArray();
         var result = new string(chars).Trim();
-        if (result.Length == 0) result = "Background";
         if (result.Length > 48) result = result[..48];
-        return result;
+        // Windows 会忽略文件名末尾的点和空格，统一去掉，避免生成难以删除或重复的文件名
+        result = result.TrimEnd('.', ' ');
+        return result.Length == 0 ? "Background" : result;
     }
 }

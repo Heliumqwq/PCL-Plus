@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace PCL;
 
@@ -152,6 +153,16 @@ public static class ModBedrockLauncher
                 catch
                 {
                     // 忽略终止失败
+                }
+
+                // 进程被终止后，等待异步输出读取任务结束，避免残留未观察的任务或释放竞争
+                try
+                {
+                    Task.WaitAll([outTask, errTask], 1500);
+                }
+                catch
+                {
+                    // 忽略已取消/已释放的输出读取异常
                 }
 
                 error = "检测超时（PowerShell 未在限定时间内返回）。";

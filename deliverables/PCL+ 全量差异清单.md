@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.13.0）
+# PCL+ 全量差异清单（截至 1.13.1）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.13.0
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.13.1
 每条给出「功能 — 实现方式」；标注「+」的是原版已有功能的增强版，其余为本改版新增。
 
 ---
@@ -71,10 +71,11 @@
 - MCP 服务+（1.11.2）：仅监听 127.0.0.1 的 MCP（Streamable HTTP）服务，支持 initialize / tools/list / tools/call，向外部 AI 客户端只读提供启动器状态、实例列表、实例摘要、模组清单、latest.log 末尾与最新崩溃报告；可配置端口与 Bearer 令牌并一键复制客户端配置 — `Modules/ModMcpServer.cs` + `Pages/PageTools/PageToolsMcp`。
 - 插件系统：`.pclplugin` / JSON 单插件与 zip 多插件包（递归扫描 `PCL\Plugins`）、图标提取、批量导入、分享包导出、`.disabled` 启停、冲突提示、静态索引源与更新、源可用性探测、SHA-256 校验、权限声明、多源优先级、`index.json` 导出 — `Modules/ModPlugin.cs`、`Modules/ModPluginSource.cs`，纯 JSON 声明式、不执行代码。
 
-## 7. 稳定性与安全修复（1.12.2–1.12.4）
+## 7. 稳定性与安全修复（1.12.2–1.13.1）
 
 - NBT / 投影 / 存档 / 插件解析加固（1.12.2）：限制递归深度、数组与压缩数据体积，整数溢出改用 long，拒绝截断数据与未知标签类型，插件链接严格校验 http(s)，插件目录跳过符号链接并限流读取，图标缓存键包含来源大小与修改时间，插件源保存原子写 — `Modules/ModNbt.cs`、`ModSchematic.cs`、`ModSavePreview.cs`、`ModPlugin.cs`、`ModPluginSource.cs`。
 - AI / MCP / 诊断修复（1.12.3）：OpenAI 请求体去重 `stream`，错误对象无 `message` 仍提取信息，脱敏覆盖正斜杠路径、macOS `/Users`、IPv4、UUID 与命令行令牌，配置/历史原子写并清理临时文件，MCP 每连接 15 秒超时、UI 线程实例快照、动态返回当前选中实例与临时状态提示保护，诊断日志支持共享读、跳过单文件失败并避免 UTF-8 截断乱码 — `Modules/ModAiAssistant.cs`、`ModMcpServer.cs`、`ModDiagnostics.cs`、`Pages/PageTools/PageToolsAi.xaml.cs`、`PageToolsMcp.xaml.cs`。
+- 种子地图 / 基岩版 / 配方 / 回放 / NBT / 蓝图兼容性 / 截图背景边界修复（1.13.1）：非主世界查史莱姆立即返回、结构维度按位过滤；基岩版检测与 Java 版本验证超时终止进程后等待异步输出读取任务；配方、回放、模组依赖图与蓝图兼容性扫描的 jar / zip 元数据读取限制单条目大小（配方 16 MB，其余 4 MB）；回放扫描目录枚举失败不再中断整体扫描、结果上限在两层生效；NBT 写回失败清理 `.pcltmp` 临时文件并保留原文件；截图背景文件名清理末尾点与空格 — `Modules/ModSeedMap.cs`、`ModBedrockLauncher.cs`、`Minecraft/ModJavaInstaller.cs`、`ModRecipe.cs`、`ModReplayLibrary.cs`、`ModNbtWriter.cs`、`ModSchematicCompat.cs`、`ModModGraph.cs`、`ModScreenshotBackground.cs`。
 - 工具页 / 连点器 / 配方 / 迁移 / 皮肤衣柜修复（1.12.4）：布局预设切换后隐藏页自动落到首个可见页；连点器停止不崩溃、自停不卡死、热键不重复挂钩并忽略自动重复；皮肤编辑器清空画布标记未保存；配方缓存按实例隔离、切实例丢弃旧结果并重试、搜索与树异常捕获、重载重置缓存；迁移支持 Prism/MultiMC 数据根目录并清理保留设备名与结尾点/空格；衣柜与披风库在索引保存成功后再清旧文件、仅加载库内披风、先释放源图句柄、索引原子写；批量导入期间锁定更改目录按钮 — `Pages/PageTools/PageToolsLeft.xaml.cs`、`PageToolsClicker.xaml.cs`、`PageToolsRecipe.xaml.cs`、`PageToolsImport.xaml.cs`、`Modules/ModAutoClicker.cs`、`ModSkinEditor.cs`、`ModLauncherImport.cs`、`Modules/Minecraft/ModWardrobe.cs`、`ModCapeLibrary.cs`。
 
 ## 8. 工程约定

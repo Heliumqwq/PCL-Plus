@@ -111,13 +111,14 @@ public static class ModReplayLibrary
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var folder in GetScanFolders(indie))
         {
+            if (result.Count >= 400) break;
             if (!Directory.Exists(folder)) continue;
-            IEnumerable<string> files;
+            List<string> files;
             try
             {
                 // ReplayMod 目录只取 .mcpr；Flashback 目录取其中的回放文件（排除明显非回放文件）
                 if (folder.Equals(ReplayModFolder(indie), StringComparison.OrdinalIgnoreCase))
-                    files = Directory.GetFiles(folder, "*.mcpr");
+                    files = Directory.GetFiles(folder, "*.mcpr").ToList();
                 else
                     files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
                         .Where(f =>
@@ -127,15 +128,17 @@ public static class ModReplayLibrary
                                    !ext.Equals(".tmp", StringComparison.OrdinalIgnoreCase) &&
                                    !ext.Equals(".log", StringComparison.OrdinalIgnoreCase) &&
                                    !Path.GetFileName(f).StartsWith(".", StringComparison.Ordinal);
-                        });
+                        }).ToList();
             }
             catch
             {
+                // 目录不可读或遍历中途失败时跳过该目录，避免整个扫描抛出异常
                 continue;
             }
 
             foreach (var file in files)
             {
+                if (result.Count >= 400) break;
                 if (!seen.Add(file)) continue;
                 try
                 {
@@ -146,13 +149,26 @@ public static class ModReplayLibrary
                 {
                     // 单个损坏文件跳过
                 }
-
-                if (result.Count >= 400) break;
             }
         }
 
         return result.OrderByDescending(e => e.RecordedAt ?? DateTimeOffset.MinValue)
             .ThenByDescending(e => e.FileSize).ToList();
+    }
+
+    /// <summary>zip 内元数据条目允许读取的最大字节数，防止异常回放文件占用过多内存。</summary>
+    private const long MaxMetaBytes = 4L * 1024 * 1024;
+
+    private static bool IsMetaSizeAllowed(ZipArchiveEntry entry)
+    {
+        try
+        {
+            return entry.Length <= MaxMetaBytes;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public static ReplayEntry? ReadFile(string path, ReplayKind? hintKind = null, bool isExternal = true)
@@ -193,7 +209,11 @@ public static class ModReplayLibrary
                 if (ext == ".mcpr" || metaEntry is not null && hasRecording)
                 {
                     entry.Kind = ReplayKind.ReplayMod;
-                    if (metaEntry is not null)
+                    if (metaEntry is not null && !IsMetaSizeAllowed(metaEntry))
+                    {
+                        entry.Note = "ReplayMod 回放（metaData.json 过大，仅显示文件信息）";
+                    }
+                    else if (metaEntry is not null)
                     {
                         using var stream = metaEntry.Open();
                         using var doc = JsonDocument.Parse(stream);
@@ -220,10 +240,17 @@ public static class ModReplayLibrary
                 {
                     try
                     {
-                        using var stream = fbMeta.Open();
-                        using var doc = JsonDocument.Parse(stream);
-                        _ReadFlashbackJsonMeta(doc.RootElement, entry);
-                        entry.Note = $"Flashback 回放（zip 容器，元数据：{fbMeta.FullName}）";
+                        if (!IsMetaSizeAllowed(fbMeta))
+                        {
+                            entry.Note = "Flashback 回放（zip 容器，元数据文件过大）";
+                        }
+                        else
+                        {
+                            using var stream = fbMeta.Open();
+                            using var doc = JsonDocument.Parse(stream);
+                            _ReadFlashbackJsonMeta(doc.RootElement, entry);
+                            entry.Note = $"Flashback 回放（zip 容器，元数据：{fbMeta.FullName}）";
+                        }
                     }
                     catch
                     {

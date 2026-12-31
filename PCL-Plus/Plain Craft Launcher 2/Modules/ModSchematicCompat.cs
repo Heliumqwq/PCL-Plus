@@ -157,9 +157,21 @@ public static class ModSchematicCompat
     {
         var map = new Dictionary<string, ModProvide>(StringComparer.OrdinalIgnoreCase);
         if (string.IsNullOrWhiteSpace(modsFolder) || !Directory.Exists(modsFolder)) return map;
-        foreach (var jar in Directory.EnumerateFiles(modsFolder, "*.jar", SearchOption.TopDirectoryOnly)
-                     .Where(f => !f.EndsWith(".jar.disabled", StringComparison.OrdinalIgnoreCase))
-                     .OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+        List<string> jars;
+        try
+        {
+            jars = Directory.EnumerateFiles(modsFolder, "*.jar", SearchOption.TopDirectoryOnly)
+                .Where(f => !f.EndsWith(".jar.disabled", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[SchematicCompat] 无法读取 mods 目录：" + modsFolder, ModBase.LogLevel.Debug);
+            return map;
+        }
+
+        foreach (var jar in jars)
         {
             try
             {
@@ -301,8 +313,13 @@ public static class ModSchematicCompat
             if (!map.ContainsKey(id)) map[id] = provide;
     }
 
+    /// <summary>单个模组元数据条目允许读取的最大字节数，防止异常 jar 占用过多内存。</summary>
+    private const long MaxEntryBytes = 4L * 1024 * 1024;
+
     private static string ReadEntry(ZipArchiveEntry entry)
     {
+        if (entry.Length > MaxEntryBytes)
+            throw new InvalidDataException("模组元数据文件过大：" + entry.FullName);
         using var stream = entry.Open();
         using var reader = new StreamReader(stream, Encoding.UTF8, true);
         return reader.ReadToEnd();

@@ -597,6 +597,16 @@ public static class ModJavaInstaller
                 // 忽略
             }
 
+            // 终止进程后等待输出读取任务结束，避免残留未观察的任务或释放竞争
+            try
+            {
+                Task.WaitAll([stdoutTask, stderrTask], 1500);
+            }
+            catch
+            {
+                // 忽略已终止进程的输出读取异常
+            }
+
             if (ct.IsCancellationRequested) throw;
             throw new TimeoutException("运行 java.exe -version 超时（12 秒），安装包可能损坏或与当前系统不兼容。");
         }

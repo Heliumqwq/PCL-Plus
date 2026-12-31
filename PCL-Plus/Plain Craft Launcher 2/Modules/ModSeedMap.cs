@@ -178,7 +178,7 @@ public static class ModSeedMap
         int centerX, int centerZ, int radius)
     {
         var result = new List<SeedStructure>();
-        if (!StructureAllowed(type, dim, 0, 0) && !type.OuterEndOnly) return result;
+        if ((type.Dimensions & (1 << (int)dim)) == 0) return result;
         int r = Math.Max(type.Region, radius);
         var minRX = FloorDiv(centerX - r, type.Region);
         var maxRX = FloorDiv(centerX + r, type.Region);
@@ -205,6 +205,7 @@ public static class ModSeedMap
         var output = new List<(SeedStructure, double)>();
         if (typeId == "slime")
         {
+            if (dim != SeedDimension.Overworld) return output;
             var cx = FloorDiv(centerX, 16);
             var cz = FloorDiv(centerZ, 16);
             for (var r = 0; r <= 200 && output.Count < count; r++)
@@ -213,7 +214,6 @@ public static class ModSeedMap
                 for (var dz = -r; dz <= r; dz++)
                 {
                     if (Math.Max(Math.Abs(dx), Math.Abs(dz)) != r) continue;
-                    if (dim != SeedDimension.Overworld) continue;
                     if (!IsSlimeChunk(worldSeed, cx + dx, cz + dz)) continue;
                     var x = (cx + dx) * 16 + 8;
                     var z = (cz + dz) * 16 + 8;

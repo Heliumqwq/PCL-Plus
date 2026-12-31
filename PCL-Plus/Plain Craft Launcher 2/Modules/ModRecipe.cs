@@ -75,6 +75,9 @@ public sealed class RecipeBook
         "campfire_cooking", "stonecutting", "smithing_transform", "smithing"
     ];
 
+    /// <summary>单个配方 / 标签 / 语言 JSON 条目允许解压的最大字节数，防止异常 jar 占用过多内存。</summary>
+    private const long MaxEntryBytes = 16L * 1024 * 1024;
+
     private readonly Dictionary<string, List<RecipeInfo>> _byResult = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<string>> _tagRaw = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<string>> _tagResolved = new(StringComparer.OrdinalIgnoreCase);
@@ -175,6 +178,7 @@ public sealed class RecipeBook
             // 先读语言与标签，再读配方（同一 jar 内顺序无关，最终统一 BuildIndex）
             foreach (var entry in zip.Entries)
             {
+                if (!IsEntrySizeAllowed(entry, fileName)) continue;
                 var name = entry.FullName.Replace('\\', '/');
                 if (name.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && name.StartsWith("assets/", StringComparison.OrdinalIgnoreCase)
                     && name.EndsWith("/lang/zh_cn.json", StringComparison.OrdinalIgnoreCase))
@@ -200,6 +204,20 @@ public sealed class RecipeBook
         catch (Exception ex)
         {
             Warnings.Add($"无法读取 {fileName}：{ex.Message}");
+        }
+    }
+
+    private bool IsEntrySizeAllowed(ZipArchiveEntry entry, string jarName)
+    {
+        try
+        {
+            if (entry.Length <= MaxEntryBytes) return true;
+            Warnings.Add($"{jarName} 中的 {entry.FullName} 过大（{entry.Length} 字节），已跳过。");
+            return false;
+        }
+        catch
+        {
+            return false;
         }
     }
 

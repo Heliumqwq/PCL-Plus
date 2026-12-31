@@ -26,22 +26,39 @@ public static class ModNbtWriter
     public static void WriteFile(string path, Dictionary<string, object?> root, bool gzip)
     {
         var temp = path + ".pcltmp";
-        using (var file = File.Create(temp))
+        try
         {
-            if (gzip)
+            using (var file = File.Create(temp))
             {
-                using var gz = new GZipStream(file, CompressionLevel.Optimal, leaveOpen: true);
-                WriteCompoundRoot(gz, root);
+                if (gzip)
+                {
+                    using var gz = new GZipStream(file, CompressionLevel.Optimal, leaveOpen: true);
+                    WriteCompoundRoot(gz, root);
+                }
+                else
+                {
+                    WriteCompoundRoot(file, root);
+                }
             }
-            else
-            {
-                WriteCompoundRoot(file, root);
-            }
-        }
 
-        // 原子替换：先写临时文件，成功后再覆盖目标
-        if (File.Exists(path)) File.Replace(temp, path, null, true);
-        else File.Move(temp, path);
+            // 原子替换：先写临时文件，成功后再覆盖目标
+            if (File.Exists(path)) File.Replace(temp, path, null, true);
+            else File.Move(temp, path);
+        }
+        catch
+        {
+            // 写入或替换失败时清理临时文件，避免在原文件旁留下残留
+            try
+            {
+                if (File.Exists(temp)) File.Delete(temp);
+            }
+            catch
+            {
+                // 忽略清理失败
+            }
+
+            throw;
+        }
     }
 
     public static byte[] ToBytes(Dictionary<string, object?> root, bool gzip)
