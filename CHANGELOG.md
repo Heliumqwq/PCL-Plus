@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.13.1
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.13.2
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.13.2（2026-12-31） — 今日人品 67 彩蛋与宣传片永久锁定
+
+- 今日人品值恰好为 67 时，提示框输出固定内容 `!?67676767676767?!`；其余数值沿用原有好 / 差文案与评分分支。
+- 新增纯 BCL 模块 `ModDailyLuck`，`PageToolsTest.Jrrp()` 统一通过它生成提示内容。
+- 宣传片相关全部配置、文案、素材与版本内容永久锁定（只读 + 拒绝写入 / 删除 + 哈希锁定清单与校验脚本），不再更新。
+- 离线测试 `test6` 9 项断言全部通过。
+
+交付物：`dist/PCL+ 1.13.2.exe`（23.72 MB，SHA-256 `83727819437d5ad525d62492d5b66f89dd2442f08d2eb92b48f6de596890d559`）；`sources/PCL+ 1.13.2-source.zip`（4599.1 KB，SHA-256 `57c9f00f9eab0da70edd7ef47724fe88749b24e5b1432daf9b280474719ee90f`）。
 
 ## v1.13.1（2026-12-31） — 稳定性与边界修复
 

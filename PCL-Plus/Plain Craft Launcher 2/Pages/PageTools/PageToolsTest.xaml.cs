@@ -176,11 +176,12 @@ public partial class PageToolsTest
         var luckValue = random.Next(0, 101);
         var rating = GetRating(luckValue);
         var title = Lang.Text("Tools.Test.Luck.MsgboxTitle", Lang.Date(DateTime.Now, "d"));
+        var message = ModDailyLuck.BuildMessage(luckValue, rating, (key, args) => Lang.Text(key, args));
 
         if (luckValue >= 60)
-            ModMain.MyMsgBox(Lang.Text("Tools.Test.Luck.MessageGood", luckValue, rating), title);
+            ModMain.MyMsgBox(message, title);
         else
-            ModMain.MyMsgBox(Lang.Text("Tools.Test.Luck.MessageBad", luckValue, rating), title, isWarn: luckValue <= 30);
+            ModMain.MyMsgBox(message, title, isWarn: luckValue <= 30);
     }
 
     public static void RubbishClear()
