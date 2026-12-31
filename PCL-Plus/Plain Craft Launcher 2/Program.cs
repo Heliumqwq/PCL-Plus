@@ -16,6 +16,8 @@ internal static class Program
     public static void Main()
     {
         if (Basics.CommandLineArguments.Contains("--console")) KernelInterop.AllocateConsole();
+        // 独立版本包模式：若自身 EXE 尾部带有版本包负载，则先解压并启动游戏，不进入正常启动器流程
+        if (ModVersionPackRuntime.TryRunPackMode()) return;
 #if DEBUG
         if (Basics.CommandLineArguments.Contains("--debug"))
         {

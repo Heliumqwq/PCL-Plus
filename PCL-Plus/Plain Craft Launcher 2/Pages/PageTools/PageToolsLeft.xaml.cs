@@ -33,6 +33,7 @@ public partial class PageToolsLeft
         Add(ModLayoutPresets.ItemImport, ItemImport, TextInstanceCategory);
         Add(ModLayoutPresets.ItemMonitor, ItemMonitor, TextInstanceCategory);
         Add(ModLayoutPresets.ItemBedrock, ItemBedrock, TextInstanceCategory);
+        Add(ModLayoutPresets.ItemPack, ItemPack, TextInstanceCategory);
         Add(ModLayoutPresets.ItemSeed, ItemSeed, TextBuildCategory);
         Add(ModLayoutPresets.ItemSchematic, ItemSchematic, TextBuildCategory);
         Add(ModLayoutPresets.ItemRecipe, ItemRecipe, TextBuildCategory);
@@ -347,6 +348,12 @@ public partial class PageToolsLeft
                 if (ModMain.frmToolsClicker is null)
                     ModMain.frmToolsClicker = new PageToolsClicker();
                 return ModMain.frmToolsClicker;
+            }
+            case FormMain.PageSubType.ToolsPack:
+            {
+                if (ModMain.frmToolsPack is null)
+                    ModMain.frmToolsPack = new PageToolsPack();
+                return ModMain.frmToolsPack;
             }
             default:
             {

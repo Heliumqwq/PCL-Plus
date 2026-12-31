@@ -1481,6 +1481,7 @@ public partial class FormMain
         ToolsMonitor = 25,
         ToolsBedrock = 26,
         ToolsClicker = 27,
+        ToolsPack = 28,
 
         VersionOverall = 0,
         VersionSetup = 1,

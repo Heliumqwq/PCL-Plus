@@ -48,12 +48,13 @@ public static class ModLayoutPresets
     public const int ItemMonitor = 25;
     public const int ItemBedrock = 26;
     public const int ItemClicker = 27;
+    public const int ItemPack = 28;
 
     /// <summary>工具页分类定义：功能按用途归类，仅确实无合适归属的放入「其他」。</summary>
     public static readonly LayoutCategory[] Categories =
     [
         new("link", "联机", [ItemGameLink]),
-        new("instance", "游戏与实例", [ItemInstance, ItemSaves, ItemJava, ItemImport, ItemMonitor, ItemBedrock]),
+        new("instance", "游戏与实例", [ItemInstance, ItemSaves, ItemJava, ItemImport, ItemMonitor, ItemBedrock, ItemPack]),
         new("build", "建造与探索", [ItemSeed, ItemSchematic, ItemRecipe]),
         new("create", "创作与皮肤", [ItemCreator, ItemTextGen, ItemSkinEditor, ItemWardrobe]),
         new("modlog", "模组与日志", [ItemModMap, ItemLog, ItemDev, ItemReplay, ItemDiag]),
@@ -70,9 +71,9 @@ public static class ModLayoutPresets
             "只保留联机、实例与存档、投影、模组依赖、日志、皮肤衣柜、网页工具与连点器等最常用入口，左栏最短。",
             [ItemGameLink, ItemTest, ItemInstance, ItemSaves, ItemSchematic, ItemModMap, ItemLog, ItemWardrobe, ItemWeb, ItemClicker]),
         new(DefaultKey, "标准（默认，适配多数玩家）",
-            "在简洁基础上补齐 Java 管理、种子查找、配方查询、创作者工具、文字生成、皮肤编辑、诊断包、AI 助手、运行监控与插件；跨启动器迁移、开发者编辑、回放查看、MCP 服务与基岩版启动属于进阶功能，默认折叠在「完整布局」中。",
+            "在简洁基础上补齐 Java 管理、种子查找、配方查询、创作者工具、文字生成、皮肤编辑、诊断包、AI 助手、运行监控、版本打包与插件；跨启动器迁移、开发者编辑、回放查看、MCP 服务与基岩版启动属于进阶功能，默认折叠在「完整布局」中。",
             [ItemGameLink, ItemTest, ItemInstance, ItemSaves, ItemJava, ItemSeed, ItemSchematic, ItemRecipe, ItemModMap, ItemLog,
-                ItemCreator, ItemTextGen, ItemSkinEditor, ItemWardrobe, ItemDiag, ItemAi, ItemMonitor, ItemPlugin, ItemWeb, ItemClicker]),
+                ItemCreator, ItemTextGen, ItemSkinEditor, ItemWardrobe, ItemDiag, ItemAi, ItemMonitor, ItemPack, ItemPlugin, ItemWeb, ItemClicker]),
         new("full", "完整（全功能）",
             "显示全部分类与全部工具项，适合重度用户与调试用途。",
             null),
@@ -81,9 +82,9 @@ public static class ModLayoutPresets
             [ItemGameLink, ItemInstance, ItemSaves, ItemSchematic, ItemSeed, ItemRecipe, ItemCreator, ItemTextGen, ItemSkinEditor,
                 ItemWardrobe, ItemReplay, ItemDev, ItemAi, ItemMcp, ItemDiag, ItemPlugin]),
         new("modpack", "模组与整合包玩家",
-            "突出实例与存档、Java 管理、模组依赖、配方查询、游戏日志、回放查看、跨启动器迁移、运行监控、诊断包、皮肤衣柜与插件。",
+            "突出实例与存档、Java 管理、模组依赖、配方查询、游戏日志、回放查看、跨启动器迁移、运行监控、版本打包、诊断包、皮肤衣柜与插件。",
             [ItemGameLink, ItemTest, ItemInstance, ItemSaves, ItemJava, ItemSeed, ItemSchematic, ItemRecipe, ItemModMap, ItemLog,
-                ItemReplay, ItemImport, ItemMonitor, ItemDiag, ItemWardrobe, ItemPlugin, ItemWeb, ItemClicker])
+                ItemReplay, ItemImport, ItemMonitor, ItemPack, ItemDiag, ItemWardrobe, ItemPlugin, ItemWeb, ItemClicker])
     ];
 
     public static LayoutPreset GetPreset(string? key)
