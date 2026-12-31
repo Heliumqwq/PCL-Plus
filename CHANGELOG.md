@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.17.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.18.0
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.18.0（2027-01-01） — 界面视觉统一（贴近原版 PCL）
+
+- 版本打包+ 改用 PCL 原生 MyCheckBox / MyTextBox，组件列表纵向排列。
+- 自定义页面按钮统一为原版规范（高 35、最小宽 140、内边距 13,0），更新页按钮与列宽同步调整。
+- 离线测试 `test5` 44 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.18.0.exe`（23.80 MB，SHA-256 `354100d9ee5f084df09e7a5ebd32ce8005053736e1c38e7db7da7cbce1d16af6`）；`sources/PCL+ 1.18.0-source.zip`（4626.8 KB，SHA-256 `83938e0103b90f9133a01597997983c5fe33017c21677eee2cab0076fad8d38d`）。
 
 ## v1.17.0（2027-01-01） — 细节扩充（传送命令、配方导出、校验摘要）
 

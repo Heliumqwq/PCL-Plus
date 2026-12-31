@@ -169,7 +169,7 @@
                                         ColorType="Highlight" Text="换算坐标" Click="BtnConvert_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyConvert" Margin="0,0,15,15"
                                         Text="复制结果" Click="BtnCopyConvert_Click" />
-                        <local:MyButton Height="35" MinWidth="150" Padding="13,0" x:Name="BtnCopyTp" Margin="0,0,15,15"
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyTp" Margin="0,0,15,15"
                                         Text="复制传送命令" Click="BtnCopyTp_Click" />
                     </WrapPanel>
                     <TextBlock x:Name="LabConvert" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"

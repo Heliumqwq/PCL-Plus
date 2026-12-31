@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.17.0）
+# PCL+ 全量差异清单（截至 1.18.0）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.17.0
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.18.0
 每条给出「功能 — 实现方式」；标注「+」的是原版已有功能的增强版，其余为本改版新增。
 
 ---
@@ -64,6 +64,7 @@
 - 性能与启动：性能参数预设（G1 / ZGC / Aikar）、内存上限、启动耗时与 `.log.gz` 归档日志支持、下载源自动选择、日志清理留档、文件按「年-月」归档、重复文件备份、配置快照对比与配置基线 — 启动器加载器与实例工具扩展。
 - 运行监控+（1.11.3）：游戏由 PCL+ 启动运行时每秒采样进程，显示 CPU（按逻辑处理器归一化）、工作集 / 私有内存、线程与句柄数、运行时长与峰值，并统计 latest.log 最近 128 KB 的 WARN / ERROR 行数，可复制运行报告 — `Modules/ModInstanceMonitor.cs` + `Pages/PageTools/PageToolsMonitor`。
 - 基岩版启动+（1.11.4）：只读查询 Windows 应用包检测已安装的基岩版正式版 / 预览版，通过 `explorer.exe shell:AppsFolder\AUMID` 启动，可打开微软商店页面与基岩版存档目录（`LocalState\minecraftWorlds`）或复制启动命令 — `Modules/ModBedrockLauncher.cs` + `Pages/PageTools/PageToolsBedrock`。
+- 视觉统一（1.18.0）：版本打包+ 复选框与输入框改用 PCL 原生 MyCheckBox / MyTextBox，组件纵向排列；自定义页面按钮统一为原版规范（高 35、最小宽 140、内边距 13,0、间距一致），更新页卡片按钮与列宽同步调整 — `Pages/PageTools/PageToolsPack`、`PageToolsSeed`、`Pages/PageSetup/PageSetupUpdate`。
 - 细节扩充（1.17.0）：种子查找器坐标换算新增「复制传送命令」（按目标维度生成 `/execute in ... run tp @s X ~ Z`）；配方查询+ 新增「导出 TXT」；版本打包+ 校验新增「复制校验摘要」 — `Modules/ModSeedMap.cs`、`Pages/PageTools/PageToolsSeed`、`PageToolsRecipe`、`PageToolsPack`。
 - 版本打包+ 扩展（1.16.0）：新增「校验与解包已有版本包」，只读校验已有版本包 EXE 并展示版本 / 组件 / 主类 / 文件数 / SHA-256，支持解包还原为独立游戏目录 — `Modules/ModVersionPack.cs` + `Pages/PageTools/PageToolsPack`。
 - 种子查找器扩展（1.16.0）：新增「坐标换算（主世界 ↔ 下界）」，按 1:8 换算 X / Z 坐标并支持复制结果 — `Modules/ModSeedMap.cs` + `Pages/PageTools/PageToolsSeed`。

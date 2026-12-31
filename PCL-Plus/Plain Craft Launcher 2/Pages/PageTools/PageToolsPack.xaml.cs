@@ -63,13 +63,13 @@ public partial class PageToolsPack
     private VersionPackComponents GetSelectedComponents()
     {
         var components = VersionPackComponents.None;
-        if (ChkCore.IsChecked == true) components |= VersionPackComponents.GameCore;
-        if (ChkMods.IsChecked == true) components |= VersionPackComponents.Mods;
-        if (ChkResourcePacks.IsChecked == true) components |= VersionPackComponents.ResourcePacks;
-        if (ChkShaderPacks.IsChecked == true) components |= VersionPackComponents.ShaderPacks;
-        if (ChkConfig.IsChecked == true) components |= VersionPackComponents.Config;
-        if (ChkSaves.IsChecked == true) components |= VersionPackComponents.Saves;
-        if (ChkJava.IsChecked == true) components |= VersionPackComponents.JavaRuntime;
+        if (ChkCore.Checked == true) components |= VersionPackComponents.GameCore;
+        if (ChkMods.Checked == true) components |= VersionPackComponents.Mods;
+        if (ChkResourcePacks.Checked == true) components |= VersionPackComponents.ResourcePacks;
+        if (ChkShaderPacks.Checked == true) components |= VersionPackComponents.ShaderPacks;
+        if (ChkConfig.Checked == true) components |= VersionPackComponents.Config;
+        if (ChkSaves.Checked == true) components |= VersionPackComponents.Saves;
+        if (ChkJava.Checked == true) components |= VersionPackComponents.JavaRuntime;
         return components;
     }
 
@@ -173,7 +173,7 @@ public partial class PageToolsPack
         };
     }
 
-    private void Component_Changed(object sender, RoutedEventArgs e)
+    private void Component_Changed(object sender, bool user)
     {
         if (!_initialized) return;
         _ = UpdateEstimateAsync();
