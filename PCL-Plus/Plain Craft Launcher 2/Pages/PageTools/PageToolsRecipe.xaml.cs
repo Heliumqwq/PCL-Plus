@@ -79,6 +79,8 @@ public partial class PageToolsRecipe
         _loading = true;
         BtnSearch.IsEnabled = false;
         BtnTree.IsEnabled = false;
+        BtnUsage.IsEnabled = false;
+        BtnCopy.IsEnabled = false;
         BtnReload.IsEnabled = false;
         LabStatus.Text = "正在读取实例配方与物品名称……（首次读取客户端 jar 可能需要几秒）";
 
@@ -131,6 +133,8 @@ public partial class PageToolsRecipe
             _loading = false;
             BtnSearch.IsEnabled = true;
             BtnTree.IsEnabled = true;
+            BtnUsage.IsEnabled = true;
+            BtnCopy.IsEnabled = true;
             BtnReload.IsEnabled = true;
             if (retry && IsLoaded) _ = EnsureBookAsync();
         }
@@ -166,6 +170,87 @@ public partial class PageToolsRecipe
         {
             _HandleRecipeError(ex);
         }
+    }
+
+    private async void BtnUsage_Click(object sender, MouseButtonEventArgs e)
+    {
+        try
+        {
+            await SearchUsageAsync();
+        }
+        catch (Exception ex)
+        {
+            _HandleRecipeError(ex);
+        }
+    }
+
+    private void BtnCopy_Click(object sender, MouseButtonEventArgs e)
+    {
+        try
+        {
+            var tree = (LabTree.Text ?? "").Trim();
+            var recipes = (LabRecipes.Text ?? "").Trim();
+            var treeReady = tree.Length > 0 && !tree.StartsWith("已列出", StringComparison.Ordinal) &&
+                            !tree.StartsWith("搜索后", StringComparison.Ordinal) &&
+                            !tree.StartsWith("已列出配方", StringComparison.Ordinal);
+            var text = treeReady ? tree : recipes;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                HintService.Hint("当前没有可复制的结果。", HintType.Info);
+                return;
+            }
+
+            Clipboard.SetText(text);
+            HintService.Hint("已复制当前结果到剪贴板。", HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Recipe] 复制结果失败", ModBase.LogLevel.Debug);
+            HintService.Hint("复制失败：" + ex.Message, HintType.Error);
+        }
+    }
+
+    private async Task SearchUsageAsync()
+    {
+        var query = (TextQuery.Text ?? "").Trim();
+        if (query.Length == 0)
+        {
+            HintService.Hint("请输入材料名称或 ID，例如：橡木木板 / oak_planks / #minecraft:planks。", HintType.Info);
+            return;
+        }
+
+        var book = await EnsureBookAsync();
+        if (book is null) return;
+
+        var recipes = book.SearchByIngredient(query, 80);
+        _resultIds.Clear();
+        ComboResult.Items.Clear();
+
+        if (recipes.Count == 0)
+        {
+            LabRecipes.Text = $"没有找到会消耗「{query}」的配方。\n可尝试：材料 ID（如 oak_planks）、中文名（如 橡木木板）或标签（如 #minecraft:planks）。";
+            LabTree.Text = "";
+            return;
+        }
+
+        foreach (var id in recipes.Select(r => r.Result).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var name = book.DisplayName(id);
+            _resultIds.Add(id);
+            ComboResult.Items.Add(new MyComboBoxItem { Content = string.IsNullOrEmpty(name) ? id : $"{name} [{id}]" });
+        }
+
+        ComboResult.SelectedIndex = 0;
+        LabRecipes.Text = "材料用途（以下配方会消耗该材料）：\n" + string.Join("\n", recipes.Select((r, i) =>
+        {
+            var name = book.DisplayName(r.Result);
+            var title = string.IsNullOrEmpty(name) ? r.Result : $"{name} [{r.Result}]";
+            var ings = r.Ingredients.Count == 0
+                ? "    （材料无法解析）"
+                : string.Join("\n", r.Ingredients.Select(ing => "    " + FormatIngredient(book, ing)));
+            return $"[{i + 1}] {title} ×{r.Count}  （{r.Type}，来源 {r.Source}）\n{ings}";
+        }));
+        LabTree.Text = "已列出会消耗该材料的配方。可在「选择产物」中挑选产物，再点击「展开合成树」。";
     }
 
     private void BtnReload_Click(object sender, MouseButtonEventArgs e)
@@ -219,7 +304,7 @@ public partial class PageToolsRecipe
                 : string.Join("\n", r.Ingredients.Select(ing => "    " + FormatIngredient(book, ing)));
             return $"[{i + 1}] {title} ×{r.Count}  （{r.Type}，来源 {r.Source}）\n{ings}";
         }));
-        LabTree.Text = "已列出配方。可在「选择产物」中挑选，再点击「展开合成树」。";
+        LabTree.Text = "已列出配方。可在「选择产物」中挑选，再点击「展开合成树」，或点击「复制结果」。";
     }
 
     private static string FormatIngredient(RecipeBook book, RecipeIngredient ing)

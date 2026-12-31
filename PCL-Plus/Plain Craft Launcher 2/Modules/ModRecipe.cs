@@ -601,6 +601,63 @@ public sealed class RecipeBook
             .ToList();
     }
 
+    /// <summary>按材料反查会消耗该物品 / 标签的配方（支持英文 ID、中文名与 #标签）。</summary>
+    public List<RecipeInfo> SearchByIngredient(string query, int limit = 120)
+    {
+        var q = (query ?? "").Trim().ToLowerInvariant();
+        if (q.Length == 0) return [];
+
+        var scored = new List<(RecipeInfo Recipe, int Score)>();
+        foreach (var recipe in Recipes)
+        {
+            var best = int.MaxValue;
+            foreach (var slot in recipe.Ingredients)
+            {
+                foreach (var opt in slot.Options)
+                {
+                    if (opt.StartsWith("#"))
+                    {
+                        if (opt.Contains(q, StringComparison.OrdinalIgnoreCase)) best = Math.Min(best, 1);
+                        foreach (var item in ResolveTag(opt))
+                        {
+                            var score = _IngredientScore(item, q);
+                            if (score < best) best = score;
+                        }
+                    }
+                    else
+                    {
+                        var score = _IngredientScore(opt, q);
+                        if (score < best) best = score;
+                    }
+                }
+            }
+
+            if (best == int.MaxValue) continue;
+            scored.Add((recipe, best));
+        }
+
+        return scored
+            .OrderBy(t => t.Score)
+            .ThenBy(t => DisplayName(t.Recipe.Result), StringComparer.OrdinalIgnoreCase)
+            .ThenBy(t => t.Recipe.Result, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(t => TypeRank(t.Recipe.Type))
+            .Take(Math.Max(1, limit))
+            .Select(t => t.Recipe)
+            .ToList();
+    }
+
+    private int _IngredientScore(string itemId, string q)
+    {
+        var id = itemId.ToLowerInvariant();
+        if (id == q || id.EndsWith(":" + q)) return 0;
+        if (id.Contains(q, StringComparison.OrdinalIgnoreCase)) return 2;
+        var name = DisplayName(itemId);
+        if (name.Length == 0) return int.MaxValue;
+        if (name.Equals(q, StringComparison.OrdinalIgnoreCase)) return 0;
+        if (name.Contains(q, StringComparison.OrdinalIgnoreCase)) return 3;
+        return int.MaxValue;
+    }
+
     /// <summary>把物品展开为合成树并汇总基础材料。</summary>
     public RecipeTreeResult BuildTree(string itemId, int maxDepth = 6)
     {

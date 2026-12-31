@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.13.2）
+# PCL+ 全量差异清单（截至 1.14.0）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.13.2
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.14.0
 每条给出「功能 — 实现方式」；标注「+」的是原版已有功能的增强版，其余为本改版新增。
 
 ---
@@ -47,7 +47,7 @@
 - 开发者编辑：NBT 树与文本配置编辑，保存前自动备份并回读校验 — `Modules/ModNbt.cs`、`Modules/ModNbtWriter.cs` + `Pages/PageTools/PageToolsDev`。
 - Java 管理+：Temurin 版本查询与选择、清华镜像优先 / 官方回退下载、SHA-256 校验、解压与验证进度、可取消、设为默认与卸载；另有 Java 环境体检与残留 java 进程清理 — `Modules/Minecraft/ModJavaInstaller.cs` + `Pages/PageTools/PageToolsJava`。
 - 文字生成+：渐变色文字生成、多色标、格式开关（粗 / 斜 / 下划线 / 删除线 / 混淆）、字符间距、原生预览与一键复制，输出含原版十六进制、插件格式、经典 16 色与 JSON 文本组件 — `Modules/ModTextGenerator.cs`。
-- 配方查询+（1.10.1）：离线解析实例 mods 与客户端 jar 的合成 / 熔炼 / 高炉 / 烟熏 / 营火 / 切石 / 锻造配方、items 标签（含嵌套标签）与 zh_cn 名称，支持中文名或 ID 搜索、列出配方、展开合成树（按产出数量向上取整、跳过拆解型配方、循环与深度保护）、汇总基础材料 — `Modules/ModRecipe.cs` + `Pages/PageTools/PageToolsRecipe`。
+- 配方查询+（1.10.1，1.14.0 扩充）：离线解析实例 mods 与客户端 jar 的合成 / 熔炼 / 高炉 / 烟熏 / 营火 / 切石 / 锻造配方、items 标签（含嵌套标签）与 zh_cn 名称，支持中文名或 ID 搜索、列出配方、展开合成树（按产出数量向上取整、跳过拆解型配方、循环与深度保护）、汇总基础材料；1.14.0 新增「查材料用途」按材料 ID / 中文名 / #标签反查消耗该材料的配方并继续展开合成树，以及「复制结果」一键复制合成树或配方列表 — `Modules/ModRecipe.cs` + `Pages/PageTools/PageToolsRecipe`。
 - 启动器迁移+（1.10.2）：自动探测 Prism / MultiMC / HMCL 与常见 `.minecraft` 目录，识别版本与 Fabric / Quilt / Forge / NeoForge / OptiFine 加载器并统计体积；一键安全复制到当前 versions 目录（自动重名后缀、版本 JSON 的 id 与 jar 名同步改名、跳过 libraries / assets / cache、失败清理半成品、源目录只读不动）— `Modules/ModLauncherImport.cs` + `Pages/PageTools/PageToolsImport`。
 - 诊断包+：收集启动器日志、实例日志与崩溃报告、模组与资源清单并自动脱敏（用户目录、启动器路径、用户名、邮箱、IPv4、令牌、UUID），导出 zip 到 `PCL\Diagnostics` — `Modules/ModDiagnostics.cs` + `Pages/PageTools/PageToolsDiag`。
 - 网页工具导航：25 个常用 MC 站点分类整理、站内搜索与一键打开 — `Pages/PageTools/PageToolsWeb`。
