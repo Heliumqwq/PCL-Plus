@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.15.0）
+# PCL+ 全量差异清单（截至 1.16.0）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.15.0
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.16.0
 每条给出「功能 — 实现方式」；标注「+」的是原版已有功能的增强版，其余为本改版新增。
 
 ---
@@ -64,6 +64,8 @@
 - 性能与启动：性能参数预设（G1 / ZGC / Aikar）、内存上限、启动耗时与 `.log.gz` 归档日志支持、下载源自动选择、日志清理留档、文件按「年-月」归档、重复文件备份、配置快照对比与配置基线 — 启动器加载器与实例工具扩展。
 - 运行监控+（1.11.3）：游戏由 PCL+ 启动运行时每秒采样进程，显示 CPU（按逻辑处理器归一化）、工作集 / 私有内存、线程与句柄数、运行时长与峰值，并统计 latest.log 最近 128 KB 的 WARN / ERROR 行数，可复制运行报告 — `Modules/ModInstanceMonitor.cs` + `Pages/PageTools/PageToolsMonitor`。
 - 基岩版启动+（1.11.4）：只读查询 Windows 应用包检测已安装的基岩版正式版 / 预览版，通过 `explorer.exe shell:AppsFolder\AUMID` 启动，可打开微软商店页面与基岩版存档目录（`LocalState\minecraftWorlds`）或复制启动命令 — `Modules/ModBedrockLauncher.cs` + `Pages/PageTools/PageToolsBedrock`。
+- 版本打包+ 扩展（1.16.0）：新增「校验与解包已有版本包」，只读校验已有版本包 EXE 并展示版本 / 组件 / 主类 / 文件数 / SHA-256，支持解包还原为独立游戏目录 — `Modules/ModVersionPack.cs` + `Pages/PageTools/PageToolsPack`。
+- 种子查找器扩展（1.16.0）：新增「坐标换算（主世界 ↔ 下界）」，按 1:8 换算 X / Z 坐标并支持复制结果 — `Modules/ModSeedMap.cs` + `Pages/PageTools/PageToolsSeed`。
 - 版本打包+（1.15.0）：把当前实例按勾选组件（游戏本体与继承依赖库 / 资源、Mod、材质包、光影包、配置文件、存档、Java 运行时）打包为独立单 EXE；打包前解析版本继承、Maven 依赖、资源索引与本地库并预估体积，打包中显示进度、支持取消并输出同目录 `.log` 日志；产物在启动器 EXE 尾部追加 ZIP 负载与 `PCLPACK1` 校验尾，双击后先校验 SHA-256、解压到本地缓存并直接启动游戏 — `Modules/ModVersionPack.cs`、`Modules/ModVersionPackRuntime.cs`、`Program.cs` + `Pages/PageTools/PageToolsPack`。
 
 ## 6. AI、扩展与外部集成

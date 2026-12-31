@@ -143,6 +143,37 @@
                                Text="尚未查找。" />
                 </StackPanel>
             </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="坐标换算（主世界 ↔ 下界）">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="按 1:8 比例换算主世界与下界坐标，方便修建下界传送门与定位对应位置。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1.4*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="X 坐标" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextConvertX" Height="28" Text="0" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="Z 坐标" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextConvertZ" Height="28" Text="0" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="换算方向" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Column="5" x:Name="ComboConvertDir" Height="28" DropDownWidthSync="False" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnConvert" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="换算坐标" Click="BtnConvert_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyConvert" Margin="0,0,15,15"
+                                        Text="复制结果" Click="BtnCopyConvert_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabConvert" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未换算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

@@ -199,6 +199,15 @@ public static class ModSeedMap
     }
 
     /// <summary>查找距中心最近的某种结构，按距离升序返回。</summary>
+    /// <summary>主世界与下界坐标换算（1:8），同维度或涉及末地时按原坐标向下取整返回。</summary>
+    public static (int X, int Z) ConvertCoordinates(double x, double z, SeedDimension from, SeedDimension to)
+    {
+        var scale = 1.0;
+        if (from == SeedDimension.Overworld && to == SeedDimension.Nether) scale = 1.0 / 8.0;
+        else if (from == SeedDimension.Nether && to == SeedDimension.Overworld) scale = 8.0;
+        return ((int)Math.Floor(x * scale), (int)Math.Floor(z * scale));
+    }
+
     public static List<(SeedStructure Structure, double Distance)> FindNearest(long worldSeed, string typeId,
         SeedDimension dim, int centerX, int centerZ, int count = 5)
     {

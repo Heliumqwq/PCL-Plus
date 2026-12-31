@@ -95,6 +95,21 @@ public sealed class VersionPackResult
     public List<string> Warnings { get; init; } = [];
 }
 
+public sealed class VersionPackInspectResult
+{
+    public bool Valid { get; init; }
+    public string Error { get; init; } = "";
+    public string PackName { get; init; } = "";
+    public string VersionName { get; init; } = "";
+    public string Components { get; init; } = "";
+    public string MainClass { get; init; } = "";
+    public int EntryCount { get; init; }
+    public long UncompressedBytes { get; init; }
+    public long PayloadBytes { get; init; }
+    public long FileBytes { get; init; }
+    public string Sha256 { get; init; } = "";
+}
+
 public sealed class VersionPackTrailer
 {
     public long PayloadOffset { get; init; }
@@ -942,6 +957,76 @@ public static class ModVersionPack
         {
             return false;
         }
+    }
+
+    /// <summary>校验已有版本包 EXE 并读取清单摘要（不修改任何文件）。</summary>
+    public static VersionPackInspectResult InspectPack(string exePath)
+    {
+        if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+            return new VersionPackInspectResult { Valid = false, Error = "找不到文件：" + exePath };
+        if (!TryReadTrailer(exePath, out var trailer) || trailer is null)
+            return new VersionPackInspectResult { Valid = false, Error = "不是有效的 PCL+ 版本包（未找到 PCLPACK1 尾部标记）。" };
+        if (!VerifyPayload(exePath, trailer))
+            return new VersionPackInspectResult
+            {
+                Valid = false,
+                Error = "版本包负载校验失败，文件可能已损坏或被修改。",
+                PayloadBytes = trailer.PayloadLength,
+                FileBytes = new FileInfo(exePath).Length,
+                Sha256 = trailer.PayloadShaHex
+            };
+        try
+        {
+            using var fs = new FileStream(exePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var payload = new OffsetReadStream(fs, trailer.PayloadOffset, trailer.PayloadLength);
+            using var zip = new ZipArchive(payload, ZipArchiveMode.Read);
+            var entries = zip.Entries.Where(e => !string.IsNullOrEmpty(e.Name)).ToList();
+            var manifestEntry = zip.GetEntry(ManifestEntryName);
+            string packName = "", versionName = "", components = "", mainClass = "";
+            if (manifestEntry is not null)
+            {
+                if (manifestEntry.Length > 1024 * 1024)
+                    return new VersionPackInspectResult { Valid = false, Error = "版本包清单异常过大。" };
+                using var reader = new StreamReader(manifestEntry.Open(), Encoding.UTF8);
+                using var doc = JsonDocument.Parse(reader.ReadToEnd());
+                var root = doc.RootElement;
+                packName = root.TryGetProperty("packName", out var pn) ? pn.GetString() ?? "" : "";
+                versionName = root.TryGetProperty("versionName", out var vn) ? vn.GetString() ?? "" : "";
+                components = root.TryGetProperty("components", out var cp) ? cp.GetString() ?? "" : "";
+                if (Enum.TryParse<VersionPackComponents>(components, true, out var parsedComponents))
+                    components = DescribeComponents(parsedComponents);
+                if (root.TryGetProperty("launch", out var launch) && launch.ValueKind == JsonValueKind.Object &&
+                    launch.TryGetProperty("mainClass", out var mc))
+                    mainClass = mc.GetString() ?? "";
+            }
+
+            return new VersionPackInspectResult
+            {
+                Valid = true,
+                PackName = packName,
+                VersionName = versionName,
+                Components = components,
+                MainClass = mainClass,
+                EntryCount = entries.Count,
+                UncompressedBytes = entries.Sum(e => e.Length),
+                PayloadBytes = trailer.PayloadLength,
+                FileBytes = new FileInfo(exePath).Length,
+                Sha256 = trailer.PayloadShaHex
+            };
+        }
+        catch (Exception ex)
+        {
+            return new VersionPackInspectResult { Valid = false, Error = "读取版本包失败：" + ex.Message };
+        }
+    }
+
+    /// <summary>把已有版本包 EXE 的负载解包到指定目录（用于恢复独立游戏目录）。</summary>
+    public static async Task ExtractExistingPackAsync(string exePath, string targetDir,
+        IProgress<VersionPackProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        if (!TryReadTrailer(exePath, out var trailer) || trailer is null)
+            throw new InvalidDataException("不是有效的 PCL+ 版本包（未找到 PCLPACK1 尾部标记）。");
+        await ExtractPayloadAsync(exePath, trailer, targetDir, progress, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>把打包 EXE 中的负载解压到目标目录，返回是否成功。</summary>

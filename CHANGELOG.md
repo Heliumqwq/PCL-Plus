@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.15.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.16.0
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.16.0（2027-01-01） — 实用工具扩充（版本包校验解包、坐标换算）
+
+- 版本打包+ 新增「校验与解包已有版本包」：只读校验版本包 EXE 的负载 SHA-256 与清单，查看版本 / 组件 / 文件数，并可解包还原为独立游戏目录。
+- 种子查找器新增「坐标换算（主世界 ↔ 下界）」：按 1:8 换算 X / Z 坐标，负数向下取整，支持一键复制结果。
+- 两项功能均复用现有页面与分类，不新增侧栏入口，保持界面简洁。
+- 离线测试 `test5` 41 项、`test7` 67 项断言全部通过。
+
+交付物：`dist/PCL+ 1.16.0.exe`（23.80 MB，SHA-256 `da30a2c93db265d0f9d9ac5e125d446d10ffe94042bd747c654b0838d0aa2fa8`）；`sources/PCL+ 1.16.0-source.zip`（4624.9 KB，SHA-256 `deba3aaa08951be89821f1dde0796598d6c643bfa7ccf2ff3fe84e51a3e82abe`）。
 
 ## v1.15.0（2026-12-31） — 版本打包+（独立单 EXE）
 

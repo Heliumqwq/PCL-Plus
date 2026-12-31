@@ -20,6 +20,8 @@ public partial class PageToolsPack
     private CancellationTokenSource? _cts;
     private string? _lastOutput;
     private string? _lastLog;
+    private string? _inspectPath;
+    private string? _lastExtractDir;
 
     public PageToolsPack()
     {
@@ -299,6 +301,103 @@ public partial class PageToolsPack
         catch (Exception ex)
         {
             HintService.Hint("打开日志失败：" + ex.Message, HintType.Error);
+        }
+    }
+
+    private async void BtnInspect_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (_busy) return;
+        var path = SystemDialogs.SelectFile("PCL+ 版本包 (*.exe)|*.exe", "选择要校验的版本包",
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        if (string.IsNullOrWhiteSpace(path)) return;
+        LabInspect.Text = "正在校验版本包完整性…";
+        BtnExtract.IsEnabled = false;
+        BtnInspect.IsEnabled = false;
+        try
+        {
+            var info = await Task.Run(() => ModVersionPack.InspectPack(path));
+            if (!info.Valid)
+            {
+                LabInspect.Text = "校验失败：" + info.Error;
+                HintService.Hint("版本包校验失败：" + info.Error, HintType.Error);
+                return;
+            }
+
+            _inspectPath = path;
+            BtnExtract.IsEnabled = true;
+            var components = string.IsNullOrWhiteSpace(info.Components) ? "未知" : info.Components;
+            LabInspect.Text = string.Join("\n", new[]
+            {
+                $"校验结果：通过（SHA-256 一致）",
+                $"文件：{Path.GetFileName(path)}（{ModVersionPack.FormatSize(info.FileBytes)}）",
+                $"版本包：{info.PackName}　游戏版本：{info.VersionName}",
+                $"包含组件：{components}",
+                $"主类：{info.MainClass}",
+                $"文件数：{info.EntryCount} 个，解压后大小：{ModVersionPack.FormatSize(info.UncompressedBytes)}，负载：{ModVersionPack.FormatSize(info.PayloadBytes)}",
+                $"负载 SHA-256：{info.Sha256}"
+            });
+            HintService.Hint("版本包校验通过。", HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            LabInspect.Text = "校验失败：" + ex.Message;
+            HintService.Hint("校验失败：" + ex.Message, HintType.Error);
+        }
+        finally
+        {
+            BtnInspect.IsEnabled = true;
+        }
+    }
+
+    private async void BtnExtract_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (_busy || string.IsNullOrWhiteSpace(_inspectPath)) return;
+        var target = SystemDialogs.SelectFolder("选择解包目录");
+        if (string.IsNullOrWhiteSpace(target)) return;
+        _busy = true;
+        _lastExtractDir = null;
+        BtnInspect.IsEnabled = false;
+        BtnExtract.IsEnabled = false;
+        BtnOpenExtract.IsEnabled = false;
+        ProgressPack.Value = 0;
+        LabInspect.Text = "正在解包…";
+        var progress = new Progress<VersionPackProgress>(p =>
+        {
+            ProgressPack.Value = Math.Clamp(p.Percent, 0, 100);
+            LabInspect.Text = p.Message;
+        });
+        try
+        {
+            await ModVersionPack.ExtractExistingPackAsync(_inspectPath, target, progress);
+            _lastExtractDir = target;
+            ProgressPack.Value = 100;
+            LabInspect.Text = $"解包完成：{target}\n已还原版本目录与所选组件，可直接用启动器或版本包继续使用。";
+            HintService.Hint("版本包已解包到：" + target, HintType.Success);
+            BtnOpenExtract.IsEnabled = true;
+        }
+        catch (Exception ex)
+        {
+            LabInspect.Text = "解包失败：" + ex.Message;
+            HintService.Hint("解包失败：" + ex.Message, HintType.Error);
+        }
+        finally
+        {
+            _busy = false;
+            BtnInspect.IsEnabled = true;
+            BtnExtract.IsEnabled = _inspectPath is not null;
+        }
+    }
+
+    private void BtnOpenExtract_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_lastExtractDir)) return;
+        try
+        {
+            ModBase.OpenExplorer(_lastExtractDir);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("打开目录失败：" + ex.Message, HintType.Error);
         }
     }
 

@@ -58,6 +58,25 @@
                     </WrapPanel>
                 </StackPanel>
             </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="校验与解包已有版本包">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择之前生成的版本包 EXE，可只读校验负载完整性并查看所含组件，也可以解包到指定目录还原为独立游戏文件夹（保留 versions / libraries / assets / mods / resourcepacks / shaderpacks / config 等原始结构）。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="150" Padding="13,0" x:Name="BtnInspect" Margin="0,0,15,15"
+                                        Text="选择版本包校验" Click="BtnInspect_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExtract" Margin="0,0,15,15"
+                                        Text="解包到目录" Click="BtnExtract_Click" IsEnabled="False" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenExtract" Margin="0,0,15,15"
+                                        Text="打开解压目录" Click="BtnOpenExtract_Click" IsEnabled="False" />
+                    </WrapPanel>
+                    <Border Background="#14000000" CornerRadius="4" Padding="12,10" BorderBrush="#22000000" BorderThickness="1">
+                        <TextBlock x:Name="LabInspect" FontFamily="Consolas" FontSize="12.5" Opacity="0.88" TextWrapping="Wrap"
+                                   Text="尚未选择版本包。" />
+                    </Border>
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

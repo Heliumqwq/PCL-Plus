@@ -59,6 +59,10 @@ public partial class PageToolsSeed
         ComboDimension.Items.Add(new MyComboBoxItem { Content = "末地" });
         ComboDimension.SelectedIndex = 0;
 
+        ComboConvertDir.Items.Add(new MyComboBoxItem { Content = "主世界 → 下界（÷8）" });
+        ComboConvertDir.Items.Add(new MyComboBoxItem { Content = "下界 → 主世界（×8）" });
+        ComboConvertDir.SelectedIndex = 0;
+
         _findIds.Add("spawn");
         ComboFind.Items.Add(new MyComboBoxItem { Content = "世界出生点" });
         _findIds.Add("slime");
@@ -658,6 +662,56 @@ public partial class PageToolsSeed
             ModBase.Log(ex, "[SeedMap] 查找最近结构失败", ModBase.LogLevel.Debug);
             LabFind.Text = "查找失败：" + ex.Message;
         }
+    }
+
+    private void BtnConvert_Click(object sender, MouseButtonEventArgs e)
+    {
+        _ConvertCoordinates();
+    }
+
+    private void BtnCopyConvert_Click(object sender, MouseButtonEventArgs e)
+    {
+        try
+        {
+            var text = (LabConvert.Text ?? "").Trim();
+            if (text.Length == 0 || text.StartsWith("尚未", StringComparison.Ordinal) ||
+                text.StartsWith("输入", StringComparison.Ordinal) || text.StartsWith("换算失败", StringComparison.Ordinal))
+            {
+                HintService.Hint("当前没有可复制的换算结果。", HintType.Info);
+                return;
+            }
+
+            Clipboard.SetText(text);
+            HintService.Hint("已复制坐标换算结果。", HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("复制失败：" + ex.Message, HintType.Error);
+        }
+    }
+
+    private void _ConvertCoordinates()
+    {
+        if (!TryParseCoord(TextConvertX.Text, out var x) || !TryParseCoord(TextConvertZ.Text, out var z))
+        {
+            LabConvert.Text = "输入无效：X 与 Z 坐标必须是数字。";
+            return;
+        }
+
+        var toNether = ComboConvertDir.SelectedIndex != 1;
+        var from = toNether ? SeedDimension.Overworld : SeedDimension.Nether;
+        var to = toNether ? SeedDimension.Nether : SeedDimension.Overworld;
+        var (cx, cz) = ModSeedMap.ConvertCoordinates(x, z, from, to);
+        var fromName = toNether ? "主世界" : "下界";
+        var toName = toNether ? "下界" : "主世界";
+        LabConvert.Text = $"{fromName} X {Math.Floor(x):0} Z {Math.Floor(z):0} → {toName} X {cx} Z {cz}";
+    }
+
+    private static bool TryParseCoord(string? text, out double value)
+    {
+        text = (text ?? "").Trim();
+        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)) return true;
+        return double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value);
     }
 
     #endregion
