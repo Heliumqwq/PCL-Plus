@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using PCL.Core.UI;
 
 namespace PCL;
 
@@ -81,6 +84,7 @@ public partial class PageToolsRecipe
         BtnTree.IsEnabled = false;
         BtnUsage.IsEnabled = false;
         BtnCopy.IsEnabled = false;
+        BtnExport.IsEnabled = false;
         BtnReload.IsEnabled = false;
         LabStatus.Text = "正在读取实例配方与物品名称……（首次读取客户端 jar 可能需要几秒）";
 
@@ -135,6 +139,7 @@ public partial class PageToolsRecipe
             BtnTree.IsEnabled = true;
             BtnUsage.IsEnabled = true;
             BtnCopy.IsEnabled = true;
+            BtnExport.IsEnabled = true;
             BtnReload.IsEnabled = true;
             if (retry && IsLoaded) _ = EnsureBookAsync();
         }
@@ -169,6 +174,41 @@ public partial class PageToolsRecipe
         catch (Exception ex)
         {
             _HandleRecipeError(ex);
+        }
+    }
+
+    private string GetCurrentResultText()
+    {
+        var tree = (LabTree.Text ?? "").Trim();
+        var recipes = (LabRecipes.Text ?? "").Trim();
+        var treeReady = tree.Length > 0 && !tree.StartsWith("已列出", StringComparison.Ordinal) &&
+                        !tree.StartsWith("搜索后", StringComparison.Ordinal) &&
+                        !tree.StartsWith("已列出配方", StringComparison.Ordinal);
+        return treeReady ? tree : recipes;
+    }
+
+    private void BtnExport_Click(object sender, MouseButtonEventArgs e)
+    {
+        try
+        {
+            var text = GetCurrentResultText();
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                HintService.Hint("当前没有可导出的结果。", HintType.Info);
+                return;
+            }
+
+            var path = SystemDialogs.SelectSaveFile("导出配方查询结果", "配方查询结果.txt",
+                "文本文件 (*.txt)|*.txt", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+            if (string.IsNullOrWhiteSpace(path)) return;
+            if (!path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) path += ".txt";
+            File.WriteAllText(path, text, new UTF8Encoding(true));
+            HintService.Hint("已导出到：" + path, HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Recipe] 导出结果失败", ModBase.LogLevel.Debug);
+            HintService.Hint("导出失败：" + ex.Message, HintType.Error);
         }
     }
 

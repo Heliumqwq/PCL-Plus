@@ -23,6 +23,10 @@ public partial class PageToolsSeed
     private SeedDimension _dim = SeedDimension.Overworld;
     private double _centerX;
     private double _centerZ;
+    private bool _convertReady;
+    private SeedDimension _convertTargetDim = SeedDimension.Nether;
+    private int _convertX;
+    private int _convertZ;
     private double _zoom = 100;
 
     private BitmapSource? _baseBitmap;
@@ -704,7 +708,31 @@ public partial class PageToolsSeed
         var (cx, cz) = ModSeedMap.ConvertCoordinates(x, z, from, to);
         var fromName = toNether ? "主世界" : "下界";
         var toName = toNether ? "下界" : "主世界";
+        _convertReady = true;
+        _convertTargetDim = to;
+        _convertX = cx;
+        _convertZ = cz;
         LabConvert.Text = $"{fromName} X {Math.Floor(x):0} Z {Math.Floor(z):0} → {toName} X {cx} Z {cz}";
+    }
+
+    private void BtnCopyTp_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!_convertReady)
+        {
+            HintService.Hint("请先点击「换算坐标」。", HintType.Info);
+            return;
+        }
+
+        try
+        {
+            var command = ModSeedMap.BuildTpCommand(_convertX, _convertZ, _convertTargetDim);
+            Clipboard.SetText(command);
+            HintService.Hint("已复制传送命令：" + command, HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("复制失败：" + ex.Message, HintType.Error);
+        }
     }
 
     private static bool TryParseCoord(string? text, out double value)

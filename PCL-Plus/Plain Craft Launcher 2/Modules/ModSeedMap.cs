@@ -208,6 +208,18 @@ public static class ModSeedMap
         return ((int)Math.Floor(x * scale), (int)Math.Floor(z * scale));
     }
 
+    /// <summary>生成在指定维度传送到对应坐标的指令（Java 版 /execute in ... run tp）。</summary>
+    public static string BuildTpCommand(int x, int z, SeedDimension dimension)
+    {
+        var dim = dimension switch
+        {
+            SeedDimension.Nether => "minecraft:the_nether",
+            SeedDimension.End => "minecraft:the_end",
+            _ => "minecraft:overworld"
+        };
+        return $"/execute in {dim} run tp @s {x} ~ {z}";
+    }
+
     public static List<(SeedStructure Structure, double Distance)> FindNearest(long worldSeed, string typeId,
         SeedDimension dim, int centerX, int centerZ, int count = 5)
     {

@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.16.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.17.0
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.17.0（2027-01-01） — 细节扩充（传送命令、配方导出、校验摘要）
+
+- 种子查找器坐标换算新增「复制传送命令」，按目标维度生成 /execute in ... run tp @s X ~ Z 指令。
+- 配方查询+ 新增「导出 TXT」，可把当前合成树或配方 / 材料用途列表保存为 UTF-8 文本文件。
+- 版本打包+ 校验结果新增「复制校验摘要」；全部复用现有页面，不新增侧栏入口。
+- 离线测试 `test5` 44 项、`test7` 67 项断言全部通过。
+
+交付物：`dist/PCL+ 1.17.0.exe`（23.80 MB，SHA-256 `88dd5453510efde95d79451ecfa3afcb2009e4f879565eb38b9af53b097b5bd4`）；`sources/PCL+ 1.17.0-source.zip`（4626.3 KB，SHA-256 `547ab63193a9b3705240f6bb4edfc86e00fa67d1908fa470e2e7f32205f23ffe`）。
 
 ## v1.16.0（2027-01-01） — 实用工具扩充（版本包校验解包、坐标换算）
 

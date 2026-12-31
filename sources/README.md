@@ -27,5 +27,6 @@
 | 1.14.0 | `dist/PCL+ 1.14.0.exe` | `sources/PCL+ 1.14.0-source.zip` | `a62fc6518e1aa5a37ff891022b76b610c6a1f86024730e35cb062acbcc6c1d22` | `c5857f67339163af71e05822a264d80a1bcbd805b01fab28ec5a51ec6d4b0c2f` |
 | 1.15.0 | `dist/PCL+ 1.15.0.exe` | `sources/PCL+ 1.15.0-source.zip` | `2951c0ed7e356335af720adb92d3f359c172460d3435725ca2ce2fa93fe77755` | `cfb6197ee9f4202a150d6b389b00d8232911a942c1cefcfb5628d1d6618ae36e` |
 | 1.16.0 | `dist/PCL+ 1.16.0.exe` | `sources/PCL+ 1.16.0-source.zip` | `da30a2c93db265d0f9d9ac5e125d446d10ffe94042bd747c654b0838d0aa2fa8` | `deba3aaa08951be89821f1dde0796598d6c643bfa7ccf2ff3fe84e51a3e82abe` |
+| 1.17.0 | `dist/PCL+ 1.17.0.exe` | `sources/PCL+ 1.17.0-source.zip` | `88dd5453510efde95d79451ecfa3afcb2009e4f879565eb38b9af53b097b5bd4` | `547ab63193a9b3705240f6bb4edfc86e00fa67d1908fa470e2e7f32205f23ffe` |
 
 说明：1.9.6 之前的历史版本仅保留了可执行文件，未在本次规则建立前单独保存对应源码快照；此后每个版本（1.9.6 起）均按上述约定同步归档源码。

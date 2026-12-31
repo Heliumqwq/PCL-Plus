@@ -21,6 +21,7 @@ public partial class PageToolsPack
     private string? _lastOutput;
     private string? _lastLog;
     private string? _inspectPath;
+    private string? _inspectSummary;
     private string? _lastExtractDir;
 
     public PageToolsPack()
@@ -312,7 +313,9 @@ public partial class PageToolsPack
         if (string.IsNullOrWhiteSpace(path)) return;
         LabInspect.Text = "正在校验版本包完整性…";
         BtnExtract.IsEnabled = false;
+        BtnCopyInspect.IsEnabled = false;
         BtnInspect.IsEnabled = false;
+        _inspectSummary = null;
         try
         {
             var info = await Task.Run(() => ModVersionPack.InspectPack(path));
@@ -326,7 +329,7 @@ public partial class PageToolsPack
             _inspectPath = path;
             BtnExtract.IsEnabled = true;
             var components = string.IsNullOrWhiteSpace(info.Components) ? "未知" : info.Components;
-            LabInspect.Text = string.Join("\n", new[]
+            _inspectSummary = string.Join("\n", new[]
             {
                 $"校验结果：通过（SHA-256 一致）",
                 $"文件：{Path.GetFileName(path)}（{ModVersionPack.FormatSize(info.FileBytes)}）",
@@ -336,6 +339,8 @@ public partial class PageToolsPack
                 $"文件数：{info.EntryCount} 个，解压后大小：{ModVersionPack.FormatSize(info.UncompressedBytes)}，负载：{ModVersionPack.FormatSize(info.PayloadBytes)}",
                 $"负载 SHA-256：{info.Sha256}"
             });
+            LabInspect.Text = _inspectSummary;
+            BtnCopyInspect.IsEnabled = true;
             HintService.Hint("版本包校验通过。", HintType.Success);
         }
         catch (Exception ex)
@@ -385,6 +390,25 @@ public partial class PageToolsPack
             _busy = false;
             BtnInspect.IsEnabled = true;
             BtnExtract.IsEnabled = _inspectPath is not null;
+        }
+    }
+
+    private void BtnCopyInspect_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_inspectSummary))
+        {
+            HintService.Hint("请先校验一个版本包。", HintType.Info);
+            return;
+        }
+
+        try
+        {
+            Clipboard.SetText(_inspectSummary);
+            HintService.Hint("已复制校验摘要。", HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("复制失败：" + ex.Message, HintType.Error);
         }
     }
 

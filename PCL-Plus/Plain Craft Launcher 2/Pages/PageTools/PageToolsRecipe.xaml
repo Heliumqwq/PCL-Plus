@@ -21,6 +21,8 @@
                                         Text="查材料用途" Click="BtnUsage_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopy" Margin="0,0,15,15"
                                         Text="复制结果" Click="BtnCopy_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExport" Margin="0,0,15,15"
+                                        Text="导出 TXT" Click="BtnExport_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnReload" Margin="0,0,15,15"
                                         Text="重新读取实例" Click="BtnReload_Click" />
                     </WrapPanel>
