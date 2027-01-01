@@ -809,4 +809,38 @@ public partial class PageToolsTest
             $"潜影盒（27 格）：{r.ShulkerBoxes} 盒 + 余 {r.ShulkerRemainder} 个\n" +
             $"大箱子（54 格）：{r.DoubleChests} 箱 + 余 {r.DoubleChestRemainder} 个";
     }
+
+    private void BtnTicksToTime_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!long.TryParse((TextTicks.Text ?? "").Trim(), out var ticks) || ticks < 0)
+        {
+            LabTimeResult.Text = "输入无效：请输入不小于 0 的整数游戏刻。";
+            return;
+        }
+
+        var seconds = ModMcCalc.TicksToSeconds(ticks);
+        var minutes = seconds / 60.0;
+        var days = ticks / 24000.0;
+        LabTimeResult.Text = $"{ticks} 游戏刻 = {seconds:0.##} 秒（约 {minutes:0.##} 分钟，约 {days:0.##} 游戏日）";
+    }
+
+    private void BtnTimeToTicks_Click(object sender, MouseButtonEventArgs e)
+    {
+        var text = (TextSeconds.Text ?? "").Trim();
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) &&
+            !double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out seconds))
+        {
+            LabTimeResult.Text = "输入无效：请输入不小于 0 的秒数。";
+            return;
+        }
+
+        if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0)
+        {
+            LabTimeResult.Text = "输入无效：请输入不小于 0 的有限秒数。";
+            return;
+        }
+
+        var ticks = ModMcCalc.SecondsToTicks(seconds);
+        LabTimeResult.Text = $"{seconds:0.##} 秒 = {ticks} 游戏刻（约 {ticks / 24000.0:0.##} 游戏日）";
+    }
 }

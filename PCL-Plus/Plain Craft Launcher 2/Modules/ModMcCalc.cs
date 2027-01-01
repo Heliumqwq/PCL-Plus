@@ -44,6 +44,21 @@ public static class ModMcCalc
         return low;
     }
 
+    /// <summary>游戏刻转现实秒数（20 刻 = 1 秒）。</summary>
+    public static double TicksToSeconds(long ticks)
+    {
+        if (ticks < 0) throw new ArgumentOutOfRangeException(nameof(ticks), "游戏刻不能为负数。");
+        return ticks / 20.0;
+    }
+
+    /// <summary>现实秒数转游戏刻（四舍五入）。</summary>
+    public static long SecondsToTicks(double seconds)
+    {
+        if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0)
+            throw new ArgumentOutOfRangeException(nameof(seconds), "秒数必须是不小于 0 的有限数字。");
+        return (long)Math.Round(seconds * 20.0, MidpointRounding.AwayFromZero);
+    }
+
     /// <summary>物品数量换算结果：组 / 余数、潜影盒 / 余数、大箱子 / 余数。</summary>
     public readonly record struct ItemCountResult(
         long Stacks, long Remainder,

@@ -367,6 +367,7 @@ public partial class PageToolsPack
 
             _inspectPath = path;
             BtnExtract.IsEnabled = true;
+            BtnOpenPack.IsEnabled = true;
             var components = string.IsNullOrWhiteSpace(info.Components) ? "未知" : info.Components;
             _inspectSummary = string.Join("\n", new[]
             {
@@ -429,6 +430,19 @@ public partial class PageToolsPack
             _busy = false;
             BtnInspect.IsEnabled = true;
             BtnExtract.IsEnabled = _inspectPath is not null;
+        }
+    }
+
+    private void BtnOpenPack_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_inspectPath)) return;
+        try
+        {
+            ModBase.OpenExplorer(_inspectPath);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("打开目录失败：" + ex.Message, HintType.Error);
         }
     }
 

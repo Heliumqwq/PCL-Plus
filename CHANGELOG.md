@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.1
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.1（2027-01-01） — 游戏刻时间换算与校验目录快捷打开
+
+- 百宝箱新增游戏刻时间换算（刻 ↔ 秒 / 分钟 / 游戏日）。
+- 版本打包+ 校验后新增「打开所在目录」。版本号改为末位递增、满十进一。
+- 离线测试 `test9` 45 项全部通过；`test5` 44 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.1.exe`（23.82 MB，SHA-256 `f6beeede480ff06c8a0f0bdc1d899d2651aaedffd14fc7c4e966478d9cc9e6d4`）；`sources/PCL+ 1.21.1-source.zip`（4633.0 KB，SHA-256 `2c7f4576aeddb1547bfd229f7210d0640cdb9d9c627b2c5a30dae7b20f508732`）。
 
 ## v1.21.0（2027-01-01） — 实用换算与导出
 

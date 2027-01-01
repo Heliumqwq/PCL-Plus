@@ -285,6 +285,38 @@
                                Text="尚未换算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="游戏刻时间换算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="按 20 游戏刻 = 1 秒换算红石延迟、药水效果与游戏内时间（1 游戏日 = 24000 刻）。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="游戏刻" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextTicks" Height="28" Text="0" HintText="例如：1200（60 秒）"
+                                         Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnTicksToTime"
+                                        ColorType="Highlight" Text="换算时间" Click="BtnTicksToTime_Click" />
+                    </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="现实秒数" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextSeconds" Height="28" Text="0" HintText="例如：60"
+                                         Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnTimeToTicks"
+                                        Text="换算游戏刻" Click="BtnTimeToTicks_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabTimeResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未换算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>
