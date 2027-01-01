@@ -244,6 +244,18 @@
                         <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcXp"
                                         ColorType="Highlight" Text="换算经验" Click="BtnCalcXp_Click" />
                     </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="累计经验" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextXpTotal" Height="28" Text="0" HintText="输入累计经验点数"
+                                         Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLevelFromXp"
+                                        Text="反推等级" Click="BtnLevelFromXp_Click" />
+                    </Grid>
                     <TextBlock x:Name="LabXpResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
                                Text="尚未换算。" />
                 </StackPanel>

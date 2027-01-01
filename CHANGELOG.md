@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.19.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.20.0
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.20.0（2027-01-01） — 快捷操作补充
+
+- 版本打包+ 新增组件快捷选择：全选组件 / 仅游戏本体 / 清空勾选。
+- 百宝箱经验换算新增累计经验反推等级；配方查询+ 新增清空按钮。
+- 离线测试 `test9` 23 项、`test5` 44 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.20.0.exe`（23.81 MB，SHA-256 `c39761a74e371e9998175824b14da7e14409b8e2e8b9d863532d63a8597e3b15`）；`sources/PCL+ 1.20.0-source.zip`（4630.0 KB，SHA-256 `a6c9d56eda829f693aff038c4915ef437c514d98befec1824d946878d5902860`）。
 
 ## v1.19.0（2027-01-01） — 小功能补充（经验换算、复制查找结果）
 

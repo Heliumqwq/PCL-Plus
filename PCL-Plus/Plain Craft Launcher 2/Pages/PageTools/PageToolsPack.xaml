@@ -13,6 +13,14 @@
                                Text="正在读取当前实例…" />
 
                     <TextBlock Text="打包内容（可自由勾选，不会强制打包全部文件）" FontSize="12.5" Opacity="0.75" Margin="0,0,0,8" />
+                    <WrapPanel Margin="0,0,0,4">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSelectAll" Margin="0,0,15,12"
+                                        Text="全选组件" Click="BtnSelectAll_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSelectCore" Margin="0,0,15,12"
+                                        Text="仅游戏本体" Click="BtnSelectCore_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSelectNone" Margin="0,0,15,12"
+                                        Text="清空勾选" Click="BtnSelectNone_Click" />
+                    </WrapPanel>
                     <StackPanel Margin="0,0,0,10">
                         <local:MyCheckBox x:Name="ChkCore" Text="游戏本体（版本 JSON/JAR、依赖库、资源文件、本地库）" Checked="True"
                                           Margin="0,0,0,8" Change="Component_Changed" />

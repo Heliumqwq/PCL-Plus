@@ -10,7 +10,7 @@
                     <TextBlock Text="参考 AMCL / 方块盒子的中文配方直查：离线读取当前实例 mods 与客户端 jar 中的合成 / 熔炼 / 锻造配方、物品标签与 zh_cn 名称，按中文名或英文 ID 搜索产物配方，支持按材料反查用途、复制结果，并递归展开完整合成树、汇总所需基础材料。只读解析，不联网、不修改任何文件。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
                     <TextBlock x:Name="LabInstance" FontSize="12.5" Opacity="0.78" TextWrapping="Wrap" Margin="0,0,0,10" />
-                    <local:MyTextBox x:Name="TextQuery" Height="30" Margin="0,0,0,12"
+                    <local:MyTextBox x:Name="TextQuery" Height="28" Margin="0,0,0,12"
                                      HintText="输入产物名称或 ID，例如：钻石镐 / diamond_pickaxe / plank" />
                     <WrapPanel ItemHeight="50">
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSearch" Margin="0,0,15,15"
@@ -25,6 +25,8 @@
                                         Text="导出 TXT" Click="BtnExport_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnReload" Margin="0,0,15,15"
                                         Text="重新读取实例" Click="BtnReload_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnClear" Margin="0,0,15,15"
+                                        Text="清空" Click="BtnClear_Click" />
                     </WrapPanel>
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>

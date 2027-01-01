@@ -86,6 +86,7 @@ public partial class PageToolsRecipe
         BtnCopy.IsEnabled = false;
         BtnExport.IsEnabled = false;
         BtnReload.IsEnabled = false;
+        BtnClear.IsEnabled = false;
         LabStatus.Text = "正在读取实例配方与物品名称……（首次读取客户端 jar 可能需要几秒）";
 
         var instanceDir = instance.PathInstance;
@@ -141,6 +142,7 @@ public partial class PageToolsRecipe
             BtnCopy.IsEnabled = true;
             BtnExport.IsEnabled = true;
             BtnReload.IsEnabled = true;
+            BtnClear.IsEnabled = true;
             if (retry && IsLoaded) _ = EnsureBookAsync();
         }
 
@@ -175,6 +177,16 @@ public partial class PageToolsRecipe
         {
             _HandleRecipeError(ex);
         }
+    }
+
+    private void BtnClear_Click(object sender, MouseButtonEventArgs e)
+    {
+        TextQuery.Text = "";
+        ComboResult.Items.Clear();
+        _resultIds.Clear();
+        LabRecipes.Text = "";
+        LabTree.Text = "";
+        LabStatus.Text = "已清空查询条件与结果。";
     }
 
     private string GetCurrentResultText()

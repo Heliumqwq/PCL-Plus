@@ -16,6 +16,7 @@ public partial class PageToolsPack
 {
     private bool _busy;
     private bool _initialized;
+    private bool _suppressComponentChange;
     private int _estimateVersion;
     private CancellationTokenSource? _cts;
     private string? _lastOutput;
@@ -175,8 +176,44 @@ public partial class PageToolsPack
 
     private void Component_Changed(object sender, bool user)
     {
-        if (!_initialized) return;
+        if (!_initialized || _suppressComponentChange) return;
         _ = UpdateEstimateAsync();
+    }
+
+    private void SetComponents(VersionPackComponents components)
+    {
+        _suppressComponentChange = true;
+        try
+        {
+            ChkCore.Checked = components.HasFlag(VersionPackComponents.GameCore);
+            ChkMods.Checked = components.HasFlag(VersionPackComponents.Mods);
+            ChkResourcePacks.Checked = components.HasFlag(VersionPackComponents.ResourcePacks);
+            ChkShaderPacks.Checked = components.HasFlag(VersionPackComponents.ShaderPacks);
+            ChkConfig.Checked = components.HasFlag(VersionPackComponents.Config);
+            ChkSaves.Checked = components.HasFlag(VersionPackComponents.Saves);
+            ChkJava.Checked = components.HasFlag(VersionPackComponents.JavaRuntime);
+        }
+        finally
+        {
+            _suppressComponentChange = false;
+        }
+
+        _ = UpdateEstimateAsync();
+    }
+
+    private void BtnSelectAll_Click(object sender, MouseButtonEventArgs e)
+    {
+        SetComponents(VersionPackComponents.All);
+    }
+
+    private void BtnSelectCore_Click(object sender, MouseButtonEventArgs e)
+    {
+        SetComponents(VersionPackComponents.GameCore);
+    }
+
+    private void BtnSelectNone_Click(object sender, MouseButtonEventArgs e)
+    {
+        SetComponents(VersionPackComponents.None);
     }
 
     private void TextPackName_Changed(object sender, TextChangedEventArgs e)
@@ -434,6 +471,9 @@ public partial class PageToolsPack
         ChkConfig.IsEnabled = enabled;
         ChkSaves.IsEnabled = enabled;
         ChkJava.IsEnabled = enabled;
+        BtnSelectAll.IsEnabled = enabled;
+        BtnSelectCore.IsEnabled = enabled;
+        BtnSelectNone.IsEnabled = enabled;
         TextPackName.IsEnabled = enabled;
         BtnPack.IsEnabled = enabled && ModInstanceList.McMcInstanceSelected is not null;
         BtnRefresh.IsEnabled = enabled;

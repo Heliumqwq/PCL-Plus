@@ -774,4 +774,19 @@ public partial class PageToolsTest
         LabXpResult.Text = $"等级 {level}：累计经验 {total} 点，升到 {level + 1} 级还需 {next} 点（累计 {nextTotal} 点）\n" +
                            $"对应指令：/xp give @s {total}　或　/xp set @s {level} levels";
     }
+
+    private void BtnLevelFromXp_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!long.TryParse((TextXpTotal.Text ?? "").Trim(), out var totalXp) || totalXp < 0)
+        {
+            LabXpResult.Text = "输入无效：请输入不小于 0 的整数经验点数。";
+            return;
+        }
+
+        var level = ModMcCalc.LevelForTotalXp(totalXp);
+        var baseXp = ModMcCalc.TotalXpForLevel(level);
+        var next = ModMcCalc.XpToNextLevel(level);
+        var into = totalXp - baseXp;
+        LabXpResult.Text = $"累计经验 {totalXp} 点 → 等级 {level}（本级已获得 {into} / {next} 点，距下一级还需 {Math.Max(0, next - into)} 点）";
+    }
 }
