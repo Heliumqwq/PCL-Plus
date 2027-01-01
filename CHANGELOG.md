@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.3
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.4
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.4（2027-01-01） — 酿造台换算与随机配方
+
+- 百宝箱新增酿造台换算（批次 / 烈焰粉 / 耗时）。
+- 配方查询+ 新增随机配方按钮。
+- 离线测试 `test9` 62 项全部通过；`test5` 48 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.4.exe`（23.84 MB，SHA-256 `7383e8585d83b31bd30ae0db10ea19860cd67e6ab185a8929412c772e748367a`）；`sources/PCL+ 1.21.4-source.zip`（4636.8 KB，SHA-256 `acbf7bf4395a611b44420762cd4f05735a01ac782177da893f176e3d7f44b74b`）。
 
 ## v1.21.3（2027-01-01） — 结构传送命令复制与熔炉燃料换算
 

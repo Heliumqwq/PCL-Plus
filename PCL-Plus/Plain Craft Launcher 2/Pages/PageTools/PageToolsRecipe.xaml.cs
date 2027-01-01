@@ -179,6 +179,24 @@ public partial class PageToolsRecipe
         }
     }
 
+    private async void BtnRandom_Click(object sender, MouseButtonEventArgs e)
+    {
+        var book = await EnsureBookAsync();
+        if (book is null) return;
+        var candidates = book.Recipes.Where(r => !string.IsNullOrWhiteSpace(r.Result)).ToList();
+        if (candidates.Count == 0)
+        {
+            HintService.Hint("当前实例没有可用的配方。", HintType.Info);
+            return;
+        }
+
+        var pick = candidates[Random.Shared.Next(candidates.Count)];
+        var name = book.DisplayName(pick.Result);
+        TextQuery.Text = pick.Result;
+        await SearchAsync();
+        HintService.Hint("随机配方：" + (string.IsNullOrEmpty(name) ? pick.Result : name), HintType.Success);
+    }
+
     private void BtnClear_Click(object sender, MouseButtonEventArgs e)
     {
         TextQuery.Text = "";

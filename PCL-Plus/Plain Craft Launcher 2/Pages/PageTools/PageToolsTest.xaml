@@ -342,6 +342,26 @@
                                Text="尚未换算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="酿造台换算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入要酿造的瓶数，估算酿造批次、所需烈焰粉与耗时（每批最多 3 瓶、耗时 400 刻，1 个烈焰粉可酿造 20 批）。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="药水瓶数" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextPotionCount" Height="28" Text="3" HintText="例如：3（1 批）"
+                                         Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcBrewing"
+                                        ColorType="Highlight" Text="换算酿造" Click="BtnCalcBrewing_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabBrewingResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未换算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

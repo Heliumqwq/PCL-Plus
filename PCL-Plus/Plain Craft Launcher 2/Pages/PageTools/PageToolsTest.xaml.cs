@@ -871,4 +871,24 @@ public partial class PageToolsTest
         LabFuelResult.Text =
             $"{count} 个燃料（单个可烧炼 {perFuel:0.##} 个）可烧炼 {smelted} 个物品（约 {r.Stacks} 组 + {r.Remainder} 个）";
     }
+
+    private void BtnCalcBrewing_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!long.TryParse((TextPotionCount.Text ?? "").Trim(), out var potions) || potions < 0)
+        {
+            LabBrewingResult.Text = "输入无效：请输入不小于 0 的整数药水瓶数。";
+            return;
+        }
+
+        var plan = ModMcCalc.PlanBrewing(potions);
+        if (potions == 0)
+        {
+            LabBrewingResult.Text = "0 瓶药水：无需酿造，也不需要烈焰粉。";
+            return;
+        }
+
+        LabBrewingResult.Text =
+            $"{potions} 瓶药水：{plan.Batches} 批（每批最多 3 瓶），需烈焰粉 {plan.BlazePowder} 个，" +
+            $"耗时 {plan.Ticks} 游戏刻 = {plan.Seconds:0.##} 秒（约 {plan.Seconds / 60.0:0.##} 分钟）";
+    }
 }

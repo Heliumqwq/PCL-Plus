@@ -67,6 +67,19 @@ public static class ModMcCalc
         return (long)((decimal)fuelCount * burnTicks / 200m);
     }
 
+    /// <summary>酿造台换算结果：酿造批次、所需烈焰粉、总游戏刻与秒数。</summary>
+    public readonly record struct BrewingPlanResult(long Batches, long BlazePowder, long Ticks, double Seconds);
+
+    /// <summary>按药水数量估算酿造批次、烈焰粉与耗时（每批最多 3 瓶、400 刻，1 个烈焰粉可酿造 20 批）。</summary>
+    public static BrewingPlanResult PlanBrewing(long potions)
+    {
+        if (potions < 0) throw new ArgumentOutOfRangeException(nameof(potions), "药水数量不能为负数。");
+        var batches = potions / 3 + (potions % 3 == 0 ? 0 : 1);
+        var powder = batches / 20 + (batches % 20 == 0 ? 0 : 1);
+        var ticks = batches * 400L;
+        return new BrewingPlanResult(batches, powder, ticks, ticks / 20.0);
+    }
+
     /// <summary>物品数量换算结果：组 / 余数、潜影盒 / 余数、大箱子 / 余数。</summary>
     public readonly record struct ItemCountResult(
         long Stacks, long Remainder,
