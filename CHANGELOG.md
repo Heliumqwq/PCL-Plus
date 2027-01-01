@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.18.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.19.0
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.19.0（2027-01-01） — 小功能补充（经验换算、复制查找结果）
+
+- 百宝箱新增「经验等级换算」，按 Java 版公式换算累计经验、升级所需经验并生成 /xp 指令。
+- 种子查找器结构查找新增「复制查找结果」按钮。
+- 新增离线测试 `test9` 23 项全部通过；`test5` 44 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.19.0.exe`（23.81 MB，SHA-256 `fd2d643a55d28d62d175f279cc9a8c6d92ba69954ab4638cb54973a09637570b`）；`sources/PCL+ 1.19.0-source.zip`（4628.9 KB，SHA-256 `babbaac04c1828333c916ba5c5dc17798fb2af7cfae234ccaf0aefcfa3ee25a2`）。
 
 ## v1.18.0（2027-01-01） — 界面视觉统一（贴近原版 PCL）
 

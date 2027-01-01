@@ -759,4 +759,19 @@ public partial class PageToolsTest
         SaveCacheDownloadFolder(sender, e);
         TextDownloadName_ValidateChanged(sender, e);
     }
+
+    private void BtnCalcXp_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextXpLevel.Text ?? "").Trim(), out var level) || level < 0 || level > 100000)
+        {
+            LabXpResult.Text = "输入无效：请输入 0 到 100000 之间的整数等级。";
+            return;
+        }
+
+        var total = ModMcCalc.TotalXpForLevel(level);
+        var next = ModMcCalc.XpToNextLevel(level);
+        var nextTotal = ModMcCalc.TotalXpForLevel(level + 1);
+        LabXpResult.Text = $"等级 {level}：累计经验 {total} 点，升到 {level + 1} 级还需 {next} 点（累计 {nextTotal} 点）\n" +
+                           $"对应指令：/xp give @s {total}　或　/xp set @s {level} levels";
+    }
 }

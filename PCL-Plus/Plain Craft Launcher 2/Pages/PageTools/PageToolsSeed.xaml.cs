@@ -715,6 +715,28 @@ public partial class PageToolsSeed
         LabConvert.Text = $"{fromName} X {Math.Floor(x):0} Z {Math.Floor(z):0} → {toName} X {cx} Z {cz}";
     }
 
+    private void BtnCopyFind_Click(object sender, MouseButtonEventArgs e)
+    {
+        try
+        {
+            var text = (LabFind.Text ?? "").Trim();
+            if (text.Length == 0 || text.StartsWith("尚未", StringComparison.Ordinal) ||
+                text.StartsWith("正在", StringComparison.Ordinal) || text.StartsWith("没有", StringComparison.Ordinal) ||
+                text.StartsWith("查找失败", StringComparison.Ordinal))
+            {
+                HintService.Hint("当前没有可复制的查找结果，请先点击「查找最近 5 个」。", HintType.Info);
+                return;
+            }
+
+            Clipboard.SetText(text);
+            HintService.Hint("已复制结构查找结果。", HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("复制失败：" + ex.Message, HintType.Error);
+        }
+    }
+
     private void BtnCopyTp_Click(object sender, MouseButtonEventArgs e)
     {
         if (!_convertReady)

@@ -228,6 +228,26 @@
                     </Border>
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="经验等级换算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入当前等级，按 Java 版公式换算累计经验与升到下一级所需经验，方便使用 /xp 指令或规划刷怪塔。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="当前等级" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextXpLevel" Height="28" Text="0" HintText="0 - 100000"
+                                         Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcXp"
+                                        ColorType="Highlight" Text="换算经验" Click="BtnCalcXp_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabXpResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未换算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>
