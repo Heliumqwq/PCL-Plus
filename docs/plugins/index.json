@@ -1,0 +1,52 @@
+{
+  "name": "PCL+ 插件站",
+  "updated": "2027-01-01",
+  "warning": "所有插件均为第三方作品，未经审核，可能含有恶意程序或危险内容；请仅下载你信任的插件，导入前请阅读启动器的第三方插件警告。",
+  "plugins": [
+    {
+      "id": "pclplus-toolkit",
+      "name": "PCL+ 工具箱",
+      "version": "1.0.0",
+      "author": "PCL+ 示例插件",
+      "description": "在工具左栏添加实用入口：打开启动器目录、游戏目录，复制插件站地址，以及 PCL+ 相关链接。",
+      "url": "files/pclplus-toolkit.pclplugin",
+      "sha256": "f7768eaed8a58d39bd3c0b9c76a8d1acdc0323227b12a34d3be82bc1d5249f1a"
+    },
+    {
+      "id": "starry-theme",
+      "name": "星夜主题",
+      "version": "1.0.0",
+      "author": "PCL+ 示例插件",
+      "description": "深色 + DeathBlue 配色，附带一张星夜渐变贴图，可在插件页一键设为启动器背景。",
+      "url": "files/starry-theme.pclplugin",
+      "sha256": "a9d9f0c68202e87f2cfefdadf57869ad6981111f7cbbf9aeb618996b73bf8fc1"
+    },
+    {
+      "id": "web-links-plus",
+      "name": "常用 MC 站点",
+      "version": "1.0.0",
+      "author": "PCL+ 示例插件",
+      "description": "往「网页工具」里添加常用 Minecraft 资料与下载站点，全部为普通网页链接。",
+      "url": "files/web-links-plus.pclplugin",
+      "sha256": "72b9fae8cf665133c84965d3d0a87dac9359f16e2791e12c2e7f00163d5cb3cb"
+    },
+    {
+      "id": "crash-rules",
+      "name": "崩溃排查助手",
+      "version": "1.0.0",
+      "author": "PCL+ 示例插件",
+      "description": "为自定义检查规则补充常见崩溃关键词与建议，并添加一个「崩溃排查提示」功能页。",
+      "url": "files/crash-rules.pclplugin",
+      "sha256": "32990e1ec73274079624a7684f2c649ed076ff5ac55182a6813dad96e35ce971"
+    },
+    {
+      "id": "aurora-backgrounds",
+      "name": "极光背景包",
+      "version": "1.0.0",
+      "author": "PCL+ 示例插件",
+      "description": "提供绿色与紫色两张极光渐变背景贴图，在插件页选中后点击「应用插件贴图」即可切换。",
+      "url": "files/aurora-backgrounds.pclplugin",
+      "sha256": "399286d2cc2bd8fca7048f6247bf351f0323155ffe7ab3ec6681cb0b93126ae0"
+    }
+  ]
+}

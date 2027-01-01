@@ -43,7 +43,7 @@
 
             <local:MyCard Margin="0,0,0,15" Title="安装插件">
                 <StackPanel Margin="25,40,25,20">
-                    <TextBlock Text="把 .pclplugin、.json 或 .zip 插件包直接拖进这个页面即可安装，也可以点下面的按钮选择文件。安装前会弹出第三方插件警告，点击确定后才会复制到插件目录并加载，随时可卸载。"
+                    <TextBlock Text="把 .pclplugin、.json 或 .zip 插件包直接拖进这个页面即可安装，也可以点下面的按钮选择文件或前往插件站下载。安装前会弹出第三方插件警告，点击确定后才会复制到插件目录并加载，随时可卸载。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
                     <WrapPanel ItemHeight="50">
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPluginInstall" Margin="0,0,15,15" ColorType="Highlight"
@@ -57,7 +57,12 @@
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnIndexBuild" Margin="0,0,15,15"
                                         Text="生成插件源索引" ToolTip="导出 index.json（含 sha256），可直接作为插件源发布"
                                         Click="BtnIndexBuild_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPluginSite" Margin="0,0,15,15"
+                                        Text="打开插件站" ToolTip="前往 PCL+ 插件站下载插件（站内插件均为第三方作品，未经审核）"
+                                        Click="BtnPluginSite_Click" />
                     </WrapPanel>
+                    <TextBlock Text="插件站中的插件均为第三方作品，未经审核，可能含有恶意程序；请仅下载你信任的插件。"
+                               TextWrapping="Wrap" FontSize="12" Opacity="0.7" Margin="0,0,0,8" />
                     <TextBlock x:Name="LabInstall" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" />
                 </StackPanel>
             </local:MyCard>

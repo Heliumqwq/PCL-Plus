@@ -178,6 +178,9 @@ public partial class FormMain
 
         ThemeManager.ThemeRefresh();
         ModSetup.ApplyAll();
+        var festivalMessage = ModMoreEasterEggs.GetFestivalMessage(DateTime.Now);
+        if (festivalMessage is not null)
+            HintService.Hint(festivalMessage, HintType.Info);
         Lifecycle.CurrentApplication.Resources["BlurSamplingRate"] = Config.Preference.Blur.SamplingRate * 0.01d;
         Lifecycle.CurrentApplication.Resources["BlurType"] = Config.Preference.Blur.KernelType;
         if (Config.Preference.Blur.IsEnabled)
@@ -693,6 +696,14 @@ public partial class FormMain
     {
         if (e.IsRepeat)
             return;
+        // 隐藏彩蛋快捷键：Ctrl + Shift + E
+        if (e.Key == Key.E && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+        {
+            HintService.Hint(ModMoreEasterEggs.NextSecretMessage(), HintType.Info);
+            e.Handled = true;
+            return;
+        }
+
         // 调用弹窗：回车选择第一个，Esc 选择最后一个
         if (PanMsg.Children.Count > 0)
         {

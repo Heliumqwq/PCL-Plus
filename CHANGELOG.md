@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.5
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.6
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.6（2027-01-01） — 插件站与更多彩蛋
+
+- 上线 PCL+ 插件站（静态页面 + 示例插件 + 插件源索引），官网与启动器新增入口并提示插件未经审核。
+- 新增节日启动祝福、Ctrl+Shift+E 隐藏彩蛋、今日人品 1 / 99 特殊文案与关于页连点彩蛋新节点。
+- 离线测试 `test6` 17 项全部通过；`test1` 21 项、`test5` 48 项、`test7` 67 项、`test9` 62 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.6.exe`（23.86 MB，SHA-256 `9cc2db65ea5094979f17241529d8c0ee5d753888223a5c0041ec1fc6523c3c39`）；`sources/PCL+ 1.21.6-source.zip`（4648.3 KB，SHA-256 `6b10fcbdaca2ffae42df6ed1a1e55087eed2c7a956acd44ac3638f8d30ea492e`）。
 
 ## v1.21.5（2027-01-01） — 插件扩展与界面统一
 
@@ -18,7 +27,7 @@
 ## v1.21.4（2027-01-01） — 酿造台换算与随机配方
 
 - 百宝箱新增酿造台换算（批次 / 烈焰粉 / 耗时）。
-- 配方查询+ 新增随机配方按钮。
+- 配方查询 新增随机配方按钮。
 - 离线测试 `test9` 62 项全部通过；`test5` 48 项、`test7` 67 项保持全部通过。
 
 
@@ -36,7 +45,7 @@
 ## v1.21.2（2027-01-01） — 坐标距离计算与校验摘要导出
 
 - 种子查找器新增坐标距离计算（直线 / 曼哈顿 / ΔX / ΔZ 与复制）。
-- 版本打包+ 校验后新增「导出摘要 TXT」。
+- 版本打包 校验后新增「导出摘要 TXT」。
 - 离线测试 `test5` 48 项全部通过；`test9` 45 项、`test7` 67 项保持全部通过。
 
 
@@ -45,7 +54,7 @@
 ## v1.21.1（2027-01-01） — 游戏刻时间换算与校验目录快捷打开
 
 - 百宝箱新增游戏刻时间换算（刻 ↔ 秒 / 分钟 / 游戏日）。
-- 版本打包+ 校验后新增「打开所在目录」。版本号改为末位递增、满十进一。
+- 版本打包 校验后新增「打开所在目录」。版本号改为末位递增、满十进一。
 - 离线测试 `test9` 45 项全部通过；`test5` 44 项、`test7` 67 项保持全部通过。
 
 
@@ -54,7 +63,7 @@
 ## v1.21.0（2027-01-01） — 实用换算与导出
 
 - 百宝箱新增物品数量换算（组 / 潜影盒 / 大箱子）。
-- 种子查找器结构查找新增导出 TXT；版本打包+ 预估显示 Java 检测路径。
+- 种子查找器结构查找新增导出 TXT；版本打包 预估显示 Java 检测路径。
 - 离线测试 `test9` 33 项全部通过；`test5` 44 项、`test7` 67 项保持全部通过。
 
 
@@ -62,8 +71,8 @@
 
 ## v1.20.0（2027-01-01） — 快捷操作补充
 
-- 版本打包+ 新增组件快捷选择：全选组件 / 仅游戏本体 / 清空勾选。
-- 百宝箱经验换算新增累计经验反推等级；配方查询+ 新增清空按钮。
+- 版本打包 新增组件快捷选择：全选组件 / 仅游戏本体 / 清空勾选。
+- 百宝箱经验换算新增累计经验反推等级；配方查询 新增清空按钮。
 - 离线测试 `test9` 23 项、`test5` 44 项、`test7` 67 项保持全部通过。
 
 
@@ -80,7 +89,7 @@
 
 ## v1.18.0（2027-01-01） — 界面视觉统一（贴近原版 PCL）
 
-- 版本打包+ 改用 PCL 原生 MyCheckBox / MyTextBox，组件列表纵向排列。
+- 版本打包 改用 PCL 原生 MyCheckBox / MyTextBox，组件列表纵向排列。
 - 自定义页面按钮统一为原版规范（高 35、最小宽 140、内边距 13,0），更新页按钮与列宽同步调整。
 - 离线测试 `test5` 44 项、`test7` 67 项保持全部通过。
 
@@ -90,35 +99,35 @@
 ## v1.17.0（2027-01-01） — 细节扩充（传送命令、配方导出、校验摘要）
 
 - 种子查找器坐标换算新增「复制传送命令」，按目标维度生成 /execute in ... run tp @s X ~ Z 指令。
-- 配方查询+ 新增「导出 TXT」，可把当前合成树或配方 / 材料用途列表保存为 UTF-8 文本文件。
-- 版本打包+ 校验结果新增「复制校验摘要」；全部复用现有页面，不新增侧栏入口。
+- 配方查询 新增「导出 TXT」，可把当前合成树或配方 / 材料用途列表保存为 UTF-8 文本文件。
+- 版本打包 校验结果新增「复制校验摘要」；全部复用现有页面，不新增侧栏入口。
 - 离线测试 `test5` 44 项、`test7` 67 项断言全部通过。
 
 交付物：`dist/PCL+ 1.17.0.exe`（23.80 MB，SHA-256 `88dd5453510efde95d79451ecfa3afcb2009e4f879565eb38b9af53b097b5bd4`）；`sources/PCL+ 1.17.0-source.zip`（4626.3 KB，SHA-256 `547ab63193a9b3705240f6bb4edfc86e00fa67d1908fa470e2e7f32205f23ffe`）。
 
 ## v1.16.0（2027-01-01） — 实用工具扩充（版本包校验解包、坐标换算）
 
-- 版本打包+ 新增「校验与解包已有版本包」：只读校验版本包 EXE 的负载 SHA-256 与清单，查看版本 / 组件 / 文件数，并可解包还原为独立游戏目录。
+- 版本打包 新增「校验与解包已有版本包」：只读校验版本包 EXE 的负载 SHA-256 与清单，查看版本 / 组件 / 文件数，并可解包还原为独立游戏目录。
 - 种子查找器新增「坐标换算（主世界 ↔ 下界）」：按 1:8 换算 X / Z 坐标，负数向下取整，支持一键复制结果。
 - 两项功能均复用现有页面与分类，不新增侧栏入口，保持界面简洁。
 - 离线测试 `test5` 41 项、`test7` 67 项断言全部通过。
 
 交付物：`dist/PCL+ 1.16.0.exe`（23.80 MB，SHA-256 `da30a2c93db265d0f9d9ac5e125d446d10ffe94042bd747c654b0838d0aa2fa8`）；`sources/PCL+ 1.16.0-source.zip`（4624.9 KB，SHA-256 `deba3aaa08951be89821f1dde0796598d6c643bfa7ccf2ff3fe84e51a3e82abe`）。
 
-## v1.15.0（2026-12-31） — 版本打包+（独立单 EXE）
+## v1.15.0（2026-12-31） — 版本打包（独立单 EXE）
 
-- 在「游戏与实例」分类新增「版本打包+」：自由勾选游戏本体、Mod、材质包、光影包、配置文件、存档与 Java 运行时，打包为独立单 EXE。
+- 在「游戏与实例」分类新增「版本打包」：自由勾选游戏本体、Mod、材质包、光影包、配置文件、存档与 Java 运行时，打包为独立单 EXE。
 - 自动解析版本继承、依赖库、资源索引与本地库路径映射；支持体积预估、实时进度、取消、完成反馈与 `.exe.log` 日志。
 - 产物运行时校验 SHA-256 并解压到本地缓存后直接启动游戏，无需安装 .NET 等运行库。
 - 离线测试 `test7` 61 项断言全部通过。
 
 交付物：`dist/PCL+ 1.15.0.exe`（23.79 MB，SHA-256 `2951c0ed7e356335af720adb92d3f359c172460d3435725ca2ce2fa93fe77755`）；`sources/PCL+ 1.15.0-source.zip`（4621.7 KB，SHA-256 `cfb6197ee9f4202a150d6b389b00d8232911a942c1cefcfb5628d1d6618ae36e`）。
 
-## v1.14.0（2026-12-31） — 配方查询+ 扩充：材料用途反查与复制结果
+## v1.14.0（2026-12-31） — 配方查询 扩充：材料用途反查与复制结果
 
 - 新增「查材料用途」：按材料 ID、中文名或 #标签反查会消耗该材料的全部配方，标签自动展开为具体物品，结果可继续展开合成树。
 - 新增「复制结果」：一键复制当前合成树或配方 / 材料用途列表。
-- 归入现有「建造与探索」分类与配方查询+ 页面，不新增侧栏入口。
+- 归入现有「建造与探索」分类与配方查询 页面，不新增侧栏入口。
 - 离线测试 `test5` 扩充至 36 项断言全部通过。
 
 交付物：`dist/PCL+ 1.14.0.exe`（23.73 MB，SHA-256 `a62fc6518e1aa5a37ff891022b76b610c6a1f86024730e35cb062acbcc6c1d22`）；`sources/PCL+ 1.14.0-source.zip`（4600.4 KB，SHA-256 `c5857f67339163af71e05822a264d80a1bcbd805b01fab28ec5a51ec6d4b0c2f`）。
@@ -142,9 +151,9 @@
 
 交付物：`dist/PCL+ 1.13.1.exe`（23.72 MB，SHA-256 `f58c1cc74dc3f14255b3039e39948a7d7929a0fa04bb470d3dd2090b237d647e`）；`sources/PCL+ 1.13.1-source.zip`（4597.8 KB，SHA-256 `df07fa1650182d3e64edefe2e3e888dde18364aa6ab47bad57be25849129ea8a`）。
 
-## v1.13.0（2026-12-28） — 启动器一键更新+
+## v1.13.0（2026-12-28） — 启动器一键更新
 
-- 新增启动器内「一键更新+」：点击后自动完成版本检查、下载、完整性校验、备份替换并重启生效；默认更新源为公开免费的 GitHub Releases API（`https://api.github.com/repos/Heliumqwq/PCL-Plus/releases/latest`），可在「设置 → 更新」配置为任意远程地址或自托管 JSON 清单，拒绝本机回环地址与占位地址。
+- 新增启动器内「一键更新」：点击后自动完成版本检查、下载、完整性校验、备份替换并重启生效；默认更新源为公开免费的 GitHub Releases API（`https://api.github.com/repos/Heliumqwq/PCL-Plus/releases/latest`），可在「设置 → 更新」配置为任意远程地址或自托管 JSON 清单，拒绝本机回环地址与占位地址。
 - 支持进度显示与取消、网络与校验失败自动重试 3 次、SHA-256（常量时间比较）、大小与 PE 头校验；缺失校验值的更新源会中止安装。
 - 安全替换与回滚：替换前暂存并校验哈希、备份 `.bak` 后原子替换并复核目标哈希；新版本启动后观察 5 秒，异常退出自动恢复旧版本并弹窗说明原因；`update_failed` 明确提示失败原因。
 - 移除原先全部指向 `127.0.0.1` 的更新源与 Mirror 酱付费 CDK 依赖，启动器自动更新与一键更新共用同一更新源。
@@ -194,56 +203,56 @@
 
 交付物：`dist/PCL+ 1.12.0.exe`（23.64 MB，SHA-256 `bef39f2c15620d231cdd318fb4170ded5e2e411f40a989b07a19928df601fe62`）；`sources/PCL+ 1.12.0-source.zip`（4552.9 KB，SHA-256 `dd3ba85386e290928176f23911ed6c8d8e3fed0d0896500c6f8cfe1b4701090e`）。
 
-## v1.11.4（2026-12-27） — 基岩版启动+
+## v1.11.4（2026-12-27） — 基岩版启动
 
-- 功能：基岩版启动+：ModBedrockLauncher.cs（应用包检测、ParsePackages、AUMID/AppsFolder、商店 URI、worlds 路径）+ PageToolsBedrock；真实检测到本机基岩版 1.26.2101.0；测试 14 项。
+- 功能：基岩版启动：ModBedrockLauncher.cs（应用包检测、ParsePackages、AUMID/AppsFolder、商店 URI、worlds 路径）+ PageToolsBedrock；真实检测到本机基岩版 1.26.2101.0；测试 14 项。
 - 各版本独立编译/单文件发布/源码快照 1.11.0–1.11.4 与 README/SHA-256；四语言更新说明已追加。
 
 交付物：`dist/PCL+ 1.11.4.exe`（23.63 MB，SHA-256 `5147d1c4aa0cdc06c4e8453f110c1045781aaaf9503c6a3a2a8a9c8fbd17f937`）；`sources/PCL+ 1.11.4-source.zip`（4541.7 KB，SHA-256 `337c78bb8e057d7cccd312c2d67962ef077fbeaa010957695e002133641c016e`）。
 
-## v1.11.3（2026-12-27） — 运行监控+
+## v1.11.3（2026-12-27） — 运行监控
 
-- 功能：运行监控+：ModInstanceMonitor.cs（CPU 归一化/内存/线程/句柄/峰值/报告）+ PageToolsMonitor（每秒采样、日志 WARN/ERROR 统计）；测试 10 项。
+- 功能：运行监控：ModInstanceMonitor.cs（CPU 归一化/内存/线程/句柄/峰值/报告）+ PageToolsMonitor（每秒采样、日志 WARN/ERROR 统计）；测试 10 项。
 
 交付物：`dist/PCL+ 1.11.3.exe`（23.61 MB，SHA-256 `a4981c6d1e8ed21f69873e0fd408cb459361652bfea407dadbe56af7dbcfd460`）；`sources/PCL+ 1.11.3-source.zip`（4534.3 KB，SHA-256 `84fe0e58be3210dea8f3ab67be2e5bb91f269df8407f167983965b20b0d01aaa`）。
 
-## v1.11.2（2026-12-27） — MCP 服务+
+## v1.11.2（2026-12-27） — MCP 服务
 
-- 功能：MCP 服务+：ModMcpServer.cs（JSON-RPC initialize/tools/list/tools/call、6 只读工具、脱敏、TcpListener 仅 127.0.0.1、Bearer、512KB 限制）+ PageToolsMcp；测试 28 项。
+- 功能：MCP 服务：ModMcpServer.cs（JSON-RPC initialize/tools/list/tools/call、6 只读工具、脱敏、TcpListener 仅 127.0.0.1、Bearer、512KB 限制）+ PageToolsMcp；测试 28 项。
 
 交付物：`dist/PCL+ 1.11.2.exe`（23.59 MB，SHA-256 `a4caf48947c18de3bcb036d7b126f390ee7c01241c388a6de7f6f069fc4eb6a0`）；`sources/PCL+ 1.11.2-source.zip`（4527.1 KB，SHA-256 `a55e11e79f57b94e0816de2a156f9a9d8a66ba9d491882800cb380464be581a9`）。
 
-## v1.11.1（2026-12-27） — AI 助手+
+## v1.11.1（2026-12-27） — AI 助手
 
-- 功能：AI 助手+：ModAiAssistant.cs（Ollama/OpenAI 兼容请求与解析、脱敏、实例上下文、配置/历史原子存取）+ PageToolsAi；测试 mock 全部通过。
+- 功能：AI 助手：ModAiAssistant.cs（Ollama/OpenAI 兼容请求与解析、脱敏、实例上下文、配置/历史原子存取）+ PageToolsAi；测试 mock 全部通过。
 
 交付物：`dist/PCL+ 1.11.1.exe`（23.55 MB，SHA-256 `788ea368133ac1f9a9ef88e0cab2ce6cea52fe80bb4984fa7251d6032195ad85`）；`sources/PCL+ 1.11.1-source.zip`（4513.8 KB，SHA-256 `090716fd22b8bee071cb6f94fbf43af0c25456a7ad4365a0adb96ba2a8267d3d`）。
 
-## v1.11.0（2026-12-27） — 皮肤编辑+
+## v1.11.0（2026-12-27） — 皮肤编辑
 
-- 功能：皮肤编辑+：ModSkinEditor.cs（64×64 RGBA 画布、画笔/橡皮/油漆桶/吸管、Bresenham、撤销重做上限 60、PNG 原子保存、64×32 近似扩展、部件参考框）+ PageToolsSkinEditor（512 画布、24 色板/HEX、3D 预览、保存衣柜/应用离线账号）；测试 25 项。
+- 功能：皮肤编辑：ModSkinEditor.cs（64×64 RGBA 画布、画笔/橡皮/油漆桶/吸管、Bresenham、撤销重做上限 60、PNG 原子保存、64×32 近似扩展、部件参考框）+ PageToolsSkinEditor（512 画布、24 色板/HEX、3D 预览、保存衣柜/应用离线账号）；测试 25 项。
 
 交付物：`dist/PCL+ 1.11.0.exe`（23.52 MB，SHA-256 `9cb2d18b1b958a61e65bd01fa4dc2497a01615e4df4c1ee426dd44b893eefcf4`）；`sources/PCL+ 1.11.0-source.zip`（4502.1 KB，SHA-256 `c454cab7f5ee45f49280ae5562335e8f2bfabb7a3e5d9a0c1f998ebcf7e2ad2f`）。
 
-## v1.10.2（2026-12-27） — 启动器迁移+
+## v1.10.2（2026-12-27） — 启动器迁移
 
 - 新增 `Modules/ModLauncherImport.cs`：自动探测 Prism/MultiMC/HMCL/.minecraft 目录；扫描 versions、instances（HMCL）与 Prism/MultiMC 实例，识别版本与 Fabric/Quilt/Forge/NeoForge/OptiFine 加载器，统计体积文件数；导入时安全复制（跳过 libraries/assets/cache/webcache/.git）、重名 -imported/-imported2、名称清洗截断、版本 json/jar 重命名并修正 id、最多 64 字符、失败清理半成品、源目录只读不动。
-- 新增 `PageToolsImport`（工具 → 启动器迁移+，SubType 21）：扫描/添加目录/恢复自动探测/导入所选，导入后强制重载实例列表。
+- 新增 `PageToolsImport`（工具 → 启动器迁移，SubType 21）：扫描/添加目录/恢复自动探测/导入所选，导入后强制重载实例列表。
 - 离线测试 28 项全通过（发现/过滤当前实例/体积/导入/重名/JSON id/跳过 libraries/源保留/空目录/拒绝当前目录/默认目录）。
 - 发布 `dist/PCL+ 1.10.2.exe`，源码快照 `sources/PCL+ 1.10.2-source.zip`。
 
 交付物：`dist/PCL+ 1.10.2.exe`（23.49 MB，SHA-256 `19a48198f722f08808d527d04aa09a650e53317ff5d0df2f490d01fc989e74b7`）；`sources/PCL+ 1.10.2-source.zip`（4489.2 KB，SHA-256 `3a4e5338143018ae26651dae1c3c30818fd5557828658c11bc31ea0a774d2130`）。
 
-## v1.10.1（2026-12-27） — 配方查询+
+## v1.10.1（2026-12-27） — 配方查询
 
-- 新增 `Modules/ModRecipe.cs`：离线解析实例 mods 与客户端 jar 的 data/*/recipe(s)/*.json（有序/无序合成、熔炼/高炉/烟熏/营火、切石、锻造）、tags/item(s)（嵌套标签递归+循环保护）、assets/*/lang/zh_cn.json（item./block. 名称，mod 优先）。
-- 新增 `PageToolsRecipe`（工具 → 配方查询+，SubType 20）：中文名或 ID 搜索产物配方、列出材料与来源、选择产物展开合成树（按产出数量向上取整、拆解型配方跳过、循环/深度保护）、汇总基础材料；后台加载、可重新读取。
+- 新增 `Modules/ModRecipe.cs`：离线解析实例 mods 与客户端 jar 的 data/*/recipe(s)/*.json（有序/无序合成、熔炼/高炉/烟熏/营火、切石、锻造）、tags/item(s)（嵌套标签递归循环保护）、assets/*/lang/zh_cn.json（item./block. 名称，mod 优先）。
+- 新增 `PageToolsRecipe`（工具 → 配方查询，SubType 20）：中文名或 ID 搜索产物配方、列出材料与来源、选择产物展开合成树（按产出数量向上取整、拆解型配方跳过、循环/深度保护）、汇总基础材料；后台加载、可重新读取。
 - 离线测试：合成/无序/熔炼/标签嵌套/模组覆盖名称/模组配方/搜索/合成树数量(钻石×3、原木×1)/深度限制/循环/空输入/实例 jar 收集 全部通过。
 - 发布 `dist/PCL+ 1.10.1.exe`，源码快照 `sources/PCL+ 1.10.1-source.zip`。
 
 交付物：`dist/PCL+ 1.10.1.exe`（23.46 MB，SHA-256 `40fd1acc38b22e02940861e52d7e92663aabecb1e782440282389bfadc147a00`）；`sources/PCL+ 1.10.1-source.zip`（4478.5 KB，SHA-256 `98e3b3f036b152670ed121f3b4d809b31812679d2fd4a6773083e8724203b890`）。
 
-## v1.10.0（2026-12-27） — 截图设为启动器背景+
+## v1.10.0（2026-12-27） — 截图设为启动器背景
 
 - 新增 `Modules/ModScreenshotBackground.cs`：安全复制截图到 PCL\Pictures（Shot_ 前缀、重名自动追加 _2/_3、扩展名与大小校验、文件名清洗与 48 字符截断），不移动/删除原图。
 - `PageInstanceScreenshot` 截图卡片新增「设为背景」按钮：复制后调用现有 `PageSetupUI.BackgroundRefresh` 并立即把背景切到该图，同步加入背景池。
@@ -261,10 +270,10 @@
 
 交付物：`dist/PCL+ 1.9.9.exe`（23.43 MB，SHA-256 `578f97f88bd61a2d7060aeb73670438a9f1692ea1ff1cc4658471324e4a62806`）；`sources/PCL+ 1.9.9-source.zip`（4447.7 KB，SHA-256 `d0147ad9627f95f37a3f707b733c2958d747bf93948b4730c0d8c951f02cc386`）。
 
-## v1.9.8（2026-12-27） — 脱敏诊断包+
+## v1.9.8（2026-12-27） — 脱敏诊断包
 
 - 新增 `Modules/ModDiagnostics.cs`：收集启动器日志（PCL\Log 最近 5 个）、实例 logs/latest.log、最近 3 个 crash-reports、可选 options.txt、模组/资源包/光影/存档/配置文件名清单、环境概要，打包 zip 到 PCL\Diagnostics；脱敏用户目录、启动器路径、账号/系统用户名、邮箱、IPv4（保留 127.0.0.1/0.0.0.0）、Bearer/accessToken/password 等密钥字段、GUID，并统计替换数量。
-- 新增 `PageToolsDiag`（工具 → 诊断包+，SubType 19，lucide/file-archive）：当前实例信息、包含 options 开关、生成导出、打开目录、复制摘要。
+- 新增 `PageToolsDiag`（工具 → 诊断包，SubType 19，lucide/file-archive）：当前实例信息、包含 options 开关、生成导出、打开目录、复制摘要。
 - 测试：伪日志含用户名/邮箱/IP/路径/token/password/GUID，导出 zip 后全部敏感串无残留、占位符与计数正确，本地 IP 保留，crash 仅取 3 份，无实例情况正常返回。
 - 发布 `dist/PCL+ 1.9.8.exe`，源码快照 `sources/PCL+ 1.9.8-source.zip`。
 
@@ -282,7 +291,7 @@
 - 根因：预览相机原为水平 FOV 35° 透视相机，在 1000×380 预览框里模型被放大约 2.7 倍并上下严重裁切；WPF 3D 双线性纹理采样导致放大后发虚；部位坐标整体偏下 2 单位（身体/手臂中心 16→应为 18，腿中心 4→应为 6，模型应为 y=0..32 中心 16），脖子处出现空洞；各部位底面 UV 误用侧边区域；Alex 细臂使用 4 像素宽 UV、`DetectSlim` 判定点错误；披风尺寸/位置错误（应为 10×16 自 y=24 垂至 y=8），纹理裁剪误用 (8,4,48,24)。
 - `ModPlayerRender`：改为正交取景所需的规范模型坐标；修正所有部位 top/bottom/各面 UV；新增纤细致 UV（3 像素宽前/后/顶/底）；纹理最近邻预放大 16×（64→1024）再交 WPF 3D；第二层皮肤改为按规范膨胀（头 0.5、其余 0.25）的真实透明 3D 外层；披风修正为 10×16、向后微倾 10.8°、自动识别标准 (0,0,10,16) 与旧内置预设 (8,4,48,24) 布局；`DetectSlim` 使用 4 个固定透明像素点；默认回退皮肤改为 64×64。
 - `PageToolsWardrobe`：XAML 换 `OrthographicCamera` + EdgeMode=Aliased、匹配光照；代码新增 `_UpdateCamera` 按预览区宽高比自适应（可见高 38，保底宽 20），随 SizeChanged/Loaded/重置刷新；皮肤/披风分别容错，坏文件回退默认 Steve / 无披风；自动体型检测释放临时位图并抑制重复渲染。
-- 离线验证：DetectSlim(Steve=False, Alex=True, 旧64×32=False)；渲染 Steve/Alex/旧皮肤/带帽+外套第二层/标准披风/旧预设披风/宽窄两种预览框，像素锐利、居中完整无裁切、外层与披风方向位置正确。
+- 离线验证：DetectSlim(Steve=False, Alex=True, 旧64×32=False)；渲染 Steve/Alex/旧皮肤/带帽外套第二层/标准披风/旧预设披风/宽窄两种预览框，像素锐利、居中完整无裁切、外层与披风方向位置正确。
 
 交付物：`dist/PCL+ 1.9.6.exe`（23.38 MB，SHA-256 `12f585dc8525888c198bf410bac526daee4169375a61471e54b09c62ba395d15`）；`sources/PCL+ 1.9.6-source.zip`（4431.1 KB，SHA-256 `d680f8b905c8c97b05f9ce3d30176804450a5af45da87421e24f4b2e154a4562`）。
 
@@ -333,10 +342,10 @@
 
 交付物：`dist/PCL+ 1.9.0.exe`（23.37 MB，SHA-256 `6fc1d8790fd7667468df5ac258caee84b3becd2dc68de7e64f8c431ff4a22efc`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
 
-## v1.8.9（2026-12-21） — 披风管理并入皮肤衣柜+
+## v1.8.9（2026-12-21） — 披风管理并入皮肤衣柜
 
-- 删除独立「披风+」分类：移除 `PageToolsCape.xaml/.cs`、`FormMain.PageSubType.ToolsCape`、`ModMain.frmToolsCape`、左栏 `ItemCape` 与对应 switch 分支；登录页离线账号「修改披风」改为跳转皮肤衣柜。
-- 衣柜页新增「披风库+」卡片：官方风格预设按钮组（动态生成）、上传自定义披风、披风库列表（预览/应用/删除）、账号披风状态与清除按钮；选中披风立即同步到搭配编辑区（`_capePath`）与 3D 预览，可直接保存为搭配或应用到离线账号。
+- 删除独立「披风」分类：移除 `PageToolsCape.xaml/.cs`、`FormMain.PageSubType.ToolsCape`、`ModMain.frmToolsCape`、左栏 `ItemCape` 与对应 switch 分支；登录页离线账号「修改披风」改为跳转皮肤衣柜。
+- 衣柜页新增「披风库」卡片：官方风格预设按钮组（动态生成）、上传自定义披风、披风库列表（预览/应用/删除）、账号披风状态与清除按钮；选中披风立即同步到搭配编辑区（`_capePath`）与 3D 预览，可直接保存为搭配或应用到离线账号。
 - 状态联动：载入账号当前形象、从文件选择披风、移除披风、应用/删除后均同步 `LabCapeStatus` 与预览。
 - 后端 `ModCapeLibrary` 保留并继续复用（预设生成、上传校验、按账号保存、清除、元数据回退）。
 - 冒烟测试：1.8.9 标题 PCL+、Responding=True，日志无新增异常。
@@ -379,33 +388,33 @@
 
 交付物：`dist/PCL+ 1.8.6.exe`（23.37 MB，SHA-256 `db50064656acd4e9f0063fc95213265f01faccbdd0c4e5f5806c5e1324c7be16`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
 
-## v1.8.5（2026-12-20） — 皮肤衣柜+
+## v1.8.5（2026-12-20） — 皮肤衣柜
 
 - 新增 `Modules/Minecraft/ModWardrobe.cs`：多套皮肤/披风搭配保存到 `PCL\Wardrobe`（Skins/Capes + outfits.json），支持新增、更新、删除、校验、一键应用到离线账号（写 CustomSkin/CustomCape）。
-- 新增 `PageToolsWardrobe`（工具→皮肤衣柜+，SubType 18，lucide/shirt）：搭配编辑（名称、Steve/Alex 体型、皮肤/披风文件）、预览、保存、更新选中、应用当前文件、载入账号当前形象；搭配列表（预览/应用/载入编辑/删除）；复用 ModPlayerRender 的原生 3D 拖动旋转预览。
-- 四语言版本说明补充 1.8.4 披风+与 1.8.5 皮肤衣柜+。
+- 新增 `PageToolsWardrobe`（工具→皮肤衣柜，SubType 18，lucide/shirt）：搭配编辑（名称、Steve/Alex 体型、皮肤/披风文件）、预览、保存、更新选中、应用当前文件、载入账号当前形象；搭配列表（预览/应用/载入编辑/删除）；复用 ModPlayerRender 的原生 3D 拖动旋转预览。
+- 四语言版本说明补充 1.8.4 披风与 1.8.5 皮肤衣柜。
 - 离线验证：新增搭配复制皮肤/披风文件成功，列表读取 1 项且 Alex/含披风标记正确；改名更新成功；应用到测试 UUID 后 CustomSkin 与 CustomCape 文件均存在；删除后列表为空。
 - 冒烟测试：1.8.5 主窗口标题 PCL+、Responding=True；启动日志无新增 UI 异常（仅既定 127.0.0.1 更新源与实例 JSON 检查提示）。
 - 发布 `dist/PCL+ 1.8.5.exe`。
 
 交付物：`dist/PCL+ 1.8.5.exe`（23.37 MB，SHA-256 `2d2ae94fdb7cd30cee9a57f8e1b86c4f6e96363202a3d659e53d4eb2f757d542`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
 
-## v1.8.4（2026-12-20） — 离线账号披风+
+## v1.8.4（2026-12-20） — 离线账号披风
 
 - 新增 `Modules/Minecraft/ModCapeLibrary.cs`：7 款内置官方风格预设（本地像素绘制，无第三方素材）、自定义 PNG 上传校验（64×32 / 64×64、≤512 KB）、披风库 JSON 索引、删除自定义项、按离线档案 UUID 保存到 `PCL\CustomCape\<uuid>.png`（含 json 元数据），支持清除。
 - 新增 `Modules/Minecraft/ModPlayerRender.cs`：原生 WPF Viewport3D 玩家模型；按 Minecraft 皮肤 UV 布局映射头/身/双臂/双腿 6 面；64×64 第二层按 Alpha 预混合进基础纹理避免透明遮挡；披风独立平面贴图；提供默认 Steve 皮肤与 BitmapSource 转换。
-- 新增 `PageToolsCape`（工具→披风+，SubType 17，lucide/flag）：预设与披风库列表、预览/应用/删除、上传、清除、本地皮肤选择、3D 拖动旋转（按钮左转/右转/复位）。
-- 修改 `PageLoginProfileSkin` 的离线账号「修改披风」入口：原提示不支持改为跳转披风+页。
+- 新增 `PageToolsCape`（工具→披风，SubType 17，lucide/flag）：预设与披风库列表、预览/应用/删除、上传、清除、本地皮肤选择、3D 拖动旋转（按钮左转/右转/复位）。
+- 修改 `PageLoginProfileSkin` 的离线账号「修改披风」入口：原提示不支持改为跳转披风页。
 - 离线验证：7 个预设均为 64×32 有效 PNG；错误尺寸被拒绝，自定义 64×64 上传成功；应用到测试 UUID 后 GetActive 正确；3D 模型含身体 144 顶点/72 三角形与披风 4 顶点/2 三角形，Alex 细臂模型正常构造。
 - 发布 `dist/PCL+ 1.8.4.exe`。
 
 交付物：`dist/PCL+ 1.8.4.exe`（23.34 MB，SHA-256 `66eb0bdf6ebb0fbdf877efafee23920d2cbe4a869b861c4199e676a025710549`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
 
-## v1.8.3（2026-12-20） — Minecraft 文字生成+
+## v1.8.3（2026-12-20） — Minecraft 文字生成
 
 - 新增 `Modules/ModTextGenerator.cs`：按 Unicode 码点切分，可见字符等距线性插值多色标渐变（空白不消耗色标）；原版 1.16+ 十六进制 / 简写 / & 插件码 / 经典 16 色 / JSON 文本组件五种输出；加粗、斜体、下划线、删除线、混乱格式；字符间距；原版阴影色计算。
-- 新增 `PageToolsTextGen`（工具→文字生成+，SubType 16，lucide/sparkles）：多行输入、起始/中点/结束色与色块、6 套预设与随机配色、输出语法与间距、格式开关、原生 WPF 彩色预览（含阴影）、结果框、复制代码/纯文本/清空，输入变化即时刷新。交互参考美西螈启动器「渐变文字」文档并做增强。
-- 四语言 `Update.CommunityNotice.Body` 补充 1.7.2–1.8.3 的新特性说明（含 Java 管理与文字生成+）。
+- 新增 `PageToolsTextGen`（工具→文字生成，SubType 16，lucide/sparkles）：多行输入、起始/中点/结束色与色块、6 套预设与随机配色、输出语法与间距、格式开关、原生 WPF 彩色预览（含阴影）、结果框、复制代码/纯文本/清空，输入变化即时刷新。交互参考美西螈启动器「渐变文字」文档并做增强。
+- 四语言 `Update.CommunityNotice.Body` 补充 1.7.2–1.8.3 的新特性说明（含 Java 管理与文字生成）。
 - 离线验证：#f0a/6 位颜色解析、错误颜色拒绝；红→白两色渐变按可见字符插值，空格与换行不消耗色标；五种输出语法与代理对 🦎 均正确；JSON 转义与间距正确；经典色量化合理；阴影色 #FF0000→#800000、#808080→#202020。
 - 冒烟测试：1.8.3 主窗口标题 PCL+、Responding=True；日志仅有既定 127.0.0.1 更新源连接失败。
 - 发布 `dist/PCL+ 1.8.3.exe`。
@@ -456,7 +465,7 @@
 
 - 新增 `Modules/ModNbtWriter.cs`：NBT 重新序列化（大端、gzip/未压缩、byte[]/int[]/long[]/列表/复合标签），先写 .pcltmp 再 File.Replace；RoundTrip 自检。顺带修复 ModNbt 读取 float/double 未按大端的问题（原来用 BinaryReader 小端导致 1.5 → 6.9E-41）。
 - 新增 `PageToolsDev`（工具→开发者编辑，SubType 13，lucide/wrench）：
-  - NBT 树编辑器：快捷列出现有存档 level.dat、playerdata、servers.dat；TreeView 展开/折叠、选中显示路径/类型、按类型编辑值（数字/字符串/数组）、添加子标签（9 种类型）、删除、复制树文本、保存前确认并备份到 PCL\Backups\DevEditor 后写回+回读校验。
+  - NBT 树编辑器：快捷列出现有存档 level.dat、playerdata、servers.dat；TreeView 展开/折叠、选中显示路径/类型、按类型编辑值（数字/字符串/数组）、添加子标签（9 种类型）、删除、复制树文本、保存前确认并备份到 PCL\Backups\DevEditor 后写回回读校验。
   - 文本配置编辑：实例根与 config 常见文本文件快捷加载，编辑后备份写回（UTF-8 无 BOM）。
 - 离线验证（/tmp/pcltest）：gzip NBT 嵌套写入/读回 seed、字符串、byte、float=1.5、数组、列表、空列表、File.Replace 二次写回均正确。
 - 发布 `dist/PCL+ 1.7.9.exe`（包含日志翻译修复：带方括号前缀的 vanilla 日志正确识别；CJK 词间去空格；补 or/and/invoke 等词；Exception in thread 整句翻译）。
@@ -552,7 +561,7 @@
 - 插件更新检查：索引版本 vs 已安装版本（_IsNewer 数字段比较，无法解析则退化为不等比较）；确认后逐个 InstallAsync。
 - 源可用性探测：http 用 HEAD 请求、本地用 File.Exists，返回可达性与毫秒耗时。
 - 校验和：索引条目可选 sha256；http 下载后、本地读文件后计算 SHA256 比对，不一致直接拒绝并显示期望/实际。
-- 离线运行验证（临时工程+存根）：正确哈希安装成功、错误哈希被拒并打印双方哈希、无哈希照常安装、探测存在/缺失文件结果正确。版本比较 5 组用例通过（1.0.10>1.0.9、1.0.0-beta 不高于 1.0.0 等）。
+- 离线运行验证（临时工程存根）：正确哈希安装成功、错误哈希被拒并打印双方哈希、无哈希照常安装、探测存在/缺失文件结果正确。版本比较 5 组用例通过（1.0.10>1.0.9、1.0.0-beta 不高于 1.0.0 等）。
 - dist/index.json 已写入两个示例文件的 sha256。
 
 交付物：`dist/PCL+ 1.6.4.exe`（22.92 MB，SHA-256 `e245bc6710bb8ffcd49ee6cfc68eda6d845839f8c76809cac0e5f4f0923410c1`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
@@ -563,7 +572,7 @@
 - LoadAll 会解析禁用文件并标 IsDisabled；CollectLinks/CollectRules 过滤禁用项。
 - DetectConflicts：重复 ID 与重复规则关键词（仅统计启用项）。
 - ModPluginSource：源可以是 http(s) 索引、本地索引文件、本地插件文件夹；索引格式 {plugins:[{id,name,version,author,description,url}]}，相对 url 按源地址解析；安装时 http 先下到临时文件再走 Install 校验。
-- 离线运行验证（临时工程+存根）：重复 ID/规则正确检出；禁用后 active links/rules 减少且冲突消失；再启用恢复；本地文件夹源（含嵌套）读到 2 条；从源安装成功，插件数 2→3。
+- 离线运行验证（临时工程存根）：重复 ID/规则正确检出；禁用后 active links/rules 减少且冲突消失；再启用恢复；本地文件夹源（含嵌套）读到 2 条；从源安装成功，插件数 2→3。
 - dist 新增 index.json 示例源（相对路径指向两个示例插件）。
 
 交付物：`dist/PCL+ 1.6.3.exe`（22.91 MB，SHA-256 `43821fcd5d45276ae19f262f9c5958e12fa32e26e5ac24d4a77b359c6d8a9139`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
@@ -573,7 +582,7 @@
 - 插件图标：ExtractIcon 从包内 icon.png/logo.png 或 json 的 "icon" 字段提取到 PCL\Plugins\.cache\<sha1前16>.<ext>，二次调用命中缓存；页面用 Image 显示（DecodePixelWidth=48）。
 - 批量导入：选文件夹递归收集插件文件 → 二次确认 → 逐个 Install，汇总成功/失败。
 - 导出分享包：把已装插件来源文件打成一个 zip + README.md 到 PCL\Backups\PluginExport。
-- 离线运行验证（临时工程+存根）：带 icon 的 zip 解析出 IconEntry=icon.png，提取 70 字节 PNG 成功、缓存复用、非 zip 返回 null。
+- 离线运行验证（临时工程存根）：带 icon 的 zip 解析出 IconEntry=icon.png，提取 70 字节 PNG 成功、缓存复用、非 zip 返回 null。
 - 用户说明：没有服务器也能分发插件——文件直接发（群/网盘），或用「导出为分享包」生成 zip。
 
 交付物：`dist/PCL+ 1.6.2.exe`（22.89 MB，SHA-256 `9251aac6b6159393e826ad9405d9365e6216eeb25dc3a505b5936413b0ab0c69`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
@@ -585,7 +594,7 @@
 - 包规则：zip 内所有 .json（≤256KB、最多 20 个、含子目录）各自解析；manifest.json 仅用于展示包名（≤64KB，损坏不影响）。
 - 安全：链接仅接受 http(s)，javascript: 等被丢弃（已验证）。
 - 卸载：按 SourceFile 删除整个包，返回包内插件数，UI 提示「会一并卸载 N 个」。
-- 离线运行验证（临时工程+存根）：5 个插件来自 3 个文件，子文件夹 multi.json 被扫描到，zip 内嵌套 deep/links.json 解析成功，remove 后剩 3 个。
+- 离线运行验证（临时工程存根）：5 个插件来自 3 个文件，子文件夹 multi.json 被扫描到，zip 内嵌套 deep/links.json 解析成功，remove 后剩 3 个。
 - dist 新增 `示例插件包.zip`（manifest + theme + links + rules/ 子目录）。
 
 交付物：`dist/PCL+ 1.6.1.exe`（22.89 MB，SHA-256 `4b6cafefc0e1997fc76fddcfda64fad2baf597a3803257d3d8161a266b0a1ec5`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
@@ -652,7 +661,7 @@
 ## v1.5.1（2026-12-08）
 
 - 新增 `Modules/ModProperties.cs`：server.properties 按 '=' 读写，保留注释与顺序；注意注释行 Key 存原文、Save 时按 #/! 前缀判断写回，空值写成 key=。已用临时控制台工程离线验证（注释保留、空值保留、无 BOM、原地替换）。
-- 服务端配置+：端口/最大玩家/视距/正版验证/MOTD，写入前做范围校验。
+- 服务端配置：端口/最大玩家/视距/正版验证/MOTD，写入前做范围校验。
 - 配置文件语法检查：config/**/*.json 逐个解析，报相对路径与行列号（JsonException.LineNumber+1）。
 - 重复文件检测：对 mods 与 resourcepacks 顶层文件算 SHA256 分组，可一键把每组多余项移入 PCL\Backups\Duplicates。
 
@@ -661,9 +670,9 @@
 ## v1.5.0（2026-12-08）
 
 - 新增 `Modules/ModOptions.cs`：options.txt 行式读写（保持顺序、未知键原样保留、无 BOM 写出）。已用临时控制台工程离线验证：读 10 行 → 改 lang/maxFps/fullscreen + 新增键 → 写出无 BOM、顺序不变、未知键仍在。
-- 游戏设置快捷编辑+：语言（10 种）、最大帧率、分辨率、全屏；写入前校验范围。
+- 游戏设置快捷编辑：语言（10 种）、最大帧率、分辨率、全屏；写入前校验范围。
 - 资源包加载顺序：解析 options.txt 的 resourcePacks，按顺序列出并提示优先级方向。
-- Java 进程清理+：枚举 java/javaw，显示 PID/内存/路径，二次确认后 Kill。
+- Java 进程清理：枚举 java/javaw，显示 PID/内存/路径，二次确认后 Kill。
 - 注意：options.txt 必须 UTF-8 无 BOM，否则游戏可能读不到首行。
 
 交付物：`dist/PCL+ 1.5.0.exe`（22.80 MB，SHA-256 `bfb3a16533f2dab2ad562256f22051c727304f55693b72f19466365575b66338`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
@@ -671,7 +680,7 @@
 ## v1.4.9（2026-12-08）
 
 - 开服文件生成：输出 eula.txt / server.properties / start.bat 到 <PathIndie>\server；服务端 jar 走 Mojang 官方链路（version_manifest_v2 → 版本 json → downloads.server.url），下载前显示体积确认，先写 .pcltmp 再替换。实测 manifest 含 1.21.11（53MB）与 26.3（59MB）。
-- 配置文件浏览+：列出 config 下文件按修改时间排序（上限 200），下拉选中后用 Process.Start(UseShellExecute) 打开。
+- 配置文件浏览：列出 config 下文件按修改时间排序（上限 200），下拉选中后用 Process.Start(UseShellExecute) 打开。
 - 截图按月份归档：screenshots/*.png → yyyy-MM 子目录，同名跳过。
 
 交付物：`dist/PCL+ 1.4.9.exe`（22.78 MB，SHA-256 `63307f96fee4218049f2775ce9f11b20d6d7431767bf9aee8c2d1f167e7cc4f6`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
@@ -714,11 +723,11 @@
 ## v1.4.5（2026-12-07）
 
 - 用户要求一次覆盖五个方向，且原版均已有基础能力，故统一标注「+」：
-  1. 服务器管理+：解析 servers.dat 并对每个服务器做 TCP 连接测延迟（2.5s 超时），按延迟排序输出。
-  2. 数据包管理+：遍历 saves/*/datapacks，列出 zip/文件夹数据包并读 pack_format（兼容 min_format）。
-  3. 联机辅助+：枚举启用网卡的 IPv4，检测 25565 是否被监听（IPGlobalProperties.GetActiveTcpListeners），一键复制 localhost:25565。
-  4. 外观快捷设置+：亮/暗/跟随系统 + 透明度（注意 WindowOpacity 是 int，范围 0-600，单位 0.1%）。
-  5. 皮肤+：头像导出（头部 8×8 + 第二层 40,8 叠加，16 倍放大）、皮肤检查（尺寸/透明像素占比/披风说明）。
+  1. 服务器管理：解析 servers.dat 并对每个服务器做 TCP 连接测延迟（2.5s 超时），按延迟排序输出。
+  2. 数据包管理：遍历 saves/*/datapacks，列出 zip/文件夹数据包并读 pack_format（兼容 min_format）。
+  3. 联机辅助：枚举启用网卡的 IPv4，检测 25565 是否被监听（IPGlobalProperties.GetActiveTcpListeners），一键复制 localhost:25565。
+  4. 外观快捷设置：亮/暗/跟随系统 + 透明度（注意 WindowOpacity 是 int，范围 0-600，单位 0.1%）。
+  5. 皮肤：头像导出（头部 8×8 + 第二层 40,8 叠加，16 倍放大）、皮肤检查（尺寸/透明像素占比/披风说明）。
 - 修复：Math.Round 二义性、WindowOpacity 类型误判（曾按 double 0-100 处理，实际为 int 0-600）。
 
 交付物：`dist/PCL+ 1.4.5.exe`（22.76 MB，SHA-256 `1f781b4d708176f19bdcea93a7d343da0a73d412bf7bd92a0bbf649f15478101`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。
@@ -805,7 +814,7 @@
 
 ## v1.3.5（2026-12-07）
 
-- 新增工具页 `PageToolsWeb`（工具 → 网页工具，PageSubType.ToolsWeb=6，图标 lucide/globe）：25 个 MC 站点分四类（资料百科/开发资源/创作工具/实用查询），MyTextBox 搜索过滤（按名称+描述+分类），按钮点击 `ModBase.OpenWebsite`，无中转。所有 URL 已用脚本批量探活（403/超时为站点反爬，非失效）。
+- 新增工具页 `PageToolsWeb`（工具 → 网页工具，PageSubType.ToolsWeb=6，图标 lucide/globe）：25 个 MC 站点分四类（资料百科/开发资源/创作工具/实用查询），MyTextBox 搜索过滤（按名称描述分类），按钮点击 `ModBase.OpenWebsite`，无中转。所有 URL 已用脚本批量探活（403/超时为站点反爬，非失效）。
 - 实例工具新增「实例配置对比」：两个下拉选实例（数据源 ModInstanceList.mcInstanceList 去重排序），对比模组文件名差异（仅 A / 仅 B / 共有）与版本、加载器。
 - 创作者工具新增「解包资源包」：zip → 当前实例 resourcepacks/同名文件夹（重名追加时间戳并确认）。
 
@@ -814,7 +823,7 @@
 ## v1.3.4（2026-12-07）
 
 - 新增四项：
-  1. 日志监视+：DispatcherTimer 700ms 轮询 latest.log（FileShare.ReadWrite|Delete），记录读取位置支持增量与日志重建，保留最近 250 行，页面卸载时停止定时器。
+  1. 日志监视：DispatcherTimer 700ms 轮询 latest.log（FileShare.ReadWrite|Delete），记录读取位置支持增量与日志重建，保留最近 250 行，页面卸载时停止定时器。
   2. 资源包贴图冲突：扫描 resourcepacks 内 assets 路径（单包上限 20000 条），统计被多个包覆盖的路径并列出覆盖者。
   3. 下载源测速：BMCLAPI / Mojang / Modrinth / CurseForge 各测 2 次取较优，HttpCompletionOption.ResponseHeadersRead。
   4. Markdown 模组清单：生成带表头的 Markdown 表格（模组/版本/ModID/加载器/文件），UTF-8 BOM 保存到 PCL\Backups。
@@ -828,7 +837,7 @@
 - Modrinth 接口已联网实测通过：`/v2/version_file/{sha1}?algorithm=sha1` 返回 project_id/version_number/id；`/v2/projects?ids=` 返回 id/title；`/v2/project/{id}/version?game_versions&loaders` 返回数组含 version_number/date_published。
 - 资源包格式修正适配 1.21.9+ 新写法：≥69（1.21.9）写 min_format=[major,minor] + max_format=major 并移除 pack_format/supported_formats；旧版仍写 pack_format。格式表补齐至 26.3=97.1（26.2=88.0、26.1=84.0、1.21.11=75.0、1.21.9=69.0、1.21.7=64、1.21.6=63）。超出版本表时给出警告。
 - 性能参数预设新增「作用范围」：当前实例 / 全局（Config.Launch.JvmArgs + MemoryAllocationMode + CustomMemorySize）；还原逻辑也按范围区分。
-- 按用户要求，原版已有功能统一标注「+」：实例备份+、备份所选存档+、截图打包+、崩溃报告摘要+、日志体检+、模组更新检查+、批量启停模组+、连通测试+；版本说明加入该约定说明。
+- 按用户要求，原版已有功能统一标注「+」：实例备份、备份所选存档、截图打包、崩溃报告摘要、日志体检、模组更新检查、批量启停模组、连通测试；版本说明加入该约定说明。
 - 已核对原版确实存在：资源管理可禁用模组（jar.disabled）、实例截图页、崩溃分析、实例导出。
 
 交付物：`dist/PCL+ 1.3.3.exe`（22.59 MB，SHA-256 `d26b98d5ed5fcb8c8bdf265b19dd39740be39aef1b20539a0325f78374934640`）；1.9.6 之前的历史版本仅保留成品 exe，未保存源码快照。

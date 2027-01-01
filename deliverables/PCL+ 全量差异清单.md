@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.21.5）
+# PCL+ 全量差异清单（截至 1.21.6）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.21.5
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.21.6
 每条给出「功能 — 实现方式」；以下条目包含原版已有功能的增强版与本改版新增功能。
 
 ---
@@ -23,6 +23,7 @@
 ## 2. 节日彩蛋
 
 - 圣诞帽展示（仅 12 月 24、25 日）— `Modules/ModChristmasHat.cs` 在「启动」分类皮肤头像上叠加像素圣诞帽，纯界面装饰，不改皮肤文件、缓存与游戏内外观。
+- 更多彩蛋（1.21.6）：元旦 / 愚人节 / 儿童节 / 万圣节启动祝福、主窗口 `Ctrl+Shift+E` 随机隐藏彩蛋（12 条）、今日人品 1 与 99 特殊文案、关于页 PCL 标志连点新增 42 / 88 / 123 / 168 节点 — `Modules/ModMoreEasterEggs.cs`、`ModDailyLuck.cs`、`FormMain.xaml.cs`、`Pages/PageSetup/PageSetupAbout.xaml.cs`。
 - 10 月 20 日彩蛋：当天禁用 MC 本体下载（整合包仍可获取本体以外文件），版本页改为红色空状态卡片「今天是10月20日......」— `Modules/Minecraft/ModOctober20EasterEgg.cs` + `PageDownloadClient`。
 - 第二个彩蛋：「千万别点加入一个彩蛋」按钮，用默认浏览器打开指定 B 站链接 — `PageSetupLauncherMisc`。
 
@@ -82,6 +83,7 @@
 - AI 助手（1.11.1）：接入本机 Ollama 或任意 OpenAI 兼容接口，自动附带当前实例脱敏后的 latest.log 末尾、最近崩溃报告与模组清单进行排障问答；配置与对话历史仅存本机 `PCL\AI` — `Modules/ModAiAssistant.cs` + `Pages/PageTools/PageToolsAi`。
 - MCP 服务（1.11.2）：仅监听 127.0.0.1 的 MCP（Streamable HTTP）服务，支持 initialize / tools/list / tools/call，向外部 AI 客户端只读提供启动器状态、实例列表、实例摘要、模组清单、latest.log 末尾与最新崩溃报告；可配置端口与 Bearer 令牌并一键复制客户端配置 — `Modules/ModMcpServer.cs` + `Pages/PageTools/PageToolsMcp`。
 - 插件系统：`.pclplugin` / JSON 单插件与 zip 多插件包（递归扫描 `PCL\Plugins`）、图标提取、批量导入、分享包导出、`.disabled` 启停、冲突提示、静态索引源与更新、源可用性探测、SHA-256 校验、权限声明、多源优先级、`index.json` 导出；1.21.5 起支持 `functions` 新功能入口（打开网站 / 复制文本 / 打开启动器或游戏目录内文件夹，工具左栏「插件功能」分类）与 `textures` 贴图（功能图标或启动器背景），每次导入（文件、拖拽、文件夹批量、插件源安装 / 更新）均弹出第三方插件警告，点击确定后才导入并加载 — `Modules/ModPlugin.cs`、`Modules/ModPluginSource.cs`、`Pages/PageTools/PageToolsPlugin.xaml(.cs)`、`PageToolsPluginFunction.xaml(.cs)`、`PageToolsLeft.xaml(.cs)`，纯 JSON 声明式、不执行代码。
+- 插件站（1.21.6）：GitHub Pages 静态插件站 `docs/plugins/index.html`，提供 5 个可直接下载的示例插件（工具箱 / 星夜主题 / 常用 MC 站点 / 崩溃排查助手 / 极光背景包）与兼容启动器插件源的 `index.json`（含 SHA-256）；站内与官网均明确提示所有插件为第三方作品、未经审核；官网导航 / Hero / 专区 / 页脚与启动器插件页新增入口 — `docs/plugins/`、`docs/index.html`、`Pages/PageTools/PageToolsPlugin.xaml(.cs)`。
 - 界面与跳转修正（1.21.5）：所有功能名称移除「+」后缀；补充缺失的 `lucide/brush` 图标修复皮肤编辑入口；PCL+ 相关跳转改为 PCL+ 官方仓库 / Releases / Issues，非 PCL+ 链接保持不变 — `Pages/PageTools/*`、`Pages/PageSetup/PageSetupAbout.xaml.cs`、`PageSetupLeft.xaml.cs`、`PageSetupFeedback.xaml.cs`、`FormMain.xaml.cs`、`PCL.Core/UI/Assets/IconPacks/lucide/brush.svg`。
 
 ## 7. 稳定性与安全修复（1.12.2–1.13.2）

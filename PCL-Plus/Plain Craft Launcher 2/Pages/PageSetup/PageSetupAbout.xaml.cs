@@ -111,6 +111,11 @@ public partial class PageSetupAbout
 
                     break;
                 }
+                case 42:
+                {
+                    HintService.Hint("42：宇宙、生命以及一切的终极答案。", HintType.Info);
+                    break;
+                }
                 case 50:
                 {
                     HintService.Hint(Lang.Text("Setup.About.EasterEgg.Encouragement"));
@@ -121,9 +126,19 @@ public partial class PageSetupAbout
                     HintService.Hint(Lang.Text("Setup.About.EasterEgg.HiddenTheme"));
                     break;
                 }
+                case 88:
+                {
+                    HintService.Hint("88：发发发！今天适合抽卡（并不保证）。", HintType.Info);
+                    break;
+                }
                 case 100:
                 {
                     HintService.Hint(Lang.Text("Setup.About.EasterEgg.StillStaring"));
+                    break;
+                }
+                case 123:
+                {
+                    HintService.Hint("123：数到 123，然后继续点？", HintType.Info);
                     break;
                 }
                 case 130:
@@ -173,6 +188,11 @@ public partial class PageSetupAbout
                         }
                     }
 
+                    break;
+                }
+                case 168:
+                {
+                    HintService.Hint("168：一路发！别忘了给存档备份。", HintType.Info);
                     break;
                 }
                 case 200:

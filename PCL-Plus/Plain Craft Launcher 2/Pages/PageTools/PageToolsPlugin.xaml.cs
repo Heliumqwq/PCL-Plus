@@ -199,6 +199,11 @@ public partial class PageToolsPlugin
         _Install(path);
     }
 
+    private void BtnPluginSite_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        ModBase.OpenWebsite("https://heliumqwq.github.io/PCL-Plus/plugins/");
+    }
+
     private void BtnPluginSample_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         Clipboard.SetText(ModPlugin.SampleJson);
