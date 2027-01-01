@@ -13,7 +13,7 @@ using Image = System.Drawing.Image;
 
 namespace PCL;
 
-/// <summary>皮肤衣柜+：本地保存多套皮肤/披风搭配，3D 预览并一键应用到离线账号。</summary>
+/// <summary>皮肤衣柜：本地保存多套皮肤/披风搭配，3D 预览并一键应用到离线账号。</summary>
 public partial class PageToolsWardrobe
 {
     private string? _skinPath;

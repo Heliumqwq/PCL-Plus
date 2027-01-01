@@ -10,9 +10,37 @@ using PCL.Core.App;
 
 namespace PCL;
 
+/// <summary>插件函数中的一个声明式动作（打开网页 / 复制文本 / 打开目录）。</summary>
+public sealed class PluginFunctionAction
+{
+    public string Label { get; init; } = "";
+    public string Type { get; init; } = "url";
+    public string Value { get; init; } = "";
+}
+
+/// <summary>插件在启动器工具页中添加的新功能入口。</summary>
+public sealed class PluginFunction
+{
+    public string Id { get; init; } = "";
+    public string Name { get; init; } = "";
+    public string Description { get; init; } = "";
+    public string Icon { get; init; } = "";
+    public string Content { get; init; } = "";
+    public List<PluginFunctionAction> Actions { get; init; } = [];
+}
+
+/// <summary>插件包中提供的贴图资源（仅支持 zip / .pclplugin 插件包）。</summary>
+public sealed class PluginTexture
+{
+    public string Key { get; init; } = "";
+    public string Name { get; init; } = "";
+    public string File { get; init; } = "";
+}
+
 /// <summary>
 ///     声明式插件：插件文件只是 JSON（或包含多个 JSON 的 zip 包），不允许执行任意代码。
-///     支持的能力有限但明确：主题（内置配色 + 明暗）、网页工具条目、检查规则。
+///     支持的能力有限但明确：主题（内置配色 + 明暗）、网页工具条目、检查规则、
+///     启动器内新功能入口与贴图（作为插件功能图标或启动器背景）。
 /// </summary>
 public class ModPlugin
 {
@@ -25,6 +53,11 @@ public class ModPlugin
     public string? ColorTheme { get; init; }
     public List<(string Name, string Url, string Desc, string Group)> Links { get; init; } = [];
     public List<(string Keyword, string Advice)> Rules { get; init; } = [];
+    public List<PluginFunction> Functions { get; init; } = [];
+    public List<PluginTexture> Textures { get; init; } = [];
+
+    /// <summary>默认作为启动器背景的贴图键或包内路径（可选）。</summary>
+    public string BackgroundTexture { get; init; } = "";
 
     /// <summary>插件来源文件（单个 json，或 zip 包）。</summary>
     public string SourceFile { get; init; } = "";
@@ -53,6 +86,22 @@ public class ModPlugin
     private const int MaxJsonChars = 512 * 1024;
     private const int MaxManifestChars = 64 * 1024;
     private const int MaxIconBytes = 2 * 1024 * 1024;
+    private const int MaxFunctions = 20;
+    private const int MaxActions = 8;
+    private const int MaxTextures = 16;
+    private const int MaxFunctionContentChars = 8000;
+    private const int MaxActionValueChars = 2000;
+    private const int MaxTextureBytes = 4 * 1024 * 1024;
+    private static readonly string[] TextureExtensions = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"];
+
+    private static bool IsSafeTexturePath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        var normalized = path.Replace('\\', '/').Trim();
+        if (normalized.StartsWith('/') || normalized.Contains(':')) return false;
+        if (normalized.Split('/').Any(p => p is "" or "." or "..")) return false;
+        return TextureExtensions.Contains(Path.GetExtension(normalized).ToLowerInvariant());
+    }
 
     /// <summary>严格校验 http(s) 绝对地址，避免 httpfoo: / http: 等伪装协议被当成链接。</summary>
     public static bool IsHttpUrl(string? url) =>
@@ -151,9 +200,10 @@ public class ModPlugin
                     {
                         Id = plugin.Id, Name = plugin.Name, Version = plugin.Version, Author = plugin.Author,
                         Description = plugin.Description, ColorMode = plugin.ColorMode, ColorTheme = plugin.ColorTheme,
-                        Links = plugin.Links, Rules = plugin.Rules, SourceFile = plugin.SourceFile,
-                        EntryName = plugin.EntryName, IconEntry = plugin.IconEntry, IsDisabled = true,
-                        Permissions = plugin.Permissions
+                        Links = plugin.Links, Rules = plugin.Rules, Functions = plugin.Functions,
+                        Textures = plugin.Textures, BackgroundTexture = plugin.BackgroundTexture,
+                        SourceFile = plugin.SourceFile, EntryName = plugin.EntryName, IconEntry = plugin.IconEntry,
+                        IsDisabled = true, Permissions = plugin.Permissions
                     }
                     : plugin);
         }
@@ -296,6 +346,98 @@ public class ModPlugin
                 rules.Add((keyword, item?["advice"]?.ToString() ?? "命中该关键词"));
             }
 
+        var functions = new List<PluginFunction>();
+        if (node["functions"] is JsonArray functionArray)
+        {
+            foreach (var item in functionArray)
+            {
+                if (functions.Count >= MaxFunctions) break;
+                if (item is not JsonObject fobj) continue;
+                var functionName = fobj["name"]?.ToString()?.Trim();
+                if (string.IsNullOrWhiteSpace(functionName)) continue;
+                var functionId = fobj["id"]?.ToString()?.Trim();
+                if (string.IsNullOrWhiteSpace(functionId)) functionId = "fn-" + (functions.Count + 1);
+                if (functionId.Length > 80) functionId = functionId[..80];
+                if (functionName.Length > 80) functionName = functionName[..80];
+
+                var actions = new List<PluginFunctionAction>();
+                if (fobj["actions"] is JsonArray actionArray)
+                    foreach (var actionNode in actionArray)
+                    {
+                        if (actions.Count >= MaxActions) break;
+                        if (actionNode is not JsonObject aobj) continue;
+                        var type = (aobj["type"]?.ToString() ?? "url").Trim().ToLowerInvariant();
+                        var value = (aobj["value"]?.ToString() ?? "").Trim();
+                        var label = aobj["label"]?.ToString()?.Trim();
+                        if (type == "url")
+                        {
+                            if (!IsHttpUrl(value)) continue;
+                            if (string.IsNullOrWhiteSpace(label)) label = "打开网站";
+                        }
+                        else if (type == "copy")
+                        {
+                            if (value.Length == 0) continue;
+                            if (string.IsNullOrWhiteSpace(label)) label = "复制";
+                        }
+                        else if (type == "folder")
+                        {
+                            if (value.Length == 0) continue;
+                            if (string.IsNullOrWhiteSpace(label)) label = "打开文件夹";
+                        }
+                        else
+                        {
+                            continue;
+                        }
+
+                        if (label!.Length > 60) label = label[..60];
+                        if (value.Length > MaxActionValueChars) value = value[..MaxActionValueChars];
+                        actions.Add(new PluginFunctionAction { Label = label, Type = type, Value = value });
+                    }
+
+                var content = fobj["content"]?.ToString() ?? "";
+                if (content.Length > MaxFunctionContentChars) content = content[..MaxFunctionContentChars];
+                var functionDesc = fobj["description"]?.ToString() ?? "";
+                if (functionDesc.Length > 1000) functionDesc = functionDesc[..1000];
+                var functionIcon = fobj["icon"]?.ToString()?.Trim() ?? "";
+                if (functionIcon.Length > 200) functionIcon = functionIcon[..200];
+                functions.Add(new PluginFunction
+                {
+                    Id = functionId,
+                    Name = functionName,
+                    Description = functionDesc,
+                    Icon = functionIcon,
+                    Content = content,
+                    Actions = actions
+                });
+            }
+        }
+
+        var textures = new List<PluginTexture>();
+        if (node["textures"] is JsonArray textureArray)
+            foreach (var item in textureArray)
+            {
+                if (textures.Count >= MaxTextures) break;
+                if (item is not JsonObject tobj) continue;
+                var file = tobj["file"]?.ToString()?.Trim() ?? "";
+                if (!IsSafeTexturePath(file)) continue;
+                file = file.Replace('\\', '/');
+                var key = tobj["key"]?.ToString()?.Trim() ?? "";
+                if (string.IsNullOrWhiteSpace(key)) key = Path.GetFileNameWithoutExtension(file);
+                if (key.Length > 80) key = key[..80];
+                if (textures.Any(t => string.Equals(t.Key, key, StringComparison.OrdinalIgnoreCase))) continue;
+                var textureName = tobj["name"]?.ToString()?.Trim() ?? "";
+                if (textureName.Length > 80) textureName = textureName[..80];
+                textures.Add(new PluginTexture
+                {
+                    Key = key,
+                    Name = string.IsNullOrWhiteSpace(textureName) ? key : textureName,
+                    File = file
+                });
+            }
+
+        var backgroundTexture = node["background"]?.ToString()?.Trim() ?? "";
+        if (backgroundTexture.Length > 200) backgroundTexture = backgroundTexture[..200];
+
         return new ModPlugin
         {
             Id = id,
@@ -307,6 +449,9 @@ public class ModPlugin
             ColorTheme = node["theme"]?["color"]?.ToString(),
             Links = links,
             Rules = rules,
+            Functions = functions,
+            Textures = textures,
+            BackgroundTexture = backgroundTexture,
             SourceFile = sourceFile,
             EntryName = entryName,
             IconEntry = node["icon"]?.ToString() ?? "",
@@ -392,6 +537,110 @@ public class ModPlugin
     {
         var (plugins, _) = LoadAll();
         return plugins.Where(p => !p.IsDisabled && p.HasPermission("rules")).SelectMany(p => p.Rules).ToList();
+    }
+
+    /// <summary>收集所有启用插件声明的功能入口。</summary>
+    public static List<(ModPlugin Plugin, PluginFunction Function)> CollectFunctions()
+    {
+        var (plugins, _) = LoadAll();
+        return plugins.Where(p => !p.IsDisabled && p.HasPermission("functions"))
+            .SelectMany(p => p.Functions.Select(f => (Plugin: p, Function: f)))
+            .ToList();
+    }
+
+    /// <summary>
+    ///     把插件包内声明的贴图提取到缓存目录，返回本地路径；无法解析、超限或非 zip 包时返回 null。
+    ///     reference 可以是贴图 key，也可以是包内相对路径。
+    /// </summary>
+    public string? ExtractTexture(string reference)
+    {
+        try
+        {
+            if (!HasPermission("textures")) return null;
+            var normalized = (reference ?? "").Trim().Replace('\\', '/');
+            if (normalized.Length == 0) return null;
+            var texture = Textures.FirstOrDefault(t => string.Equals(t.Key, normalized, StringComparison.OrdinalIgnoreCase))
+                          ?? Textures.FirstOrDefault(t => string.Equals(t.File, normalized, StringComparison.OrdinalIgnoreCase));
+            var entryPath = texture?.File ?? (IsSafeTexturePath(normalized) ? normalized : "");
+            if (entryPath.Length == 0 || !IsZip(SourceFile)) return null;
+
+            using var archive = ZipFile.OpenRead(SourceFile);
+            var entry = archive.Entries.FirstOrDefault(e =>
+                string.Equals(e.FullName.Replace('\\', '/'), entryPath, StringComparison.OrdinalIgnoreCase));
+            if (entry is null || entry.Length <= 0 || entry.Length > MaxTextureBytes) return null;
+
+            var cacheFolder = Path.Combine(PluginFolder, ".cache");
+            Directory.CreateDirectory(cacheFolder);
+            var info = new FileInfo(SourceFile);
+            var cacheSeed = $"{SourceFile}|{info.Length}|{info.LastWriteTimeUtc.Ticks}|tex|{entry.FullName}";
+            var hash = Convert.ToHexString(
+                System.Security.Cryptography.SHA1.HashData(Encoding.UTF8.GetBytes(cacheSeed)))[..16];
+            var extension = Path.GetExtension(entry.Name).ToLowerInvariant();
+            if (!TextureExtensions.Contains(extension)) extension = ".png";
+            var target = Path.Combine(cacheFolder, hash + extension);
+
+            if (!File.Exists(target))
+            {
+                using var source = entry.Open();
+                using var buffer = new MemoryStream();
+                var chunk = new byte[81920];
+                while (true)
+                {
+                    var read = source.Read(chunk, 0, chunk.Length);
+                    if (read <= 0) break;
+                    if (buffer.Length + read > MaxTextureBytes) return null;
+                    buffer.Write(chunk, 0, read);
+                }
+
+                var temp = target + ".pcltmp";
+                File.WriteAllBytes(temp, buffer.ToArray());
+                if (File.Exists(target)) File.Delete(target);
+                File.Move(temp, target);
+            }
+
+            return target;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Plugin] 提取插件贴图失败", ModBase.LogLevel.Debug);
+            return null;
+        }
+    }
+
+    /// <summary>
+    ///     把插件声明的背景贴图复制到启动器背景目录 PCL\Pictures，并返回目标路径。
+    /// </summary>
+    public (bool Ok, string Message, string? Path) ApplyBackgroundTexture()
+    {
+        if (!HasPermission("textures"))
+            return (false, "该插件未声明 textures 权限，已拒绝应用贴图。", null);
+        var reference = BackgroundTexture;
+        if (string.IsNullOrWhiteSpace(reference))
+            reference = Textures.FirstOrDefault(t =>
+                string.Equals(t.Key, "background", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(t.Key, "launcherBackground", StringComparison.OrdinalIgnoreCase))?.Key ?? "";
+        if (string.IsNullOrWhiteSpace(reference))
+            reference = Textures.FirstOrDefault()?.Key ?? "";
+        var extracted = ExtractTexture(reference);
+        if (extracted is null)
+            return (false, "该插件没有可用的贴图（贴图需放在 .pclplugin / .zip 插件包中，并在 textures 中声明）。", null);
+
+        try
+        {
+            var pictures = Path.Combine(ModBase.exePath, "PCL", "Pictures");
+            Directory.CreateDirectory(pictures);
+            var safeId = new string(Id.Where(char.IsLetterOrDigit).ToArray());
+            if (safeId.Length == 0) safeId = "plugin";
+            if (safeId.Length > 32) safeId = safeId[..32];
+            var target = Path.Combine(pictures, $"Plugin_{safeId}{Path.GetExtension(extracted).ToLowerInvariant()}");
+            File.Copy(extracted, target, true);
+            return (true, "已将插件贴图应用到启动器背景。", target);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Plugin] 应用插件贴图失败", ModBase.LogLevel.Debug);
+            return (false, "应用贴图失败：" + ex.Message, null);
+        }
     }
 
     /// <summary>
@@ -511,6 +760,16 @@ public class ModPlugin
           ],
           "rules": [
             { "keyword": "optifine", "advice": "与其他模组可能存在兼容问题" }
+          ],
+          "functions": [
+            {
+              "id": "my-tool", "name": "我的工具", "description": "插件添加的新功能入口",
+              "content": "这里显示功能说明文字。",
+              "actions": [
+                { "label": "打开网站", "type": "url", "value": "https://example.com" },
+                { "label": "复制口令", "type": "copy", "value": "hello" }
+              ]
+            }
           ]
         }
         """;
@@ -520,14 +779,26 @@ public class ModPlugin
         """
         插件包是一个 zip（扩展名可为 .pclplugin 或 .zip）：
           我的插件包.zip
-          ├─ manifest.json   可选，仅用于显示包名 { "name": "我的插件包" }
-          ├─ theme.json      一个插件定义
-          └─ links.json      另一个插件定义
+          ├─ manifest.json     可选，仅用于显示包名 { "name": "我的插件包" }
+          ├─ theme.json        一个插件定义
+          ├─ functions.json    另一个插件定义（含 functions 新功能）
+          └─ textures/
+             ├─ icon.png       功能图标贴图
+             └─ background.png 启动器背景贴图
+
+        贴图声明（写在插件 JSON 中，仅 zip / .pclplugin 包支持）：
+          "textures": [
+            { "key": "tool-icon", "name": "工具图标", "file": "textures/icon.png" },
+            { "key": "background", "name": "启动器背景", "file": "textures/background.png" }
+          ],
+          "background": "background"
+        功能入口的 icon 可以填贴图 key 或包内路径，会在工具左栏与功能页显示。
 
         规则：
           · 包内每个 .json 可以是一个插件对象，或插件对象数组；
           · 单个 .json 里放数组，也等于一个多插件文件；
           · 每个插件至少要有 id 与 name；
-          · 子文件夹会被递归读取，方便把定义与资源分开存放。
+          · 子文件夹会被递归读取，方便把定义与资源分开存放；
+          · 不执行任意代码；导入前会弹出第三方插件警告，确认后才会导入并加载。
         """;
 }

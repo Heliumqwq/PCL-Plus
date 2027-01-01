@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
-            <local:MyCard Margin="0,15" Title="实例运行监控+">
+            <local:MyCard Margin="0,15" Title="实例运行监控">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="参考方块盒子的实例级性能监控：当游戏由 PCL+ 启动并运行时，每秒对游戏进程采样一次，显示 CPU 占用（按逻辑处理器数归一化）、工作集与私有内存、线程与句柄数、运行时长与峰值，并统计最新日志中的 WARN / ERROR 行数。只读读取系统进程计数器，不注入、不修改游戏。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

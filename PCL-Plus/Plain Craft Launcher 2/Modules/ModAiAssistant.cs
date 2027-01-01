@@ -32,7 +32,7 @@ public sealed record AiReply(bool Success, string Content, string Error = "");
 public sealed record AiRequest(string Url, string Body, bool IsOllama, string Model);
 
 /// <summary>
-///     AI 助手+（参考方块盒子的 AI 对话与本地模型思路）：
+///     AI 助手（参考方块盒子的 AI 对话与本地模型思路）：
 ///     支持本地 Ollama 与任意 OpenAI 兼容接口，离线拼装脱敏后的实例日志 / 崩溃报告上下文。
 ///     核心逻辑不依赖 WPF，便于离线测试。
 /// </summary>

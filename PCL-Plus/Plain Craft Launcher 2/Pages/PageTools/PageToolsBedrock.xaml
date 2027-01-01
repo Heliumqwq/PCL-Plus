@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10">
-            <local:MyCard Margin="0,15" Title="基岩版启动+">
+            <local:MyCard Margin="0,15" Title="基岩版启动">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="参考 PCL-Symbio-Edition 的基岩版支持思路：检测本机通过微软商店安装的 Minecraft 基岩版正式版与预览版（Windows 应用包信息，只读查询），通过 AppsFolder 协议一键启动，并可打开对应的微软商店页面与基岩版存档目录。不会修改已安装的游戏文件，也不会注入或绕过正版验证。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

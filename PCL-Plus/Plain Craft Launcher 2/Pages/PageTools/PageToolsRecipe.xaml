@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10">
-            <local:MyCard Margin="0,15" Title="配方查询+">
+            <local:MyCard Margin="0,15" Title="配方查询">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="参考 AMCL / 方块盒子的中文配方直查：离线读取当前实例 mods 与客户端 jar 中的合成 / 熔炼 / 锻造配方、物品标签与 zh_cn 名称，按中文名或英文 ID 搜索产物配方，支持按材料反查用途、复制结果，并递归展开完整合成树、汇总所需基础材料。只读解析，不联网、不修改任何文件。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

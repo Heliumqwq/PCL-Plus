@@ -20,7 +20,7 @@ using Image = System.Windows.Controls.Image;
 
 namespace PCL;
 
-/// <summary>皮肤编辑+：64×64 像素画布绘制、撤销重做、参考区域、实时 3D 预览与衣柜/账号保存。</summary>
+/// <summary>皮肤编辑：64×64 像素画布绘制、撤销重做、参考区域、实时 3D 预览与衣柜/账号保存。</summary>
 public partial class PageToolsSkinEditor
 {
     private const double CanvasSize = 512d;

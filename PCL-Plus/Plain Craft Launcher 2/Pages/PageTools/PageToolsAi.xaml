@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
-            <local:MyCard Margin="0,15" Title="AI 助手+">
+            <local:MyCard Margin="0,15" Title="AI 助手">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="参考方块盒子与小众启动器的 AI 助手：可接入本机 Ollama（无需 Key）或任意 OpenAI 兼容接口（DeepSeek、OpenRouter、SiliconFlow 等），结合当前实例脱敏后的 latest.log、崩溃报告与模组清单提问排障。配置仅保存在本机 PCL\AI\config.json，不会写入日志、不会自动上传任何文件；不配置接口也可离线使用普通工具。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

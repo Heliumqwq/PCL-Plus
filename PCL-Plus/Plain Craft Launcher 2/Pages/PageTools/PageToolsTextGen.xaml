@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
-            <local:MyCard Margin="0,15" Title="文字生成+">
+            <local:MyCard Margin="0,15" Title="文字生成">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="输入文字后自动按「起始色 → 结束色」逐字生成 Minecraft 颜色代码，可叠加加粗、斜体等格式。生成结果可直接复制到聊天框、告示牌或 tellraw 命令中使用；预览由启动器原生绘制，颜色与游戏内一致（阴影为模拟效果）。参考美西螈启动器的「渐变文字」交互，并增加多色标、格式开关与多种输出语法。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

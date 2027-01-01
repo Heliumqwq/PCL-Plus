@@ -59,7 +59,7 @@ public sealed class LauncherImportResult
 }
 
 /// <summary>
-///     启动器迁移+（参考方块盒子 / MoLaunch 的跨启动器导入思路）：
+///     启动器迁移（参考方块盒子 / MoLaunch 的跨启动器导入思路）：
 ///     只读扫描 Prism / MultiMC / HMCL / 原版 .minecraft 等目录中的实例，安全复制到 PCL+ 当前游戏目录，
 ///     源目录保持原样不动。核心逻辑不依赖 WPF，便于离线测试。
 /// </summary>

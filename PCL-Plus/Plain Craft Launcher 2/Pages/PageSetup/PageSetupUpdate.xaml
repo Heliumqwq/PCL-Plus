@@ -57,9 +57,9 @@
                             <ColumnDefinition Width="50" />
                             <ColumnDefinition Width="10" />
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="85" />
                             <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="85" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="29" />
@@ -83,9 +83,9 @@
                                    Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Top" />
                         <local:MyButton x:Name="BtnUpdate" Text="一键更新" ColorType="Highlight" Grid.Row="0"
                                         Grid.RowSpan="2" Grid.Column="3" HorizontalAlignment="Center"
-                                        VerticalAlignment="Center" Height="35" MinWidth="140" Padding="13,0" Click="BtnUpdate_Click" />
+                                        VerticalAlignment="Center" Width="85" Height="30" Click="BtnUpdate_Click" />
                         <local:MyButton x:Name="BtnCancel" Text="取消" Grid.Row="0" Grid.RowSpan="2" Grid.Column="5"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center" Height="35" MinWidth="140" Padding="13,0"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" Width="85" Height="30"
                                         Visibility="Collapsed" Click="BtnCancel_Click" />
                         <TextBlock x:Name="TextChangelog" Text=""
                                    Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="6" TextWrapping="Wrap" />
@@ -106,9 +106,9 @@
                             <ColumnDefinition Width="50" />
                             <ColumnDefinition Width="10" />
                             <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="80" />
                             <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="100" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="29" />
@@ -123,11 +123,11 @@
                         <TextBlock x:Name="TextCurrentDesc" Text="正在检查更新…" FontSize="14" Grid.Row="2"
                                    Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Top" TextWrapping="Wrap" />
                         <local:MyButton x:Name="BtnCheckAgain" Text="检查更新" ColorType="Highlight" Grid.Row="0"
-                                        Grid.RowSpan="2" Grid.Column="3" HorizontalAlignment="Center"
-                                        VerticalAlignment="Center" Height="35" MinWidth="140" Padding="13,0" Click="BtnCheckAgain_OnClick" />
+                                        Grid.RowSpan="2" Grid.Column="3" HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch" Click="BtnCheckAgain_OnClick" />
                         <local:MyButton x:Name="BtnChangelog" Text="查看发布页" ColorType="Normal" Grid.Row="0"
-                                        Grid.RowSpan="2" Grid.Column="5" HorizontalAlignment="Center"
-                                        VerticalAlignment="Center" Height="35" MinWidth="140" Padding="13,0" Click="BtnChangelog_Click" />
+                                        Grid.RowSpan="2" Grid.Column="5" HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch" Click="BtnChangelog_Click" />
                     </Grid>
                 </StackPanel>
             </local:MyCard>

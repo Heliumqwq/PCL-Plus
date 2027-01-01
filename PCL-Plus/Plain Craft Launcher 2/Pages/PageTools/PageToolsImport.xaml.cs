@@ -8,7 +8,7 @@ using System.Windows.Input;
 
 namespace PCL;
 
-/// <summary>启动器迁移+：扫描其他启动器实例并安全复制导入当前游戏目录。</summary>
+/// <summary>启动器迁移：扫描其他启动器实例并安全复制导入当前游戏目录。</summary>
 public partial class PageToolsImport
 {
     private readonly List<string> _roots = [];

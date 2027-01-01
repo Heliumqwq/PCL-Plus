@@ -17,7 +17,7 @@ public sealed record BedrockInstall(
 }
 
 /// <summary>
-///     基岩版启动+（参考 PCL-Symbio-Edition 的基岩版支持思路）：
+///     基岩版启动（参考 PCL-Symbio-Edition 的基岩版支持思路）：
 ///     通过 Windows 应用包信息检测已安装的 Minecraft 基岩版正式版 / 预览版，
 ///     用 AppsFolder AUMID 调起游戏，并可打开对应的微软商店页面与存档目录。
 ///     核心逻辑不依赖 WPF，便于离线测试。

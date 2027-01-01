@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace PCL;
 
-/// <summary>脱敏诊断包+：按当前实例收集日志/崩溃报告/清单并脱敏导出 zip。</summary>
+/// <summary>脱敏诊断包：按当前实例收集日志/崩溃报告/清单并脱敏导出 zip。</summary>
 public partial class PageToolsDiag
 {
     private bool _exporting;

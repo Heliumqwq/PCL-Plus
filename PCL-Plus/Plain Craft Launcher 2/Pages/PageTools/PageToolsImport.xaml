@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10">
-            <local:MyCard Margin="0,15" Title="启动器迁移+">
+            <local:MyCard Margin="0,15" Title="启动器迁移">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="参考方块盒子 / MoLaunch 的跨启动器导入：只读扫描 Prism Launcher、MultiMC、HMCL 与常见 .minecraft 目录中的版本实例，把所选实例安全复制到当前 PCL+ 游戏目录的 versions 下（自动避开重名、同步版本 JSON 的 id）。不会移动或删除来源启动器的任何文件。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

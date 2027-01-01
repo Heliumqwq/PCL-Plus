@@ -10,7 +10,7 @@ using System.Windows.Threading;
 
 namespace PCL;
 
-/// <summary>本地 MCP 服务+：仅本机回环监听，向外部 AI 客户端只读暴露实例、模组与日志。</summary>
+/// <summary>本地 MCP 服务：仅本机回环监听，向外部 AI 客户端只读暴露实例、模组与日志。</summary>
 public partial class PageToolsMcp
 {
     private static McpHttpServer? _server;

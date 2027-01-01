@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10">
-            <local:MyCard Margin="0,15" Title="脱敏诊断包+">
+            <local:MyCard Margin="0,15" Title="脱敏诊断包">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="参考 Modrinth App / XMCL 的排障思路：把启动器日志、当前实例游戏日志、崩溃报告、模组与资源包清单、配置文件名汇总成一个 zip，并在打包前自动替换用户名、用户目录路径、启动器路径、邮箱、IP、令牌与 UUID，方便安全地发到社区求助。只读收集，不会修改游戏文件；仅在 PCL\Diagnostics 下生成新压缩包。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

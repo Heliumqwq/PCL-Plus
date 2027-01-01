@@ -61,6 +61,7 @@ public static class ModMain
     public static PageToolsBedrock? frmToolsBedrock;
     public static PageToolsClicker? frmToolsClicker;
     public static PageToolsPack? frmToolsPack;
+    public static PageToolsPluginFunction? frmToolsPluginFunction;
     public static PageDownloadLeft? frmDownloadLeft;
     public static PageDownloadInstall? frmDownloadInstall;
     public static PageDownloadClient? frmDownloadClient;

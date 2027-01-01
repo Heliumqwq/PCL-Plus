@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
-            <local:MyCard Margin="0,15" Title="实例备份+（含还原为副本）">
+            <local:MyCard Margin="0,15" Title="实例备份（含还原为副本）">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="把当前实例的整个版本目录（含 mods、config、日志等）打包成 zip，便于迁移或改动前留底。还原时不会覆盖现有实例，而是解压成一份新副本。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -13,7 +13,7 @@
                                TextWrapping="Wrap" />
                     <WrapPanel ItemHeight="50">
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBackupInstance" Margin="0,0,15,15" ColorType="Highlight"
-                                        Text="备份当前实例+" Click="BtnBackupInstance_Click" />
+                                        Text="备份当前实例" Click="BtnBackupInstance_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnRestoreInstance" Margin="0,0,15,15"
                                         Text="从备份还原为副本" Click="BtnRestoreInstance_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenBackupFolder" Margin="0,0,15,15"
@@ -41,7 +41,7 @@
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnWorldRefresh" Margin="0,0,15,15" Text="刷新列表"
                                         Click="BtnWorldRefresh_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnBackupWorld" Margin="0,0,15,15" ColorType="Highlight"
-                                        Text="备份所选存档+" Click="BtnBackupWorld_Click" />
+                                        Text="备份所选存档" Click="BtnBackupWorld_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenWorldFolder" Margin="0,0,15,15"
                                         Text="打开存档目录" Click="BtnOpenWorldFolder_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnWorldMeta" Margin="0,0,15,15"
@@ -50,7 +50,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="截图相册+">
+            <local:MyCard Margin="0,0,0,15" Title="截图相册">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="统计当前实例的截图，并可一键打包导出，方便整理素材或做封面。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -60,7 +60,7 @@
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnShotRefresh" Margin="0,0,15,15" Text="刷新统计"
                                         Click="BtnShotRefresh_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnShotExport" Margin="0,0,15,15" ColorType="Highlight"
-                                        Text="打包所有截图+" Click="BtnShotExport_Click" />
+                                        Text="打包所有截图" Click="BtnShotExport_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenShotFolder" Margin="0,0,15,15"
                                         Text="打开截图目录" Click="BtnOpenShotFolder_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnShotWall" Margin="0,0,15,15"
@@ -165,9 +165,9 @@
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDepTree" Margin="0,0,15,15"
                                         Text="依赖树" Click="BtnDepTree_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCheckLog" Margin="0,0,15,15"
-                                        Text="日志体检+" Click="BtnCheckLog_Click" />
+                                        Text="日志体检" Click="BtnCheckLog_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCheckUpdates" Margin="0,0,15,15"
-                                        Text="模组更新检查+" Click="BtnCheckUpdates_Click" />
+                                        Text="模组更新检查" Click="BtnCheckUpdates_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnFixPackFormat" Margin="0,0,15,15"
                                         Text="修正资源包格式" Click="BtnFixPackFormat_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPackConflict" Margin="0,0,15,15"
@@ -178,7 +178,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="崩溃报告摘要+">
+            <local:MyCard Margin="0,0,0,15" Title="崩溃报告摘要">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="读取 crash-reports 中最新的报告，提取崩溃描述、游戏版本与首个异常，省去翻长文本的功夫。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -229,9 +229,9 @@
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
                     <WrapPanel ItemHeight="50">
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnDisableMods" Margin="0,0,15,15"
-                                        Text="批量禁用模组+" Click="BtnDisableMods_Click" />
+                                        Text="批量禁用模组" Click="BtnDisableMods_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnEnableMods" Margin="0,0,15,15"
-                                        Text="批量启用模组+" Click="BtnEnableMods_Click" />
+                                        Text="批量启用模组" Click="BtnEnableMods_Click" />
                     </WrapPanel>
                     <Grid Margin="0,0,0,6">
                         <Grid.ColumnDefinitions>
@@ -243,13 +243,13 @@
                         <local:MyTextBox Grid.Column="1" x:Name="TextServerHost" Height="28" Margin="0,0,12,0"
                                          HintText="例如 mc.example.com 或 mc.example.com:25566" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" Grid.Column="2" x:Name="BtnPing"
-                                        Text="连通测试+" Click="BtnPing_Click" />
+                                        Text="连通测试" Click="BtnPing_Click" />
                     </Grid>
                     <TextBlock x:Name="LabQuickInfo" FontSize="12.5" Opacity="0.85" TextWrapping="Wrap" Margin="0,6,0,0" />
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="日志监视+">
+            <local:MyCard Margin="0,0,0,15" Title="日志监视">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="实时跟随当前实例的 latest.log，启动游戏后可以直接看到输出，不必反复打开文件。仅读取文件，不会写入或锁定日志。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -464,7 +464,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="服务器管理+">
+            <local:MyCard Margin="0,0,0,15" Title="服务器管理">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="读取 servers.dat 列出服务器，并逐个测试 TCP 延迟、按延迟排序，比原版只显示列表多一步实测。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -477,7 +477,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="数据包管理+">
+            <local:MyCard Margin="0,0,0,15" Title="数据包管理">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="扫描各存档的 datapacks 目录，列出数据包并检查格式是否与当前游戏版本匹配，便于发现装错版本的数据包。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -490,7 +490,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="联机辅助+">
+            <local:MyCard Margin="0,0,0,15" Title="联机辅助">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="开房或局域网联机时的常用信息：本机局域网地址、25565 端口占用情况，以及可直接复制的连接地址。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -505,7 +505,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="外观快捷设置+">
+            <local:MyCard Margin="0,0,0,15" Title="外观快捷设置">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="把最常用的外观选项集中在这里：明暗模式与窗口透明度，改动立即先生效，详细设置仍在「设置 → 界面」。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -574,7 +574,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="配置文件浏览+">
+            <local:MyCard Margin="0,0,0,15" Title="配置文件浏览">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="列出当前实例 config 目录下的配置文件（按修改时间排序），点「打开选中」用默认程序打开。原版只能打开整个目录。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -597,7 +597,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="游戏设置快捷编辑+">
+            <local:MyCard Margin="0,0,0,15" Title="游戏设置快捷编辑">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="直接读写 options.txt 里最常改的几项（语言、分辨率、全屏、帧率），其余键原样保留。适用于游戏进不去、没法在游戏内改设置的情况。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -650,7 +650,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="Java 进程清理+">
+            <local:MyCard Margin="0,0,0,15" Title="Java 进程清理">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="游戏异常退出后 java/javaw 进程可能残留，导致模组文件被占用、无法删除或替换。这里列出这些进程及内存占用，可选择性结束。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -673,7 +673,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="服务端配置+">
+            <local:MyCard Margin="0,0,0,15" Title="服务端配置">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="编辑「开服文件生成」产出的 server.properties 常用项。注释与其余键原样保留，仅改动下面几项。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

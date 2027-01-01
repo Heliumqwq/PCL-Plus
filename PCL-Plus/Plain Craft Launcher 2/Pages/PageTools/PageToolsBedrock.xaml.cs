@@ -9,7 +9,7 @@ using System.Windows.Input;
 
 namespace PCL;
 
-/// <summary>基岩版启动+：检测微软商店安装的基岩版正式版 / 预览版并通过 AppsFolder 启动。</summary>
+/// <summary>基岩版启动：检测微软商店安装的基岩版正式版 / 预览版并通过 AppsFolder 启动。</summary>
 public partial class PageToolsBedrock
 {
     private List<BedrockInstall> _packages = [];

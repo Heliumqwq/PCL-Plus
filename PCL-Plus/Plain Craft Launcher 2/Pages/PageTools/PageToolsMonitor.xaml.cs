@@ -9,7 +9,7 @@ using System.Windows.Threading;
 
 namespace PCL;
 
-/// <summary>实例运行监控+：对 PCL+ 启动的游戏进程定时采样 CPU、内存、线程、句柄与日志告警。</summary>
+/// <summary>实例运行监控：对 PCL+ 启动的游戏进程定时采样 CPU、内存、线程、句柄与日志告警。</summary>
 public partial class PageToolsMonitor
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };

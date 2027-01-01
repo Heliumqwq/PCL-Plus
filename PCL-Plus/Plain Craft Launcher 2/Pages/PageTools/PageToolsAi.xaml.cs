@@ -11,7 +11,7 @@ using System.Windows.Media;
 
 namespace PCL;
 
-/// <summary>AI 助手+：Ollama / OpenAI 兼容接口对话，附带当前实例脱敏日志与崩溃上下文。</summary>
+/// <summary>AI 助手：Ollama / OpenAI 兼容接口对话，附带当前实例脱敏日志与崩溃上下文。</summary>
 public partial class PageToolsAi
 {
     private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };

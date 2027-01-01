@@ -8,7 +8,7 @@
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
             <local:MyCard Margin="0,15" Title="已安装插件">
                 <StackPanel Margin="25,40,25,20">
-                    <TextBlock Text="插件是纯 JSON 文件，只能做三件事：切换内置主题、往「网页工具」里加链接、往「自定义检查规则」里加规则。不执行任何代码。"
+                    <TextBlock Text="插件是纯 JSON 或 zip 插件包，可在启动器工具页添加新功能入口与贴图（功能图标 / 启动器背景），也能切换内置主题、往「网页工具」里加链接、往「自定义检查规则」里加规则。不执行任意代码；每次导入前都会弹出第三方插件警告，点击确定后才会导入并加载。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
@@ -23,6 +23,8 @@
                                         Click="BtnPluginRefresh_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPluginTheme" Margin="0,0,15,15" ColorType="Highlight"
                                         Text="应用插件主题" Click="BtnPluginTheme_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPluginTexture" Margin="0,0,15,15"
+                                        Text="应用插件贴图" Click="BtnPluginTexture_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPluginFolder" Margin="0,0,15,15"
                                         Text="打开插件目录" Click="BtnPluginFolder_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPluginToggle" Margin="0,0,15,15"
@@ -41,7 +43,7 @@
 
             <local:MyCard Margin="0,0,0,15" Title="安装插件">
                 <StackPanel Margin="25,40,25,20">
-                    <TextBlock Text="把 .pclplugin 或 .json 文件直接拖进这个页面即可安装，也可以点下面的按钮选择文件。安装只是把文件复制到插件目录，随时可卸载。"
+                    <TextBlock Text="把 .pclplugin、.json 或 .zip 插件包直接拖进这个页面即可安装，也可以点下面的按钮选择文件。安装前会弹出第三方插件警告，点击确定后才会复制到插件目录并加载，随时可卸载。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
                     <WrapPanel ItemHeight="50">
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPluginInstall" Margin="0,0,15,15" ColorType="Highlight"

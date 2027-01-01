@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
-            <local:MyCard Margin="0,15" Title="皮肤衣柜+">
+            <local:MyCard Margin="0,15" Title="皮肤衣柜">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="把多套皮肤与披风搭配保存在本地并随时切换。预览使用原生 3D 渲染，兼容 64×64 皮肤的第二层（3D 皮肤层）与披风；选择文件后先预览，确认无误再保存为搭配。应用到离线账号会写入该账号的本地皮肤与披风文件。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
@@ -53,7 +53,7 @@
                 </StackPanel>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="披风库+">
+            <local:MyCard Margin="0,0,0,15" Title="披风库">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="内置官方风格披风预设（本地绘制，不联网），也可上传自己的 64×32 / 64×64 PNG。选中披风会立即用于上方预览，可直接保存为搭配或应用到当前离线账号。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

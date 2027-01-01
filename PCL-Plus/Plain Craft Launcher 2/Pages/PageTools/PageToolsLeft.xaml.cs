@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.IO;
 using System.Windows.Controls;
 using PCL.Core.App;
 
@@ -13,13 +14,87 @@ public partial class PageToolsLeft
     /// <summary>工具项与其所属分类标题的对应关系，用于按布局预设显示 / 隐藏。</summary>
     private readonly List<(int Type, MyListItem Item, TextBlock Header)> _entries = [];
 
+    /// <summary>由插件动态添加的功能入口。</summary>
+    private readonly List<MyListItem> _pluginItems = [];
+
     public PageToolsLeft()
     {
         InitializeComponent();
         AnimatedControl = PanItem;
         _BuildEntries();
+        RefreshPluginFunctions();
         Loaded += PageLinkLeft_Loaded;
         Unloaded += PageOtherLeft_Unloaded;
+    }
+
+    /// <summary>重新读取已启用插件声明的功能，并在工具左栏末尾生成入口。</summary>
+    public void RefreshPluginFunctions()
+    {
+        try
+        {
+            foreach (var oldItem in _pluginItems)
+                PanItem.Children.Remove(oldItem);
+            _pluginItems.Clear();
+
+            var functions = ModPlugin.CollectFunctions();
+            TextPluginFunctionCategory.Visibility = functions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var (plugin, function) in functions)
+            {
+                var item = new MyListItem
+                {
+                    IsScaleAnimationEnabled = false,
+                    Type = MyListItem.CheckType.RadioBox,
+                    MinPaddingRight = 35,
+                    Height = 36,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Title = function.Name,
+                    LogoScale = 0.9,
+                    ToolTip = $"{function.Name}（来自第三方插件 {plugin.Name}）"
+                };
+                var iconPath = string.IsNullOrWhiteSpace(function.Icon) ? null : plugin.ExtractTexture(function.Icon);
+                var extension = string.IsNullOrWhiteSpace(iconPath) ? "" : Path.GetExtension(iconPath).ToLowerInvariant();
+                if (!string.IsNullOrWhiteSpace(iconPath) && extension is ".png" or ".jpg" or ".jpeg" or ".webp")
+                    item.Logo = iconPath;
+                else
+                    item.SvgIcon = "lucide/puzzle";
+
+                item.Check += (_, _) => _OpenPluginFunction(plugin, function);
+                PanItem.Children.Add(item);
+                _pluginItems.Add(item);
+            }
+
+            if (_pluginItems.Count > 0)
+                PanItem.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "刷新插件功能入口失败", ModBase.LogLevel.Debug);
+        }
+    }
+
+    private void _OpenPluginFunction(ModPlugin plugin, PluginFunction function)
+    {
+        try
+        {
+            ModMain.frmToolsPluginFunction ??= new PageToolsPluginFunction();
+            ModMain.frmToolsPluginFunction.ShowFunction(plugin, function);
+            ModAnimation.AniControlEnabled += 1;
+            isPageSwitched = true;
+            try
+            {
+                PageChangeRun(ModMain.frmToolsPluginFunction);
+                pageID = FormMain.PageSubType.ToolsPluginFunction;
+            }
+            finally
+            {
+                ModAnimation.AniControlEnabled -= 1;
+            }
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "切换插件功能页失败", ModBase.LogLevel.Debug);
+            HintService.Hint("打开插件功能失败：" + ex.Message, HintType.Error);
+        }
     }
 
     private void _BuildEntries()
@@ -79,7 +154,11 @@ public partial class PageToolsLeft
             foreach (var (_, _, header) in _entries)
                 header.Visibility = visibleHeaders.Contains(header) ? Visibility.Visible : Visibility.Collapsed;
 
-            PanItem.Visibility = visibleHeaders.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            var hasPluginItems = _pluginItems.Count > 0;
+            foreach (var item in _pluginItems)
+                item.Visibility = Visibility.Visible;
+            TextPluginFunctionCategory.Visibility = hasPluginItems ? Visibility.Visible : Visibility.Collapsed;
+            PanItem.Visibility = visibleHeaders.Count > 0 || hasPluginItems ? Visibility.Visible : Visibility.Collapsed;
         }
         catch (Exception ex)
         {
@@ -354,6 +433,12 @@ public partial class PageToolsLeft
                 if (ModMain.frmToolsPack is null)
                     ModMain.frmToolsPack = new PageToolsPack();
                 return ModMain.frmToolsPack;
+            }
+            case FormMain.PageSubType.ToolsPluginFunction:
+            {
+                if (ModMain.frmToolsPluginFunction is null)
+                    ModMain.frmToolsPluginFunction = new PageToolsPluginFunction();
+                return ModMain.frmToolsPluginFunction;
             }
             default:
             {

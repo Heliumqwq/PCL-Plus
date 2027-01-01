@@ -10,7 +10,7 @@ using System.Windows.Media;
 namespace PCL;
 
 /// <summary>
-///     Minecraft 文字生成+：渐变色、格式开关、多种输出语法、原生预览与一键复制。
+///     Minecraft 文字生成：渐变色、格式开关、多种输出语法、原生预览与一键复制。
 /// </summary>
 public partial class PageToolsTextGen
 {

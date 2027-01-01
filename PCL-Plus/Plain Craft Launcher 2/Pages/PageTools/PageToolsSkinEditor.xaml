@@ -5,9 +5,9 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10">
-            <local:MyCard Margin="0,15" Title="皮肤编辑+">
+            <local:MyCard Margin="0,15" Title="皮肤编辑">
                 <StackPanel Margin="25,40,25,20">
-                    <TextBlock Text="参考方块盒子的皮肤编辑器：直接以 64×64 像素画布绘制皮肤（左键绘制、右键擦除），支持画笔 / 油漆桶 / 吸管、撤销重做、部件参考框、实时 3D 预览，并可保存到皮肤衣柜+ 或一键应用到当前离线账号。只读写你选择的 PNG 与衣柜文件。"
+                    <TextBlock Text="参考方块盒子的皮肤编辑器：直接以 64×64 像素画布绘制皮肤（左键绘制、右键擦除），支持画笔 / 油漆桶 / 吸管、撤销重做、部件参考框、实时 3D 预览，并可保存到皮肤衣柜或一键应用到当前离线账号。只读写你选择的 PNG 与衣柜文件。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -74,7 +74,7 @@
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSavePng" Margin="0,0,15,12"
                                         Text="另存为 PNG" Click="BtnSavePng_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnSaveWardrobe" Margin="0,0,15,12"
-                                        ColorType="Highlight" Text="保存到衣柜+" Click="BtnSaveWardrobe_Click" />
+                                        ColorType="Highlight" Text="保存到衣柜" Click="BtnSaveWardrobe_Click" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnApply" Margin="0,0,15,12"
                                         Text="应用到当前账号" Click="BtnApply_Click" />
                     </WrapPanel>

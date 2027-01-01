@@ -58,6 +58,9 @@ public partial class PageToolsPlugin
                 if (plugin.ColorTheme is not null || plugin.ColorMode is not null) parts.Add("主题");
                 if (plugin.Links.Count > 0) parts.Add($"{plugin.Links.Count} 个链接");
                 if (plugin.Rules.Count > 0) parts.Add($"{plugin.Rules.Count} 条规则");
+                if (plugin.Functions.Count > 0) parts.Add($"{plugin.Functions.Count} 个功能");
+                if (plugin.Textures.Count > 0) parts.Add($"{plugin.Textures.Count} 张贴图");
+                if (plugin.BackgroundTexture.Length > 0) parts.Add("背景贴图：" + plugin.BackgroundTexture);
                 builder.AppendLine("    包含：" + (parts.Count > 0 ? string.Join("、", parts) : "仅信息"));
                 if (plugin.Permissions.Count > 0)
                     builder.AppendLine("    权限：" + string.Join("、", plugin.Permissions));
@@ -81,7 +84,16 @@ public partial class PageToolsPlugin
         }
 
         LabPlugins.Text = builder.ToString();
+        ModMain.frmToolsLeft?.RefreshPluginFunctions();
     }
+
+    /// <summary>第三方插件导入确认：必须点击确定才继续导入并加载。</summary>
+    private static bool _ConfirmThirdPartyPlugin(string detail) =>
+        ModMain.MyMsgBox(
+            $"你即将导入的是第三方插件，可能含有恶意程序或危险内容。\n\n{detail}\n\n" +
+            "插件可以在启动器中添加新功能和贴图，也能修改主题、网页工具与检查规则。请仅导入你信任的来源。\n\n" +
+            "点击「确定」继续导入并加载，点击「取消」放弃。",
+            "第三方插件警告", "确定", "取消", isWarn: true) == 1;
 
     private void BtnPluginRefresh_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => _Refresh();
 
@@ -119,6 +131,36 @@ public partial class PageToolsPlugin
         catch (Exception ex)
         {
             ModBase.Log(ex, "[Plugin] 应用插件主题失败", ModBase.LogLevel.Msgbox, userSummary: "应用插件主题失败");
+        }
+    }
+
+    private void BtnPluginTexture_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        var plugin = _Selected();
+        if (plugin is null)
+        {
+            HintService.Hint("请先选择一个插件。", HintType.Error);
+            return;
+        }
+
+        var (ok, message, path) = plugin.ApplyBackgroundTexture();
+        if (!ok || path is null)
+        {
+            HintService.Hint(message, HintType.Warning);
+            return;
+        }
+
+        try
+        {
+            ModVideoBack.VideoStop();
+            ModMain.frmMain.ImgBack.Background = new MyBitmap(path);
+            ModMain.frmMain.ImgBack.Visibility = Visibility.Visible;
+            HintService.Hint($"{message}（{Path.GetFileName(path)}）", HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Plugin] 显示插件贴图失败", ModBase.LogLevel.Debug);
+            HintService.Hint("应用贴图失败：" + ex.Message, HintType.Error);
         }
     }
 
@@ -275,8 +317,7 @@ public partial class PageToolsPlugin
         }
 
         var entry = _sourceItems[index];
-        if (ModMain.MyMsgBox($"将从源安装：\n{entry.Name} {entry.Version}\n{entry.Url}\n\n是否继续？",
-                "从源安装", "安装", "取消") != 1)
+        if (!_ConfirmThirdPartyPlugin($"将从插件源安装：\n{entry.Name} {entry.Version}\n{entry.Url}"))
             return;
 
         BtnSourceInstall.IsEnabled = false;
@@ -317,7 +358,7 @@ public partial class PageToolsPlugin
         }
 
         var list = string.Join("\n", updates.Select(u => $"  {u.Name}：{installed[u.Id]} → {u.Version}"));
-        if (ModMain.MyMsgBox($"发现 {updates.Count} 个可更新插件：\n\n{list}\n\n是否全部更新？", "插件更新", "更新", "取消") != 1)
+        if (!_ConfirmThirdPartyPlugin($"发现 {updates.Count} 个可更新插件：\n\n{list}"))
             return;
 
         var ok = 0;
@@ -393,6 +434,12 @@ public partial class PageToolsPlugin
 
     private void _Install(string path)
     {
+        if (!_ConfirmThirdPartyPlugin(Path.GetFileName(path)))
+        {
+            LabInstall.Text = "已取消导入第三方插件。";
+            return;
+        }
+
         var (ok, message) = ModPlugin.Install(path);
         LabInstall.Text = message;
         if (ok)
@@ -422,6 +469,12 @@ public partial class PageToolsPlugin
             if (!ModPlugin.IsPluginFile(file))
             {
                 failed.Add($"{Path.GetFileName(file)}（扩展名不支持）");
+                continue;
+            }
+
+            if (!_ConfirmThirdPartyPlugin(Path.GetFileName(file)))
+            {
+                failed.Add($"{Path.GetFileName(file)}（已取消）");
                 continue;
             }
 
@@ -485,8 +538,9 @@ public partial class PageToolsPlugin
                 return;
             }
 
-            if (ModMain.MyMsgBox($"找到 {files.Count} 个插件文件，全部安装到插件目录？\n同名文件会被覆盖。",
-                    "批量导入", "导入", "取消") != 1)
+            var preview = string.Join("\n", files.Take(5).Select(Path.GetFileName));
+            if (files.Count > 5) preview += $"\n……另有 {files.Count - 5} 个文件";
+            if (!_ConfirmThirdPartyPlugin($"即将批量导入 {files.Count} 个插件文件（同名文件会被覆盖）：\n{preview}"))
                 return;
 
             var installed = 0;

@@ -71,7 +71,7 @@
                           Type="RadioBox" Tag="21"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="启动器迁移+" Check="PageCheck"
+                          Title="启动器迁移" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/folder-input" />
         <local:MyListItem x:Name="ItemMonitor"
@@ -79,7 +79,7 @@
                           Type="RadioBox" Tag="25"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="运行监控+" Check="PageCheck"
+                          Title="运行监控" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/gauge" />
         <local:MyListItem x:Name="ItemBedrock"
@@ -87,7 +87,7 @@
                           Type="RadioBox" Tag="26"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="基岩版启动+" Check="PageCheck"
+                          Title="基岩版启动" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/package" />
         <local:MyListItem x:Name="ItemPack"
@@ -95,7 +95,7 @@
                           Type="RadioBox" Tag="28"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="版本打包+" Check="PageCheck"
+                          Title="版本打包" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/box" />
 
@@ -125,7 +125,7 @@
                           Type="RadioBox" Tag="20"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="配方查询+" Check="PageCheck"
+                          Title="配方查询" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/book-marked" />
 
@@ -147,7 +147,7 @@
                           Type="RadioBox" Tag="16"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="文字生成+" Check="PageCheck"
+                          Title="文字生成" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/sparkles" />
         <local:MyListItem x:Name="ItemSkinEditor"
@@ -155,7 +155,7 @@
                           Type="RadioBox" Tag="22"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="皮肤编辑+" Check="PageCheck"
+                          Title="皮肤编辑" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/brush" />
         <local:MyListItem x:Name="ItemWardrobe"
@@ -163,7 +163,7 @@
                           Type="RadioBox" Tag="18"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="皮肤衣柜+" Check="PageCheck"
+                          Title="皮肤衣柜" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/shirt" />
 
@@ -209,7 +209,7 @@
                           Type="RadioBox" Tag="19"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="诊断包+" Check="PageCheck"
+                          Title="诊断包" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/file-archive" />
 
@@ -223,7 +223,7 @@
                           Type="RadioBox" Tag="23"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="AI 助手+" Check="PageCheck"
+                          Title="AI 助手" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/message-circle" />
         <local:MyListItem x:Name="ItemMcp"
@@ -231,7 +231,7 @@
                           Type="RadioBox" Tag="24"
                           MinPaddingRight="35" Height="36"
                           VerticalAlignment="Top"
-                          Title="MCP 服务+" Check="PageCheck"
+                          Title="MCP 服务" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/server" />
         <local:MyListItem x:Name="ItemPlugins"
@@ -273,6 +273,12 @@
                           Title="鼠标连点器" Check="PageCheck"
                           LogoScale="0.9"
                           SvgIcon="lucide/play" />
+
+        <TextBlock Text="插件功能"
+                   Margin="13,12,5,3"
+                   Opacity="0.6" FontSize="12"
+                   x:Name="TextPluginFunctionCategory"
+                   Visibility="Collapsed" />
 
         </StackPanel>
     </local:MyScrollViewer>

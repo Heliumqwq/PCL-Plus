@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
-            <local:MyCard Margin="0,15" Title="MCP 服务+">
+            <local:MyCard Margin="0,15" Title="MCP 服务">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="参考 MCL 等小众启动器的外部工具集成思路：在启动器内开启一个仅监听本机 127.0.0.1 的 MCP（Model Context Protocol）服务，让 Claude、Cursor 等支持 HTTP MCP 的客户端读取启动器状态、实例列表、模组清单、最新日志与崩溃报告。所有工具均为只读，不会修改游戏文件；日志与崩溃文本返回前会自动脱敏令牌、邮箱与用户目录。页面关闭后服务继续运行，直到点击停止或退出启动器。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />

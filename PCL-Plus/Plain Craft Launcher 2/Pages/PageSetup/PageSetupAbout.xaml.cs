@@ -24,18 +24,11 @@ public partial class PageSetupAbout
     public ObservableCollection<GitHubContributor> Contributors { get; set; } = new();
 
     /// <summary>
-    ///     打开 PCL+ 的开源代码仓库。仓库地址尚未公布时给出提示。
+    ///     打开 PCL+ 的开源代码仓库。
     /// </summary>
     private void BtnPlusSourceCode_Click(object sender, MouseButtonEventArgs e)
     {
-        const string repo = "";
-        if (string.IsNullOrWhiteSpace(repo))
-        {
-            HintService.Hint(Lang.Text("Setup.About.Plus.SourceCode.NotPublished"), HintType.Info);
-            return;
-        }
-
-        ModBase.OpenWebsite(repo);
+        ModBase.OpenWebsite("https://github.com/Heliumqwq/PCL-Plus");
     }
 
     private void PageOtherAbout_Loaded(object sender, RoutedEventArgs e)

@@ -1,9 +1,19 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.4
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.5
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.5（2027-01-01） — 插件扩展与界面统一
+
+- 功能名称移除「+」后缀；修复皮肤编辑图标缺失。
+- 插件可添加新功能入口与贴图；每次导入弹出第三方插件警告，点击确定后导入并加载。
+- PCL+ 相关跳转改为 PCL+ 官方仓库 / Releases / Issues；更新页按钮恢复原版长宽。
+- 离线测试 `test1` 21 项全部通过；`test5` 48 项、`test7` 67 项、`test9` 62 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.5.exe`（23.86 MB，SHA-256 `c39451ed0026f60027990921a21c5a85dbae13b8bae6dda7d3c4a2733c32a2ff`）；`sources/PCL+ 1.21.5-source.zip`（4645.1 KB，SHA-256 `8c332bdfb60ca8c598b880825c56bd6d29582d49249fb44d1fa12a0e41a263b1`）。
 
 ## v1.21.4（2027-01-01） — 酿造台换算与随机配方
 

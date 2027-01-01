@@ -4632,7 +4632,7 @@ public partial class PageToolsInstance
 
     #endregion
 
-    #region 服务器管理+
+    #region 服务器管理
 
     private async void BtnServerPingAll_Click(object sender, MouseButtonEventArgs e)
     {
@@ -4716,7 +4716,7 @@ public partial class PageToolsInstance
 
     #endregion
 
-    #region 数据包管理+
+    #region 数据包管理
 
     private void BtnDatapacks_Click(object sender, MouseButtonEventArgs e)
     {
@@ -4820,7 +4820,7 @@ public partial class PageToolsInstance
 
     #endregion
 
-    #region 联机辅助+
+    #region 联机辅助
 
     private void BtnLanInfo_Click(object sender, MouseButtonEventArgs e)
     {
@@ -4876,7 +4876,7 @@ public partial class PageToolsInstance
 
     #endregion
 
-    #region 外观快捷设置+
+    #region 外观快捷设置
 
     private void BtnThemeLight_Click(object sender, MouseButtonEventArgs e) => _SetColorMode(ColorMode.Light);
     private void BtnThemeDark_Click(object sender, MouseButtonEventArgs e) => _SetColorMode(ColorMode.Dark);

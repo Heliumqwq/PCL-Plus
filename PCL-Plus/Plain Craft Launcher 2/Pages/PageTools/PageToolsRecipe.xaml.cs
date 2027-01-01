@@ -10,7 +10,7 @@ using PCL.Core.UI;
 
 namespace PCL;
 
-/// <summary>配方查询+：离线读取实例配方、中文搜索并展开合成树。</summary>
+/// <summary>配方查询：离线读取实例配方、中文搜索并展开合成树。</summary>
 public partial class PageToolsRecipe
 {
     private RecipeBook? _book;

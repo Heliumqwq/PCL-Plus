@@ -11,7 +11,7 @@ using PCL.Core.UI;
 
 namespace PCL;
 
-/// <summary>版本打包+：将当前实例按勾选组件打包为独立单 EXE，支持体积预估、进度、取消与日志。</summary>
+/// <summary>版本打包：将当前实例按勾选组件打包为独立单 EXE，支持体积预估、进度、取消与日志。</summary>
 public partial class PageToolsPack
 {
     private bool _busy;

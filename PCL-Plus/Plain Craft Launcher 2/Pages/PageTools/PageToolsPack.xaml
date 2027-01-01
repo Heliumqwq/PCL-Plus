@@ -5,7 +5,7 @@
                    PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10">
-            <local:MyCard Margin="0,15" Title="版本打包+">
+            <local:MyCard Margin="0,15" Title="版本打包">
                 <StackPanel Margin="25,40,25,20">
                     <TextBlock Text="把当前实例打包为独立单 EXE：可自由勾选游戏本体、Mod、材质包、光影包、配置文件、存档与 Java 运行时；打包时自动解析版本继承、依赖库、资源索引与本地库路径映射，运行时自解压到本地缓存并直接启动游戏。生成的文件无需安装 .NET 或其他运行库，双击即可运行；同时输出体积预估、实时进度与同目录 .log 打包日志。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
