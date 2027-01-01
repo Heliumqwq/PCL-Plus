@@ -59,6 +59,14 @@ public static class ModMcCalc
         return (long)Math.Round(seconds * 20.0, MidpointRounding.AwayFromZero);
     }
 
+    /// <summary>按燃料燃烧时长（游戏刻）计算可烧炼的物品总数（每 200 刻烧炼 1 个）。</summary>
+    public static long SmeltCount(long fuelCount, int burnTicks)
+    {
+        if (fuelCount < 0) throw new ArgumentOutOfRangeException(nameof(fuelCount), "燃料数量不能为负数。");
+        if (burnTicks < 0) throw new ArgumentOutOfRangeException(nameof(burnTicks), "燃烧时长不能为负数。");
+        return (long)((decimal)fuelCount * burnTicks / 200m);
+    }
+
     /// <summary>物品数量换算结果：组 / 余数、潜影盒 / 余数、大箱子 / 余数。</summary>
     public readonly record struct ItemCountResult(
         long Stacks, long Remainder,

@@ -40,6 +40,15 @@ public partial class PageToolsTest
         ComboStackSize.Items.Add(new MyComboBoxItem { Content = "16（雪球 / 末影珍珠等）" });
         ComboStackSize.Items.Add(new MyComboBoxItem { Content = "1（不可堆叠物品）" });
         ComboStackSize.SelectedIndex = 0;
+        ComboFuel.Items.Add(new MyComboBoxItem { Content = "煤炭 / 木炭（8 个）" });
+        ComboFuel.Items.Add(new MyComboBoxItem { Content = "煤炭块（80 个）" });
+        ComboFuel.Items.Add(new MyComboBoxItem { Content = "烈焰棒（12 个）" });
+        ComboFuel.Items.Add(new MyComboBoxItem { Content = "岩浆桶（100 个）" });
+        ComboFuel.Items.Add(new MyComboBoxItem { Content = "木板（1.5 个）" });
+        ComboFuel.Items.Add(new MyComboBoxItem { Content = "木棍（0.5 个）" });
+        ComboFuel.Items.Add(new MyComboBoxItem { Content = "干海带块（20 个）" });
+        ComboFuel.Items.Add(new MyComboBoxItem { Content = "竹子（0.25 个）" });
+        ComboFuel.SelectedIndex = 0;
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -842,5 +851,24 @@ public partial class PageToolsTest
 
         var ticks = ModMcCalc.SecondsToTicks(seconds);
         LabTimeResult.Text = $"{seconds:0.##} 秒 = {ticks} 游戏刻（约 {ticks / 24000.0:0.##} 游戏日）";
+    }
+
+    private static readonly int[] FuelBurnTicks = { 1600, 16000, 2400, 20000, 300, 100, 4000, 50 };
+
+    private void BtnCalcFuel_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!long.TryParse((TextFuelCount.Text ?? "").Trim(), out var count) || count < 0)
+        {
+            LabFuelResult.Text = "输入无效：请输入不小于 0 的整数燃料数量。";
+            return;
+        }
+
+        var index = Math.Clamp(ComboFuel.SelectedIndex, 0, FuelBurnTicks.Length - 1);
+        var burnTicks = FuelBurnTicks[index];
+        var smelted = ModMcCalc.SmeltCount(count, burnTicks);
+        var perFuel = burnTicks / 200.0;
+        var r = ModMcCalc.ConvertItemCount(smelted, 64);
+        LabFuelResult.Text =
+            $"{count} 个燃料（单个可烧炼 {perFuel:0.##} 个）可烧炼 {smelted} 个物品（约 {r.Stacks} 组 + {r.Remainder} 个）";
     }
 }

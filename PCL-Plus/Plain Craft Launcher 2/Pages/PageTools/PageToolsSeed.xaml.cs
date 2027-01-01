@@ -37,6 +37,8 @@ public partial class PageToolsSeed
 
     private readonly List<(SeedStructure Structure, double Px, double Py)> _markers = [];
     private readonly List<string> _findIds = [];
+    private readonly List<(string Name, int X, int Z)> _lastFindResults = [];
+    private SeedDimension _lastFindDimension = SeedDimension.Overworld;
     private readonly Dictionary<string, FormattedText> _markTexts = new();
     private readonly Typeface _markTypeface = new(new FontFamily("Microsoft YaHei UI"), FontStyles.Normal,
         FontWeights.Bold, FontStretches.Normal);
@@ -93,6 +95,7 @@ public partial class PageToolsSeed
             if (!_init) return;
             _ApplyDimension();
             _RenderMap();
+            _lastFindResults.Clear();
             LabFind.Text = "维度已切换，可重新点击「查找最近 5 个」。";
         };
         Loaded += (_, _) =>
@@ -641,11 +644,16 @@ public partial class PageToolsSeed
         {
             var findSeed = id is "slime" or "spawn" ? _seed : _EffectiveSeed;
             var results = ModSeedMap.FindNearest(findSeed, id, _dim, (int)Math.Round(_centerX), (int)Math.Round(_centerZ), 5);
+            _lastFindResults.Clear();
+            _lastFindDimension = _dim;
             if (results.Count == 0)
             {
                 LabFind.Text = $"在{_DimensionName(_dim)}中没有找到「{targetName}」。该结构不生成于当前维度，或附近范围内不存在。";
                 return;
             }
+
+            foreach (var (s, _) in results)
+                _lastFindResults.Add((s.Name, s.X, s.Z));
 
             var effectiveSeed = _EffectiveSeed;
             var lines = new List<string>
@@ -733,6 +741,28 @@ public partial class PageToolsSeed
 
             Clipboard.SetText(text);
             HintService.Hint("已复制结构查找结果。", HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("复制失败：" + ex.Message, HintType.Error);
+        }
+    }
+
+    private void BtnCopyFindTp_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (_lastFindResults.Count == 0)
+        {
+            HintService.Hint("请先点击「查找最近 5 个」获取结构坐标。", HintType.Info);
+            return;
+        }
+
+        try
+        {
+            var lines = _lastFindResults
+                .Select(r => $"{r.Name}：{ModSeedMap.BuildTpCommand(r.X, r.Z, _lastFindDimension)}")
+                .ToList();
+            Clipboard.SetText(string.Join("\n", lines));
+            HintService.Hint($"已复制 {lines.Count} 条结构传送命令。", HintType.Success);
         }
         catch (Exception ex)
         {

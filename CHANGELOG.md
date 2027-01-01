@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.2
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.3
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.3（2027-01-01） — 结构传送命令复制与熔炉燃料换算
+
+- 种子查找器结构查找新增复制传送命令（按维度批量生成 /execute in ... run tp）。
+- 百宝箱新增熔炉燃料换算（常见燃料可烧炼物品总数与组数）。
+- 离线测试 `test9` 55 项全部通过；`test5` 48 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.3.exe`（23.83 MB，SHA-256 `bde35bab49cdd41c704b26d321ef54d10dbf5ca39ea2261152a72cdc964b8141`）；`sources/PCL+ 1.21.3-source.zip`（4635.6 KB，SHA-256 `0618b401e6aec7ec98ecef085088a9244af9d8cc8ccc88cb81e7943969fa5bc8`）。
 
 ## v1.21.2（2027-01-01） — 坐标距离计算与校验摘要导出
 
