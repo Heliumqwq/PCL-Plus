@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.20.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.0
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.0（2027-01-01） — 实用换算与导出
+
+- 百宝箱新增物品数量换算（组 / 潜影盒 / 大箱子）。
+- 种子查找器结构查找新增导出 TXT；版本打包+ 预估显示 Java 检测路径。
+- 离线测试 `test9` 33 项全部通过；`test5` 44 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.0.exe`（23.82 MB，SHA-256 `e59e1a6f12c406b3702fb18306db2d1aed133ec050d21b06d398b70be6408faa`）；`sources/PCL+ 1.21.0-source.zip`（4631.8 KB，SHA-256 `80594dafc44a43b15d7c3a9ec5cb56a5ab8024aee582c600d4909e9083aaae61`）。
 
 ## v1.20.0（2027-01-01） — 快捷操作补充
 

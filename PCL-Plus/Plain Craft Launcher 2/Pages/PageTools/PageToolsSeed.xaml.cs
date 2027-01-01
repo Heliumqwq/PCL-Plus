@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using PCL.Core.UI;
 
 namespace PCL;
 
@@ -734,6 +737,32 @@ public partial class PageToolsSeed
         catch (Exception ex)
         {
             HintService.Hint("复制失败：" + ex.Message, HintType.Error);
+        }
+    }
+
+    private void BtnExportFind_Click(object sender, MouseButtonEventArgs e)
+    {
+        try
+        {
+            var text = (LabFind.Text ?? "").Trim();
+            if (text.Length == 0 || text.StartsWith("尚未", StringComparison.Ordinal) ||
+                text.StartsWith("正在", StringComparison.Ordinal) || text.StartsWith("没有", StringComparison.Ordinal) ||
+                text.StartsWith("查找失败", StringComparison.Ordinal))
+            {
+                HintService.Hint("当前没有可导出的查找结果。", HintType.Info);
+                return;
+            }
+
+            var path = SystemDialogs.SelectSaveFile("导出结构查找结果", "结构查找结果.txt",
+                "文本文件 (*.txt)|*.txt", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+            if (string.IsNullOrWhiteSpace(path)) return;
+            if (!path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) path += ".txt";
+            File.WriteAllText(path, text, new UTF8Encoding(true));
+            HintService.Hint("已导出到：" + path, HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("导出失败：" + ex.Message, HintType.Error);
         }
     }
 

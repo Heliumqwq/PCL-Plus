@@ -43,4 +43,25 @@ public static class ModMcCalc
         }
         return low;
     }
+
+    /// <summary>物品数量换算结果：组 / 余数、潜影盒 / 余数、大箱子 / 余数。</summary>
+    public readonly record struct ItemCountResult(
+        long Stacks, long Remainder,
+        long ShulkerBoxes, long ShulkerRemainder,
+        long DoubleChests, long DoubleChestRemainder);
+
+    /// <summary>按堆叠上限换算物品数量：潜影盒 27 格、大箱子 54 格。</summary>
+    public static ItemCountResult ConvertItemCount(long count, int stackSize = 64)
+    {
+        if (count < 0) throw new ArgumentOutOfRangeException(nameof(count), "物品数量不能为负数。");
+        if (stackSize <= 0) stackSize = 64;
+        var stacks = count / stackSize;
+        var remainder = count % stackSize;
+        var shulkerCapacity = 27L * stackSize;
+        var chestCapacity = 54L * stackSize;
+        return new ItemCountResult(
+            stacks, remainder,
+            count / shulkerCapacity, count % shulkerCapacity,
+            count / chestCapacity, count % chestCapacity);
+    }
 }

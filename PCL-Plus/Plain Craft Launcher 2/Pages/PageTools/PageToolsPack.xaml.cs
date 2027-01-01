@@ -150,6 +150,8 @@ public partial class PageToolsPack
                 "明细：" + string.Join("；", byComponent),
                 plan.Warnings.Count > 0 ? $"提示：{plan.Warnings.Count} 条警告（{plan.Warnings[0]}）" : "依赖检查：通过"
             };
+            if (plan.Components.HasFlag(VersionPackComponents.JavaRuntime))
+                lines = lines.Append("Java 运行时：" + (options.JavaHome ?? "未检测到")).ToArray();
             LabPlan.Text = string.Join("\n", lines);
         }
         catch (Exception ex)

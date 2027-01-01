@@ -36,6 +36,10 @@ public partial class PageToolsTest
         InitializeComponent();
         BtnSelectSkin.Click += BtnSelectSkin_Click;
         CmbHeadSize.SelectionChanged += CmbHeadSize_SelectionChanged;
+        ComboStackSize.Items.Add(new MyComboBoxItem { Content = "64（普通物品）" });
+        ComboStackSize.Items.Add(new MyComboBoxItem { Content = "16（雪球 / 末影珍珠等）" });
+        ComboStackSize.Items.Add(new MyComboBoxItem { Content = "1（不可堆叠物品）" });
+        ComboStackSize.SelectedIndex = 0;
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -788,5 +792,21 @@ public partial class PageToolsTest
         var next = ModMcCalc.XpToNextLevel(level);
         var into = totalXp - baseXp;
         LabXpResult.Text = $"累计经验 {totalXp} 点 → 等级 {level}（本级已获得 {into} / {next} 点，距下一级还需 {Math.Max(0, next - into)} 点）";
+    }
+
+    private void BtnCalcItems_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!long.TryParse((TextItemCount.Text ?? "").Trim(), out var count) || count < 0)
+        {
+            LabItemResult.Text = "输入无效：请输入不小于 0 的整数物品数量。";
+            return;
+        }
+
+        var stackSize = ComboStackSize.SelectedIndex switch { 1 => 16, 2 => 1, _ => 64 };
+        var r = ModMcCalc.ConvertItemCount(count, stackSize);
+        LabItemResult.Text =
+            $"共 {count} 个（堆叠上限 {stackSize}）：{r.Stacks} 组 + {r.Remainder} 个\n" +
+            $"潜影盒（27 格）：{r.ShulkerBoxes} 盒 + 余 {r.ShulkerRemainder} 个\n" +
+            $"大箱子（54 格）：{r.DoubleChests} 箱 + 余 {r.DoubleChestRemainder} 个";
     }
 }

@@ -141,8 +141,12 @@
                     </Grid>
                     <TextBlock x:Name="LabFind" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
                                Text="尚未查找。" />
-                    <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyFind" Margin="0,10,0,0"
-                                    HorizontalAlignment="Left" Text="复制查找结果" Click="BtnCopyFind_Click" />
+                    <WrapPanel Margin="0,10,0,0">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCopyFind" Margin="0,0,15,0"
+                                        Text="复制查找结果" Click="BtnCopyFind_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExportFind" Margin="0,0,15,0"
+                                        Text="导出 TXT" Click="BtnExportFind_Click" />
+                    </WrapPanel>
                 </StackPanel>
             </local:MyCard>
 
