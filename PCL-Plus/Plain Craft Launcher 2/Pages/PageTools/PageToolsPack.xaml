@@ -83,6 +83,8 @@
                                         Text="复制校验摘要" Click="BtnCopyInspect_Click" IsEnabled="False" />
                         <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnOpenPack" Margin="0,0,15,15"
                                         Text="打开所在目录" Click="BtnOpenPack_Click" IsEnabled="False" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnExportInspect" Margin="0,0,15,15"
+                                        Text="导出摘要 TXT" Click="BtnExportInspect_Click" IsEnabled="False" />
                     </WrapPanel>
                     <Border Background="#14000000" CornerRadius="4" Padding="12,10" BorderBrush="#22000000" BorderThickness="1">
                         <TextBlock x:Name="LabInspect" FontFamily="Consolas" FontSize="12.5" Opacity="0.88" TextWrapping="Wrap"

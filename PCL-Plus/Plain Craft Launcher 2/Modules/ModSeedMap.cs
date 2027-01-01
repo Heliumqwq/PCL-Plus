@@ -208,6 +208,15 @@ public static class ModSeedMap
         return ((int)Math.Floor(x * scale), (int)Math.Floor(z * scale));
     }
 
+    /// <summary>计算两点间的水平直线距离、曼哈顿距离与坐标差。</summary>
+    public static (double Distance, double Manhattan, double DeltaX, double DeltaZ) MeasureDistance(
+        double x1, double z1, double x2, double z2)
+    {
+        var dx = x2 - x1;
+        var dz = z2 - z1;
+        return (Math.Sqrt(dx * dx + dz * dz), Math.Abs(dx) + Math.Abs(dz), dx, dz);
+    }
+
     /// <summary>生成在指定维度传送到对应坐标的指令（Java 版 /execute in ... run tp）。</summary>
     public static string BuildTpCommand(int x, int z, SeedDimension dimension)
     {

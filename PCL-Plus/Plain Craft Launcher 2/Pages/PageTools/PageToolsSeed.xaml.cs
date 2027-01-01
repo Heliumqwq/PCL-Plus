@@ -766,6 +766,42 @@ public partial class PageToolsSeed
         }
     }
 
+    private void BtnMeasureDistance_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!TryParseCoord(TextDistX1.Text, out var x1) || !TryParseCoord(TextDistZ1.Text, out var z1) ||
+            !TryParseCoord(TextDistX2.Text, out var x2) || !TryParseCoord(TextDistZ2.Text, out var z2))
+        {
+            LabDistance.Text = "输入无效：四个坐标都必须是数字。";
+            return;
+        }
+
+        var m = ModSeedMap.MeasureDistance(x1, z1, x2, z2);
+        LabDistance.Text =
+            $"起点 ({Math.Floor(x1):0}, {Math.Floor(z1):0}) → 终点 ({Math.Floor(x2):0}, {Math.Floor(z2):0})：" +
+            $"直线 {m.Distance:0.##} 格，曼哈顿 {m.Manhattan:0.##} 格（ΔX {m.DeltaX:0.##}，ΔZ {m.DeltaZ:0.##}）";
+    }
+
+    private void BtnCopyDistance_Click(object sender, MouseButtonEventArgs e)
+    {
+        try
+        {
+            var text = (LabDistance.Text ?? "").Trim();
+            if (text.Length == 0 || text.StartsWith("尚未", StringComparison.Ordinal) ||
+                text.StartsWith("输入无效", StringComparison.Ordinal))
+            {
+                HintService.Hint("当前没有可复制的距离结果。", HintType.Info);
+                return;
+            }
+
+            Clipboard.SetText(text);
+            HintService.Hint("已复制距离计算结果。", HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("复制失败：" + ex.Message, HintType.Error);
+        }
+    }
+
     private void BtnCopyTp_Click(object sender, MouseButtonEventArgs e)
     {
         if (!_convertReady)

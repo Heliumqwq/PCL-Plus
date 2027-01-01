@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.1
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.2
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.2（2027-01-01） — 坐标距离计算与校验摘要导出
+
+- 种子查找器新增坐标距离计算（直线 / 曼哈顿 / ΔX / ΔZ 与复制）。
+- 版本打包+ 校验后新增「导出摘要 TXT」。
+- 离线测试 `test5` 48 项全部通过；`test9` 45 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.2.exe`（23.83 MB，SHA-256 `ea3c6a4a1972e1bdbc5f481d332849fa81d6307b84698819e2a2acd7ff0e266e`）；`sources/PCL+ 1.21.2-source.zip`（4634.3 KB，SHA-256 `b1f1faa3084cd1c05f8d4e4b600e166fc46f40a9db6a0858e12ea44eefc0f237`）。
 
 ## v1.21.1（2027-01-01） — 游戏刻时间换算与校验目录快捷打开
 

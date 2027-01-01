@@ -353,6 +353,8 @@ public partial class PageToolsPack
         LabInspect.Text = "正在校验版本包完整性…";
         BtnExtract.IsEnabled = false;
         BtnCopyInspect.IsEnabled = false;
+        BtnOpenPack.IsEnabled = false;
+        BtnExportInspect.IsEnabled = false;
         BtnInspect.IsEnabled = false;
         _inspectSummary = null;
         try
@@ -381,6 +383,7 @@ public partial class PageToolsPack
             });
             LabInspect.Text = _inspectSummary;
             BtnCopyInspect.IsEnabled = true;
+            BtnExportInspect.IsEnabled = true;
             HintService.Hint("版本包校验通过。", HintType.Success);
         }
         catch (Exception ex)
@@ -443,6 +446,32 @@ public partial class PageToolsPack
         catch (Exception ex)
         {
             HintService.Hint("打开目录失败：" + ex.Message, HintType.Error);
+        }
+    }
+
+    private void BtnExportInspect_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_inspectSummary))
+        {
+            HintService.Hint("请先校验一个版本包。", HintType.Info);
+            return;
+        }
+
+        try
+        {
+            var baseName = string.IsNullOrWhiteSpace(_inspectPath)
+                ? "版本包校验摘要"
+                : Path.GetFileNameWithoutExtension(_inspectPath) + "-校验摘要";
+            var path = SystemDialogs.SelectSaveFile("导出校验摘要", baseName + ".txt",
+                "文本文件 (*.txt)|*.txt", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+            if (string.IsNullOrWhiteSpace(path)) return;
+            if (!path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) path += ".txt";
+            File.WriteAllText(path, _inspectSummary, new System.Text.UTF8Encoding(true));
+            HintService.Hint("校验摘要已导出到：" + path, HintType.Success);
+        }
+        catch (Exception ex)
+        {
+            HintService.Hint("导出失败：" + ex.Message, HintType.Error);
         }
     }
 
