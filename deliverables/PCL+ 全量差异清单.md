@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.23.0）
+# PCL+ 全量差异清单（截至 1.23.1）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.23.0
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.23.1
 每条给出「功能 — 实现方式」；以下条目包含原版已有功能的增强版与本改版新增功能。
 
 ---
@@ -80,6 +80,7 @@
 - 火把亮度与装备耐久（1.22.8）：百宝箱新增「火把亮度与防刷怪间距」（光源亮度、最大安全距离与网格间距）与「装备耐久与经验修补计算」（平均可用次数、消耗概率与经验修补所需经验）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 皮肤图片兼容与 128 开关（1.22.9）：修复皮肤编辑 / 衣柜预览把 JPEG 等内容误判为「不是 PNG」的问题，按图片内容读取并在保存 / 应用时规范化为 PNG；新增独立设置「兼容 128×128 皮肤」（默认关闭，开启后最近邻缩放为 64×64），设置、皮肤编辑与衣柜页面均可切换 — `Modules/Minecraft/ModSkinImageCompat.cs`、`ModSkinEditor.cs`、`ModWardrobe.cs`、`PageToolsSkinEditor`、`PageToolsWardrobe`、`PageSetupUI`、`Config.cs`。
 - 红石信号与盔甲减伤（1.23.0）：百宝箱新增「红石信号与中继器计算」（末端信号强度、中继器数量）与「盔甲减伤计算」（有效护甲、减伤比例、实际伤害）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
+- 爆炸伤害计算（1.23.1）：百宝箱新增「爆炸伤害计算」，严格按 Java 版 Wiki 公式计算原始爆炸伤害、难度修正、盔甲（护甲 / 韧性）、附魔（保护 / 爆炸保护 EPF 封顶 20）与抗性提升，支持爆炸物预设 / 自定义威力、距离与暴露度（方块遮挡与角度）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 新功能（1.21.3）：种子查找器结构查找新增复制传送命令（按维度批量生成 /execute in ... run tp）；百宝箱新增熔炉燃料换算（常见燃料可烧炼物品总数与组数） — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsSeed`。
 - 小工具补充（1.21.2）：种子查找器新增坐标距离计算（直线 / 曼哈顿 / ΔX / ΔZ 与复制）；版本打包 校验新增导出摘要 TXT — `Modules/ModSeedMap.cs`、`Pages/PageTools/PageToolsSeed`、`PageToolsPack`。
 - 小工具补充（1.21.1）：百宝箱新增游戏刻时间换算（刻 ↔ 秒 / 分钟 / 游戏日）；版本打包 校验后新增「打开所在目录」 — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsPack`。版本号改为末位递增、满十进一。

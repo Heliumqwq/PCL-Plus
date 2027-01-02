@@ -757,6 +757,66 @@
                                Text="尚未计算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="爆炸伤害计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="严格按 Java 版 Wiki 公式计算爆炸伤害：impact = (1 - 距离 / (2 × 威力)) × 暴露度，原始伤害 = (impact² + impact) / 2 × 7 × (2 × 威力) + 1；再依次计算难度修正、盔甲（护甲与韧性）、附魔（保护 / 爆炸保护，EPF 封顶 20）与抗性提升。暴露度由方块遮挡与相对角度决定（0–100%），伤害公式本身没有单独的角度系数。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Text="爆炸物" Margin="0,0,10,8" />
+                        <local:MyComboBox Grid.Column="1" Grid.Row="0" x:Name="ComboExplosive" Height="28"
+                                          DropDownWidthSync="False" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="2" Grid.Row="0" VerticalAlignment="Center" Text="威力" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="3" Grid.Row="0" x:Name="TextExplosivePower" Height="28" Text="4"
+                                         HintText="例如：4" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="4" Grid.Row="0" VerticalAlignment="Center" Text="距离" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="5" Grid.Row="0" x:Name="TextExplosionDistance" Height="28" Text="4"
+                                         HintText="格，例如：4" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="6" Grid.Row="0" VerticalAlignment="Center" Text="暴露度 %" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="7" Grid.Row="0" x:Name="TextExplosionExposure" Height="28" Text="100"
+                                         HintText="0–100" Margin="0,0,0,8" />
+
+                        <TextBlock Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" Text="难度" Margin="0,0,10,8" />
+                        <local:MyComboBox Grid.Column="1" Grid.Row="1" x:Name="ComboExplosionDifficulty" Height="28"
+                                          DropDownWidthSync="False" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="2" Grid.Row="1" VerticalAlignment="Center" Text="护甲值" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="3" Grid.Row="1" x:Name="TextExplosionArmor" Height="28" Text="20"
+                                         HintText="0–100" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="4" Grid.Row="1" VerticalAlignment="Center" Text="盔甲韧性" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="5" Grid.Row="1" x:Name="TextExplosionToughness" Height="28" Text="8"
+                                         HintText="0–100" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="6" Grid.Row="1" VerticalAlignment="Center" Text="抗性提升" Margin="0,0,10,8" />
+                        <local:MyComboBox Grid.Column="7" Grid.Row="1" x:Name="ComboExplosionResistance" Height="28"
+                                          DropDownWidthSync="False" Margin="0,0,0,8" />
+
+                        <TextBlock Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" Text="保护总等级" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="1" Grid.Row="2" x:Name="TextExplosionProtection" Height="28" Text="0"
+                                         HintText="所有盔甲之和" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="2" Grid.Row="2" VerticalAlignment="Center" Text="爆炸保护总等级" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="3" Grid.Row="2" x:Name="TextExplosionBlastProtection" Height="28" Text="0"
+                                         HintText="所有盔甲之和" Margin="0,0,15,8" />
+                        <local:MyButton Grid.Column="4" Grid.Row="2" Grid.ColumnSpan="4" Height="35" MinWidth="140" Padding="13,0"
+                                        x:Name="BtnCalcExplosion" ColorType="Highlight" Text="计算爆炸伤害"
+                                        HorizontalAlignment="Right" Margin="0,0,0,8" Click="BtnCalcExplosion_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabExplosionResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

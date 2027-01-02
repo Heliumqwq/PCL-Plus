@@ -8,7 +8,7 @@ namespace PCL;
 ///     Minecraft 实用计算（纯 BCL，可离线测试）：
 ///     信标金字塔 / 范围、熔炉阵列与漏斗传输效率、下界传送门坐标换算、红石比较器信号强度、
 ///     像素圆生成、两点距离 / 方位计算、矿石分布查询、附魔台书架、火把亮度防刷怪、装备耐久、
-///     红石信号与中继器以及盔甲减伤计算。
+///     红石信号与中继器、盔甲减伤以及爆炸伤害计算。
 /// </summary>
 public static class ModPracticalCalc
 {
@@ -470,5 +470,155 @@ public static class ModPracticalCalc
             $"有效护甲值：{effective:0.##}（上限 20）\n" +
             $"减伤比例：{reduction:0.##}%，实际受到伤害：{final:0.##}\n" +
             "提示：Java 版有效护甲 = clamp(护甲 - 伤害 / (2 + 韧性 / 4), 护甲 × 20%, 20)，减伤 = 有效护甲 / 25；保护附魔会在此基础上进一步减伤。";
+    }
+
+    // ===== 爆炸伤害（Java 版 Wiki 公式） =====
+
+    public sealed record ExplosiveType(string Name, double Power);
+
+    public static readonly ExplosiveType[] Explosives =
+    [
+        new("TNT / TNT 矿车（基础威力）", 4),
+        new("苦力怕", 3),
+        new("高压苦力怕", 6),
+        new("末影水晶", 6),
+        new("床 / 重生锚（错误维度）", 5),
+        new("恶魂火球", 1),
+        new("凋灵（生成时）", 7),
+        new("凋灵头颅", 1),
+        new("自定义威力", -1)
+    ];
+
+    public sealed record ExplosionDamageResult(
+        double Power, double Distance, double ExposurePercent,
+        double RawDamage, double DifficultyDamage,
+        double EffectiveArmor, double ArmorReductionPercent, double AfterArmor,
+        double EnchantmentReductionPercent, double AfterEnchantment,
+        double ResistanceReductionPercent, double FinalDamage);
+
+    /// <summary>
+    ///     Wiki 公式：impact = (1 - distance / (2 × power)) × exposure；
+    ///     damage = (float)((impact² + impact) / 2 × 7 × (2 × power) + 1)。
+    ///     exposurePercent 为 0–100；距离超过 2 × power 时不受爆炸影响，返回 0。
+    /// </summary>
+    public static double ExplosionRawDamage(double power, double distance, double exposurePercent)
+    {
+        if (double.IsNaN(power) || double.IsInfinity(power) || power <= 0 || power > 100)
+            throw new ArgumentOutOfRangeException(nameof(power), "爆炸威力必须是大于 0 且不超过 100 的数值。");
+        if (double.IsNaN(distance) || double.IsInfinity(distance) || distance < 0 || distance > 1000)
+            throw new ArgumentOutOfRangeException(nameof(distance), "距离必须是 0 到 1000 之间的数值。");
+        if (double.IsNaN(exposurePercent) || double.IsInfinity(exposurePercent) || exposurePercent < 0 || exposurePercent > 100)
+            throw new ArgumentOutOfRangeException(nameof(exposurePercent), "暴露度必须是 0 到 100 之间的数值。");
+        if (distance > 2d * power) return 0d;
+        var exposure = exposurePercent / 100d;
+        var impact = (1d - distance / (2d * power)) * exposure;
+        return (float)(((impact * impact + impact) / 2d) * 7d * (2d * power) + 1d);
+    }
+
+    /// <summary>难度：0 和平（0）、1 简单（min(伤害/2+1, 伤害)）、2 普通（伤害）、3 困难（伤害 × 1.5）。</summary>
+    public static double ExplosionDifficultyDamage(double rawDamage, int difficulty)
+    {
+        if (double.IsNaN(rawDamage) || double.IsInfinity(rawDamage) || rawDamage < 0)
+            throw new ArgumentOutOfRangeException(nameof(rawDamage), "原始伤害必须是不小于 0 的有限数值。");
+        return difficulty switch
+        {
+            0 => 0d,
+            1 => Math.Min(rawDamage / 2d + 1d, rawDamage),
+            2 => rawDamage,
+            3 => rawDamage * 1.5d,
+            _ => throw new ArgumentOutOfRangeException(nameof(difficulty), "难度必须是 0 到 3（和平 / 简单 / 普通 / 困难）。")
+        };
+    }
+
+    /// <summary>保护每级 1 EPF（4%），爆炸保护每级 2 EPF（8%），合计 EPF 封顶 20（80%）。</summary>
+    public static double EnchantmentReductionPercent(int protectionLevels, int blastProtectionLevels)
+    {
+        if (protectionLevels < 0) throw new ArgumentOutOfRangeException(nameof(protectionLevels), "保护等级不能为负数。");
+        if (blastProtectionLevels < 0) throw new ArgumentOutOfRangeException(nameof(blastProtectionLevels), "爆炸保护等级不能为负数。");
+        var epf = Math.Min(20, protectionLevels + 2 * blastProtectionLevels);
+        return epf * 4d;
+    }
+
+    /// <summary>抗性提升每级减少 20%，5 级及以上达到 100%（免疫）。</summary>
+    public static double ResistanceReductionPercent(int resistanceLevel)
+    {
+        if (resistanceLevel < 0) throw new ArgumentOutOfRangeException(nameof(resistanceLevel), "抗性提升等级不能为负数。");
+        return Math.Min(100d, resistanceLevel * 20d);
+    }
+
+    public static ExplosionDamageResult CalculateExplosion(double power, double distance, double exposurePercent,
+        double armor, double toughness, int protectionLevels, int blastProtectionLevels, int resistanceLevel,
+        int difficulty)
+    {
+        if (double.IsNaN(armor) || double.IsInfinity(armor) || armor < 0 || armor > 100)
+            throw new ArgumentOutOfRangeException(nameof(armor), "护甲值必须是 0 到 100 之间的数值。");
+        if (double.IsNaN(toughness) || double.IsInfinity(toughness) || toughness < 0 || toughness > 100)
+            throw new ArgumentOutOfRangeException(nameof(toughness), "盔甲韧性必须是 0 到 100 之间的数值。");
+        if (protectionLevels < 0 || protectionLevels > 100)
+            throw new ArgumentOutOfRangeException(nameof(protectionLevels), "保护等级必须是 0 到 100 之间的整数。");
+        if (blastProtectionLevels < 0 || blastProtectionLevels > 100)
+            throw new ArgumentOutOfRangeException(nameof(blastProtectionLevels), "爆炸保护等级必须是 0 到 100 之间的整数。");
+        if (resistanceLevel < 0 || resistanceLevel > 5)
+            throw new ArgumentOutOfRangeException(nameof(resistanceLevel), "抗性提升等级必须是 0 到 5 之间的整数。");
+        if (difficulty < 0 || difficulty > 3)
+            throw new ArgumentOutOfRangeException(nameof(difficulty), "难度必须是 0 到 3（和平 / 简单 / 普通 / 困难）。");
+
+        var raw = ExplosionRawDamage(power, distance, exposurePercent);
+        var diff = ExplosionDifficultyDamage(raw, difficulty);
+        var effectiveArmor = diff > 0 ? EffectiveArmor(armor, toughness, diff) : 0d;
+        var armorPct = effectiveArmor / 25d * 100d;
+        var afterArmor = diff > 0 ? diff * (1d - effectiveArmor / 25d) : 0d;
+        var enchPct = EnchantmentReductionPercent(protectionLevels, blastProtectionLevels);
+        var afterEnch = afterArmor * (1d - enchPct / 100d);
+        var resPct = ResistanceReductionPercent(resistanceLevel);
+        var final = afterEnch * (1d - resPct / 100d);
+        return new ExplosionDamageResult(power, distance, exposurePercent, raw, diff, effectiveArmor, armorPct,
+            afterArmor, enchPct, afterEnch, resPct, final);
+    }
+
+    public static string FormatExplosion(int explosiveIndex, double customPower, double distance,
+        double exposurePercent, double armor, double toughness, int protectionLevels,
+        int blastProtectionLevels, int resistanceLevel, int difficulty)
+    {
+        if (explosiveIndex < 0 || explosiveIndex >= Explosives.Length)
+            return "输入无效：未知的爆炸物类型。";
+        var explosive = Explosives[explosiveIndex];
+        var power = explosive.Power > 0 ? explosive.Power : customPower;
+        if (double.IsNaN(power) || double.IsInfinity(power) || power <= 0 || power > 100)
+            return "输入无效：爆炸威力必须是大于 0 且不超过 100 的数值。";
+        if (double.IsNaN(distance) || double.IsInfinity(distance) || distance < 0 || distance > 1000)
+            return "输入无效：距离必须是 0 到 1000 之间的数值。";
+        if (double.IsNaN(exposurePercent) || double.IsInfinity(exposurePercent) || exposurePercent < 0 || exposurePercent > 100)
+            return "输入无效：暴露度必须是 0 到 100 之间的数值（%）。";
+        if (double.IsNaN(armor) || double.IsInfinity(armor) || armor < 0 || armor > 100)
+            return "输入无效：护甲值必须是 0 到 100 之间的数值。";
+        if (double.IsNaN(toughness) || double.IsInfinity(toughness) || toughness < 0 || toughness > 100)
+            return "输入无效：盔甲韧性必须是 0 到 100 之间的数值。";
+        if (protectionLevels < 0 || protectionLevels > 100)
+            return "输入无效：保护总等级必须是 0 到 100 之间的整数。";
+        if (blastProtectionLevels < 0 || blastProtectionLevels > 100)
+            return "输入无效：爆炸保护总等级必须是 0 到 100 之间的整数。";
+        if (resistanceLevel < 0 || resistanceLevel > 5)
+            return "输入无效：抗性提升等级必须是 0 到 5 之间的整数。";
+        if (difficulty < 0 || difficulty > 3)
+            return "输入无效：难度必须是 和平 / 简单 / 普通 / 困难 之一。";
+
+        var result = CalculateExplosion(power, distance, exposurePercent, armor, toughness, protectionLevels,
+            blastProtectionLevels, resistanceLevel, difficulty);
+        var difficultyNames = new[] { "和平", "简单", "普通", "困难" };
+        var epf = Math.Min(20, protectionLevels + 2 * blastProtectionLevels);
+        var rangeNote = distance > 2d * power
+            ? $"\n距离超过爆炸影响范围（2 × 威力 = {2d * power:0.##} 格），不会受到爆炸伤害。"
+            : "";
+        return
+            $"爆炸物：{explosive.Name}（威力 {power:0.##}，影响半径约 {2d * power:0.##} 格）\n" +
+            $"距离：{distance:0.##} 格，暴露度：{exposurePercent:0.##}%（由方块遮挡与相对角度决定）\n" +
+            $"原始爆炸伤害：{result.RawDamage:0.##} 点\n" +
+            $"难度修正（{difficultyNames[difficulty]}）：{result.DifficultyDamage:0.##} 点\n" +
+            $"盔甲减伤：护甲 {armor:0.##} / 韧性 {toughness:0.##} → 有效护甲 {result.EffectiveArmor:0.##}，减伤 {result.ArmorReductionPercent:0.##}%，剩余 {result.AfterArmor:0.##} 点\n" +
+            $"附魔减伤：保护 {protectionLevels} 级 + 爆炸保护 {blastProtectionLevels} 级 → EPF {epf}，减伤 {result.EnchantmentReductionPercent:0.##}%，剩余 {result.AfterEnchantment:0.##} 点\n" +
+            $"抗性提升：{resistanceLevel} 级 → 减伤 {result.ResistanceReductionPercent:0.##}%，最终伤害 {result.FinalDamage:0.##} 点（约 {result.FinalDamage / 2d:0.##} 颗心）" +
+            rangeNote + "\n" +
+            "说明：严格按 Java 版 Wiki 顺序：原始爆炸伤害 → 难度修正 → 盔甲 → 附魔（保护 / 爆炸保护，EPF 封顶 20）→ 抗性提升；爆炸伤害公式不含独立角度系数，角度通过射线遮挡影响暴露度。";
     }
 }

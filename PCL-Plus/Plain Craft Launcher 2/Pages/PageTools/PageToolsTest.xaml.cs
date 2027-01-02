@@ -83,6 +83,27 @@ public partial class PageToolsTest
         ComboUnbreaking.Items.Add(new MyComboBoxItem { Content = "耐久 II" });
         ComboUnbreaking.Items.Add(new MyComboBoxItem { Content = "耐久 III" });
         ComboUnbreaking.SelectedIndex = 0;
+        foreach (var explosive in ModPracticalCalc.Explosives)
+            ComboExplosive.Items.Add(new MyComboBoxItem
+            {
+                Content = explosive.Power > 0
+                    ? $"{explosive.Name}（威力 {explosive.Power:0.##}）"
+                    : explosive.Name
+            });
+        ComboExplosive.SelectionChanged += (_, _) => _SyncExplosivePower();
+        ComboExplosive.SelectedIndex = 0;
+        ComboExplosionDifficulty.Items.Add(new MyComboBoxItem { Content = "和平（不造成伤害）" });
+        ComboExplosionDifficulty.Items.Add(new MyComboBoxItem { Content = "简单（伤害 / 2 + 1）" });
+        ComboExplosionDifficulty.Items.Add(new MyComboBoxItem { Content = "普通（原伤害）" });
+        ComboExplosionDifficulty.Items.Add(new MyComboBoxItem { Content = "困难（伤害 × 1.5）" });
+        ComboExplosionDifficulty.SelectedIndex = 2;
+        ComboExplosionResistance.Items.Add(new MyComboBoxItem { Content = "0 级（无）" });
+        ComboExplosionResistance.Items.Add(new MyComboBoxItem { Content = "I 级（减伤 20%）" });
+        ComboExplosionResistance.Items.Add(new MyComboBoxItem { Content = "II 级（减伤 40%）" });
+        ComboExplosionResistance.Items.Add(new MyComboBoxItem { Content = "III 级（减伤 60%）" });
+        ComboExplosionResistance.Items.Add(new MyComboBoxItem { Content = "IV 级（减伤 80%）" });
+        ComboExplosionResistance.Items.Add(new MyComboBoxItem { Content = "V 级（免疫）" });
+        ComboExplosionResistance.SelectedIndex = 0;
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -1134,5 +1155,39 @@ public partial class PageToolsTest
         }
 
         LabArmorResult.Text = ModPracticalCalc.FormatArmor(armor, toughness, damage);
+    }
+
+    private void _SyncExplosivePower()
+    {
+        var index = ComboExplosive.SelectedIndex;
+        if (index < 0 || index >= ModPracticalCalc.Explosives.Length || TextExplosivePower is null) return;
+        var power = ModPracticalCalc.Explosives[index].Power;
+        if (power > 0) TextExplosivePower.Text = power.ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private void BtnCalcExplosion_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!TryParseNumber(TextExplosivePower.Text, out var power) ||
+            !TryParseNumber(TextExplosionDistance.Text, out var distance) ||
+            !TryParseNumber(TextExplosionExposure.Text, out var exposure) ||
+            !TryParseNumber(TextExplosionArmor.Text, out var armor) ||
+            !TryParseNumber(TextExplosionToughness.Text, out var toughness))
+        {
+            LabExplosionResult.Text = "输入无效：威力、距离、暴露度、护甲值与盔甲韧性都必须是数值。";
+            return;
+        }
+
+        if (!int.TryParse((TextExplosionProtection.Text ?? "").Trim(), out var protection) ||
+            !int.TryParse((TextExplosionBlastProtection.Text ?? "").Trim(), out var blastProtection))
+        {
+            LabExplosionResult.Text = "输入无效：保护总等级与爆炸保护总等级都必须是整数。";
+            return;
+        }
+
+        var resistance = Math.Clamp(ComboExplosionResistance.SelectedIndex, 0, 5);
+        var difficulty = Math.Clamp(ComboExplosionDifficulty.SelectedIndex, 0, 3);
+        var explosiveIndex = Math.Max(0, ComboExplosive.SelectedIndex);
+        LabExplosionResult.Text = ModPracticalCalc.FormatExplosion(explosiveIndex, power, distance, exposure, armor,
+            toughness, protection, blastProtection, resistance, difficulty);
     }
 }

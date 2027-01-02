@@ -1,9 +1,17 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.23.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.23.1
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.23.1（2027-01-02） — 爆炸伤害计算（Wiki 公式）
+
+- 百宝箱新增「爆炸伤害计算」，严格按 Java 版 Wiki 公式逐级计算爆炸物威力、距离、暴露度、难度、盔甲、附魔与抗性提升。
+- 离线测试 test9 扩充到 183 项全部通过；test3 47 项、test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.23.1.exe`（23.99 MB，SHA-256 `7cb672f6f3f480dfe5ac410016a461bc6391e1a7317981902bfb0012f26a6dce`）；`sources/PCL+ 1.23.1-source.zip`（4687.5 KB，SHA-256 `7d372fe23683432dbd82e80d534542f0fc08b65610a2be3811ca8e33ea322e28`）。
 
 ## v1.23.0（2027-01-02） — 红石信号中继器与盔甲减伤计算
 

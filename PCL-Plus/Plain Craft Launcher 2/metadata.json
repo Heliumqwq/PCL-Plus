@@ -1,10 +1,10 @@
 ﻿{
   "name": "PCL+",
   "version": {
-    "base": "1.23.0",
+    "base": "1.23.1",
     "upstream": "2.12.1",
     "suffix": "",
-    "code": 244
+    "code": 245
   },
   "licenses": [
     {
