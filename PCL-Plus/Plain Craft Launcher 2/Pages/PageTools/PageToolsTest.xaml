@@ -362,6 +362,33 @@
                                Text="尚未换算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="药水配方查找">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="按分类查看所有药水的酿造配方：选择分类或输入药水 / 原料名称，点击「查找配方」即可查看基础药水、原料、效果、持续时间、红石延长 / 萤石粉强化与发酵蛛眼转化。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="190" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="搜索" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextPotionSearch" Height="28"
+                                         HintText="药水名称 / 原料，例如：治疗、下界疣、夜视" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="分类" Margin="0,0,20,0" />
+                        <local:MyComboBox Grid.Column="3" x:Name="ComboPotionCategory" Height="28" DropDownWidthSync="False" />
+                    </Grid>
+                    <WrapPanel ItemHeight="50">
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPotionSearch" Margin="0,0,15,15"
+                                        ColorType="Highlight" Text="查找配方" Click="BtnPotionSearch_Click" />
+                        <local:MyButton Height="35" MinWidth="140" Padding="13,0" x:Name="BtnPotionAll" Margin="0,0,15,15"
+                                        Text="显示全部药水" Click="BtnPotionAll_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LabPotionResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="请选择分类、输入关键词后点击「查找配方」，或点击「显示全部药水」查看所有药水的酿造配方。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

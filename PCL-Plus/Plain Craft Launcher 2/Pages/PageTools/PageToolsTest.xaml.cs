@@ -49,6 +49,11 @@ public partial class PageToolsTest
         ComboFuel.Items.Add(new MyComboBoxItem { Content = "干海带块（20 个）" });
         ComboFuel.Items.Add(new MyComboBoxItem { Content = "竹子（0.25 个）" });
         ComboFuel.SelectedIndex = 0;
+        ComboPotionCategory.Items.Add(new MyComboBoxItem { Content = ModPotionRecipes.CategoryAll });
+        foreach (var category in ModPotionRecipes.Categories)
+            ComboPotionCategory.Items.Add(new MyComboBoxItem { Content = category });
+        ComboPotionCategory.SelectedIndex = 0;
+        ComboPotionCategory.SelectionChanged += (_, _) => _RefreshPotionRecipes();
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -890,5 +895,30 @@ public partial class PageToolsTest
         LabBrewingResult.Text =
             $"{potions} 瓶药水：{plan.Batches} 批（每批最多 3 瓶），需烈焰粉 {plan.BlazePowder} 个，" +
             $"耗时 {plan.Ticks} 游戏刻 = {plan.Seconds:0.##} 秒（约 {plan.Seconds / 60.0:0.##} 分钟）";
+    }
+
+    private void BtnPotionSearch_Click(object sender, MouseButtonEventArgs e)
+    {
+        _RefreshPotionRecipes();
+    }
+
+    private void BtnPotionAll_Click(object sender, MouseButtonEventArgs e)
+    {
+        TextPotionSearch.Text = "";
+        if (ComboPotionCategory.SelectedIndex != 0)
+            ComboPotionCategory.SelectedIndex = 0;
+        else
+            _RefreshPotionRecipes();
+    }
+
+    private void _RefreshPotionRecipes()
+    {
+        var keyword = (TextPotionSearch.Text ?? "").Trim();
+        var category = ComboPotionCategory.SelectedIndex <= 0
+            ? ModPotionRecipes.CategoryAll
+            : ModPotionRecipes.Categories[Math.Min(ComboPotionCategory.SelectedIndex - 1,
+                ModPotionRecipes.Categories.Length - 1)];
+        var recipes = ModPotionRecipes.Filter(keyword, category);
+        LabPotionResult.Text = ModPotionRecipes.FormatList(recipes, keyword, category);
     }
 }

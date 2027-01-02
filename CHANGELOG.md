@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.6
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.7
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.7（2027-01-02） — 药水配方查找
+
+- 百宝箱新增「药水配方查找」分类，按五类展示所有药水酿造配方并支持名称 / 原料搜索。
+- 每条配方展示基础药水、原料、效果、时长、红石延长 / 萤石粉强化、发酵蛛眼转化与说明。
+- 离线测试 `test9` 72 项全部通过；`test1` 21 项、`test5` 48 项、`test6` 17 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.7.exe`（23.88 MB，SHA-256 `10bedc719136a0566d0c8fbbb51f6f99b4f1ab90b588afc8b8472c088a903103`）；`sources/PCL+ 1.21.7-source.zip`（4653.1 KB，SHA-256 `ea1e40ddf4324712cc2b7aaf1a7dc89637bc000be63ed4d99448abfb1933b54c`）。
 
 ## v1.21.6（2027-01-01） — 插件站与更多彩蛋
 
