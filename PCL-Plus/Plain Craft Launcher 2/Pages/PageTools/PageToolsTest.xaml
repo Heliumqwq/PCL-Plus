@@ -444,6 +444,51 @@
                                Text="尚未查询。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="信标金字塔计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择信标等级，查看所需矿物方块总数、各层尺寸与数量以及信标作用范围。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="信标等级" Margin="0,0,20,0" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboBeaconLevel" Height="28" DropDownWidthSync="False"
+                                          Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcBeacon"
+                                        ColorType="Highlight" Text="计算信标" Click="BtnCalcBeacon_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabBeaconResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="熔炉阵列效率计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入熔炉数量与要烧炼的物品数量，计算每分钟 / 每小时产能、烧炼耗时、所需煤炭与输入漏斗数量（每台熔炉 10 秒烧 1 个，漏斗约 2.5 个/秒）。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="熔炉数量" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextFurnaceCount" Height="28" Text="1"
+                                         HintText="例如：32" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="物品数量" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextFurnaceItems" Height="28" Text="64"
+                                         HintText="例如：1024" Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="4" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcFurnace"
+                                        ColorType="Highlight" Text="计算效率" Click="BtnCalcFurnace_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabFurnaceResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

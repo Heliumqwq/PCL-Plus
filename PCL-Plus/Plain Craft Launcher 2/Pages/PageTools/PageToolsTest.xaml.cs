@@ -54,6 +54,11 @@ public partial class PageToolsTest
             ComboPotionCategory.Items.Add(new MyComboBoxItem { Content = category });
         ComboPotionCategory.SelectedIndex = 0;
         ComboPotionCategory.SelectionChanged += (_, _) => _RefreshPotionRecipes();
+        ComboBeaconLevel.Items.Add(new MyComboBoxItem { Content = "1 级（3×3）" });
+        ComboBeaconLevel.Items.Add(new MyComboBoxItem { Content = "2 级（3×3 + 5×5）" });
+        ComboBeaconLevel.Items.Add(new MyComboBoxItem { Content = "3 级（3×3 + 5×5 + 7×7）" });
+        ComboBeaconLevel.Items.Add(new MyComboBoxItem { Content = "4 级（3×3 + 5×5 + 7×7 + 9×9）" });
+        ComboBeaconLevel.SelectedIndex = 0;
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -957,5 +962,28 @@ public partial class PageToolsTest
         }
 
         LabGameTimeResult.Text = ModGameTime.Format(ticks, day);
+    }
+
+    private void BtnCalcBeacon_Click(object sender, MouseButtonEventArgs e)
+    {
+        var level = ComboBeaconLevel.SelectedIndex + 1;
+        LabBeaconResult.Text = ModPracticalCalc.FormatBeacon(level);
+    }
+
+    private void BtnCalcFurnace_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextFurnaceCount.Text ?? "").Trim(), out var furnaces) || furnaces <= 0)
+        {
+            LabFurnaceResult.Text = "输入无效：熔炉数量必须是大于 0 的整数。";
+            return;
+        }
+
+        if (!long.TryParse((TextFurnaceItems.Text ?? "").Trim(), out var items) || items < 0)
+        {
+            LabFurnaceResult.Text = "输入无效：物品数量必须是不小于 0 的整数。";
+            return;
+        }
+
+        LabFurnaceResult.Text = ModPracticalCalc.FormatFurnace(furnaces, items);
     }
 }

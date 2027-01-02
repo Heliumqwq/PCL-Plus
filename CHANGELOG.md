@@ -1,9 +1,17 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.3
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.4
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.22.4（2027-01-02） — 信标与熔炉阵列计算
+
+- 百宝箱新增「信标金字塔计算」与「熔炉阵列效率计算」。
+- 离线测试 test9 扩充到 123 项全部通过；test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.22.4.exe`（23.93 MB，SHA-256 `0297f463b711d277b693df421e6a12d9797141af36ab5803ce570706adb32eff`）；`sources/PCL+ 1.22.4-source.zip`（4668.3 KB，SHA-256 `22931cd9fe298056f0f4cc795b6cd7cff0470d334d983748dfbd24038632be39`）。
 
 ## v1.22.3（2027-01-02） — 版本选择列表改为实例列表样式
 
