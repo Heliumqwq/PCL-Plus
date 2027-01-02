@@ -737,21 +737,8 @@ public partial class PageDownloadCompDetail
         var selected = ModBase.RunInUiWait(() =>
         {
             var items = new List<MyListItem>();
-            foreach (var (_, choice) in entries)
-            {
-                var label = $"{choice.Name}  ·  {choice.GameVersion}  ·  {choice.Loaders}" +
-                            (choice.CanInstall ? "" : "（不可安装）");
-                var item = new MyListItem { Title = label, IsScaleAnimationEnabled = false };
-                if (!choice.CanInstall)
-                {
-                    item.IsEnabled = false;
-                    item.Opacity = 0.55;
-                    item.ToolTip = choice.DisabledReason;
-                    ToolTipService.SetShowOnDisabled(item, true);
-                }
-
-                items.Add(item);
-            }
+            foreach (var (version, choice) in entries)
+                items.Add(_CreateInstanceSelectionItem(version, choice));
 
             return ModMain.MyMsgBoxMultiSelect(items,
                 ModResourceInstallFlow.GetVersionPickerTitle(kind, withDependencies),
@@ -765,6 +752,60 @@ public partial class PageDownloadCompDetail
         if (result.Count == 0)
             HintService.Hint("没有选择可安装的游戏版本。", HintType.Warning);
         return result;
+    }
+
+    /// <summary>按实例选择列表的样式构建版本多选项（图标、标题、描述、标签）。</summary>
+    private static MyListItem _CreateInstanceSelectionItem(McInstance version, ResourceVersionChoice choice)
+    {
+        var info = version.Info;
+        var item = new MyListItem
+        {
+            Title = version.Name,
+            Info = version.Desc ?? "",
+            Height = 42d,
+            Tag = version,
+            SnapsToDevicePixels = true,
+            IsScaleAnimationEnabled = false,
+            Type = MyListItem.CheckType.CheckBox
+        };
+        var tags = new List<string> { info.VanillaName };
+        if (info.HasForge)
+            tags.Add("Forge " + info.Forge);
+        else if (info.HasNeoForge)
+            tags.Add("NeoForge " + info.NeoForge);
+        else if (info.HasCleanroom)
+            tags.Add("Cleanroom " + info.Cleanroom);
+        else if (info.HasLabyMod)
+            tags.Add("LabyMod " + info.LabyMod);
+        else if (info.HasQuilt)
+            tags.Add("Quilt " + info.Quilt);
+        else if (info.HasFabric)
+            tags.Add("Fabric " + info.Fabric);
+        if (info.HasLiteLoader) tags.Add("LiteLoader");
+        if (info.HasOptiFine) tags.Add("OptiFine " + info.OptiFine);
+        if (!choice.CanInstall) tags.Add("不可安装");
+        item.Tags = tags;
+        try
+        {
+            if (version.Logo.EndsWith(@"PCL\Logo.png"))
+                item.Logo = version.PathInstance + @"PCL\Logo.png";
+            else
+                item.Logo = version.Logo;
+        }
+        catch (Exception)
+        {
+            item.Logo = "pack://application:,,,/images/Blocks/RedstoneBlock.png";
+        }
+
+        if (!choice.CanInstall)
+        {
+            item.IsEnabled = false;
+            item.Opacity = 0.55;
+            item.ToolTip = choice.DisabledReason;
+            ToolTipService.SetShowOnDisabled(item, true);
+        }
+
+        return item;
     }
 
     private void _DownloadDataPackToInstances(ModComp.CompFile file, List<McInstance> instances)
