@@ -577,6 +577,362 @@ public partial class PageDownloadCompDetail
         }, "Download CompDetail Save");
     }
 
+    // 资源下载方式弹窗：模组 / 材质包 / 光影点击后先询问安装方式
+    public void Download_Click(object sender, EventArgs e)
+    {
+        var file = sender switch
+        {
+            FrameworkElement Element when Element.Tag is ModComp.CompFile CompFile => CompFile,
+            FrameworkElement Element when Element.Parent is FrameworkElement Parent && Parent.Tag is ModComp.CompFile CompFile => CompFile,
+            FrameworkElement Element when Element.Parent is FrameworkElement Parent && Parent.Parent is FrameworkElement GrandParent && GrandParent.Tag is ModComp.CompFile CompFile => CompFile,
+            _ => null
+        };
+        if (file is null) return;
+        var kind = file.Type switch
+        {
+            ModComp.CompType.Mod => ResourceKind.Mod,
+            ModComp.CompType.ResourcePack => ResourceKind.ResourcePack,
+            ModComp.CompType.Shader => ResourceKind.Shader,
+            _ => (ResourceKind?)null
+        };
+        if (kind is null)
+        {
+            Save_Click(sender, e);
+            return;
+        }
+
+        _ShowResourceDownloadDialog(file, kind.Value);
+    }
+
+    private void _ShowResourceDownloadDialog(ModComp.CompFile file, ResourceKind kind)
+    {
+        try
+        {
+            var options = ModResourceInstallFlow.GetOptions(kind);
+            var radios = options.Select(option => (IMyRadio)new MyRadioBox { Text = option.Label }).ToList();
+            var choice = ModMain.MyMsgBoxSelect(radios, ModResourceInstallFlow.GetModeTitle(kind),
+                button1: "下一步", button2: "取消");
+            if (choice is null || choice.Value < 0 || choice.Value >= options.Count) return;
+            var mode = options[choice.Value].Mode;
+            if (mode == ResourceInstallMode.SaveAs)
+            {
+                ModBase.RunInNewThread(() => _SaveResourceAs(file), "Comp SaveAs");
+                return;
+            }
+
+            ModBase.RunInNewThread(() =>
+            {
+                try
+                {
+                    var instance = _PickInstanceForResource(file, kind, mode == ResourceInstallMode.InstallWithDependencies);
+                    if (instance is null) return;
+                    if (mode == ResourceInstallMode.InstallWithDependencies && kind == ResourceKind.Mod)
+                        _DownloadResourceWithDependencies(file, instance);
+                    else
+                        _DownloadResourceToInstance(file, instance);
+                }
+                catch (Exception ex)
+                {
+                    ModBase.Log(ex, "[Comp] 下载资源失败", ModBase.LogLevel.Feedback, userSummary: "下载资源失败");
+                }
+            }, "Comp Download");
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "打开资源下载方式弹窗失败", ModBase.LogLevel.Feedback,
+                userSummary: "打开资源下载方式弹窗失败");
+        }
+    }
+
+    private static string _ResourceSubFolder(ModComp.CompType type) => type switch
+    {
+        ModComp.CompType.Mod => "mods\\",
+        ModComp.CompType.ResourcePack => "resourcepacks\\",
+        ModComp.CompType.Shader => "shaderpacks\\",
+        ModComp.CompType.World => "saves\\",
+        _ => ""
+    };
+
+    private static string _ResourceTypeName(ModComp.CompType type) => type switch
+    {
+        ModComp.CompType.Mod => "模组",
+        ModComp.CompType.ResourcePack => "材质包",
+        ModComp.CompType.Shader => "光影",
+        _ => "资源"
+    };
+
+    private static bool _HasAnyModLoader(McInstance version)
+    {
+        var info = version.Info;
+        return info.HasForge || info.HasCleanroom || info.HasFabric || info.HasLegacyFabric ||
+               info.HasQuilt || info.HasNeoForge || info.HasLiteLoader;
+    }
+
+    private static string _GetLoaderSummary(McInstance version)
+    {
+        var info = version.Info;
+        var parts = new List<string>();
+        if (info.HasFabric) parts.Add("Fabric");
+        if (info.HasLegacyFabric) parts.Add("Legacy Fabric");
+        if (info.HasForge) parts.Add("Forge");
+        if (info.HasCleanroom) parts.Add("Cleanroom");
+        if (info.HasNeoForge) parts.Add("NeoForge");
+        if (info.HasQuilt) parts.Add("Quilt");
+        if (info.HasLiteLoader) parts.Add("LiteLoader");
+        return parts.Count > 0 ? string.Join(" / ", parts) : "无 mod 加载器";
+    }
+
+    private McInstance? _PickInstanceForResource(ModComp.CompFile file, ResourceKind kind, bool withDependencies)
+    {
+        var needLoad = ModInstanceList.mcInstanceListLoader.State != ModBase.LoadState.Finished;
+        if (needLoad)
+        {
+            HintService.Hint("正在读取游戏版本列表……", HintType.Info);
+            ModLoader.LoaderFolderRun(ModInstanceList.mcInstanceListLoader, ModFolder.mcFolderSelected,
+                ModLoader.LoaderFolderRunType.ForceRun, 1, "versions\\", true);
+        }
+
+        var instances = ModInstanceList.mcInstanceList.Values
+            .SelectMany(list => list)
+            .Where(instance => instance is not null)
+            .Distinct()
+            .ToList();
+        if (instances.Count == 0)
+        {
+            HintService.Hint("没有找到可用的游戏版本，请先下载或导入一个游戏版本。", HintType.Warning);
+            return null;
+        }
+
+        var current = ModInstanceList.McMcInstanceSelected;
+        instances = instances
+            .OrderBy(instance => current is not null && ReferenceEquals(instance, current) ? 0 : 1)
+            .ThenBy(instance => instance.Name)
+            .ToList();
+
+        var allowedLoaders = file.ModLoaders.Count > 0 ? file.ModLoaders : _project.ModLoaders;
+        var entries = new List<(McInstance Instance, ResourceVersionChoice Choice)>();
+        foreach (var version in instances)
+        {
+            if (!version.IsLoaded) version.Load();
+            var hasLoader = _HasAnyModLoader(version);
+            var suitable = kind == ResourceKind.Mod && ModComp.IsInstanceSuitableForFile(version, file, allowedLoaders);
+            var choice = ModResourceInstallFlow.BuildVersionChoice(kind, version.Name, version.Info.VanillaName,
+                _GetLoaderSummary(version), hasLoader, suitable);
+            entries.Add((version, choice));
+        }
+
+        var selected = ModBase.RunInUiWait(() =>
+        {
+            var radios = new List<IMyRadio>();
+            foreach (var (_, choice) in entries)
+            {
+                var label = $"{choice.Name}  ·  {choice.GameVersion}  ·  {choice.Loaders}" +
+                            (choice.CanInstall ? "" : "（不可安装）");
+                var radio = new MyRadioBox { Text = label };
+                if (!choice.CanInstall)
+                {
+                    radio.IsEnabled = false;
+                    radio.Opacity = 0.55;
+                    radio.ToolTip = choice.DisabledReason;
+                    ToolTipService.SetShowOnDisabled(radio, true);
+                }
+
+                radios.Add(radio);
+            }
+
+            return ModMain.MyMsgBoxSelect(radios,
+                ModResourceInstallFlow.GetVersionPickerTitle(kind, withDependencies),
+                button1: "开始下载", button2: "取消");
+        });
+        if (selected is null || selected.Value < 0 || selected.Value >= entries.Count) return null;
+        var picked = entries[selected.Value];
+        if (!picked.Choice.CanInstall)
+        {
+            HintService.Hint(picked.Choice.DisabledReason, HintType.Warning);
+            return null;
+        }
+
+        return picked.Instance;
+    }
+
+    private void _DownloadResourceToInstance(ModComp.CompFile file, McInstance instance)
+    {
+        if (!instance.IsLoaded) instance.Load();
+        var folder = instance.PathIndie + _ResourceSubFolder(file.Type);
+        Directory.CreateDirectory(folder);
+        var target = Path.Combine(folder, ModComp.CompFileNameGet(_project, file));
+        var typeName = _ResourceTypeName(file.Type);
+        var loaders = new List<ModLoader.LoaderBase>
+        {
+            new LoaderDownload("下载文件",
+                new List<DownloadFile>
+                {
+                    file.Type == ModComp.CompType.Mod
+                        ? file.ToNetFile(target)
+                        : file.ToNetFile(target, ModComp.DownloadReason.Standalone, null)
+                })
+            {
+                ProgressWeight = 6,
+                block = true
+            }
+        };
+        var loader = new ModLoader.LoaderCombo<int>($"下载{typeName}：{_project.TranslatedName}", loaders)
+        {
+            OnStateChanged = ModDownloadLib.LoaderStateChangedHintOnly
+        };
+        loader.Start(1);
+        ModLoader.LoaderTaskbarAdd(loader);
+        ModBase.RunInUi(() =>
+        {
+            ModMain.frmMain.BtnExtraDownload.ShowRefresh();
+            ModMain.frmMain.BtnExtraDownload.Ribble();
+        });
+        HintService.Hint($"开始下载「{_project.TranslatedName}」到 {instance.Name} 的{typeName}文件夹。", HintType.Info);
+    }
+
+    private void _DownloadResourceWithDependencies(ModComp.CompFile file, McInstance instance)
+    {
+        if (!instance.IsLoaded) instance.Load();
+        var folder = instance.PathIndie + "mods\\";
+        Directory.CreateDirectory(folder);
+        var target = Path.Combine(folder, ModComp.CompFileNameGet(_project, file));
+        var info = instance.Info;
+        var allowedLoaders = file.ModLoaders.Count > 0 ? file.ModLoaders : _project.ModLoaders;
+        var targetLoaders = new List<ModComp.CompLoaderType>();
+        if (info.HasForge || info.HasCleanroom) targetLoaders.Add(ModComp.CompLoaderType.Forge);
+        if (info.HasFabric || info.HasLegacyFabric) targetLoaders.Add(ModComp.CompLoaderType.Fabric);
+        if (info.HasQuilt) targetLoaders.Add(ModComp.CompLoaderType.Quilt);
+        if (info.HasNeoForge) targetLoaders.Add(ModComp.CompLoaderType.NeoForge);
+        if (info.HasLiteLoader) targetLoaders.Add(ModComp.CompLoaderType.LiteLoader);
+        if (targetLoaders.Count == 0) targetLoaders = allowedLoaders.ToList();
+
+        ModDependencyResolutionResult? result = null;
+        string? resolveError = null;
+        try
+        {
+            var request = ModCompDependency.BuildRequest(file, _project, info.VanillaName, targetLoaders, folder);
+            var resolver = new ModDependencyResolver();
+            result = resolver.Resolve(request);
+        }
+        catch (Exception ex)
+        {
+            resolveError = ex.Message;
+            ModBase.Log(ex, "[CompDeps] 解析前置失败", ModBase.LogLevel.Debug);
+        }
+
+        if (resolveError is not null)
+        {
+            HintService.Hint($"解析前置失败：{resolveError}；将只下载模组本体。", HintType.Error);
+        }
+        else if (result is null)
+        {
+            HintService.Hint("解析前置失败：未返回解析结果；将只下载模组本体。", HintType.Error);
+        }
+        else if (result.Unresolved.Count > 0)
+        {
+            var reasons = string.Join("；", result.Unresolved.Take(5).Select(u => $"{u.ProjectId}（{u.Reason}）"));
+            HintService.Hint(
+                $"解析前置失败：{result.Unresolved.Count} 个前置无法解析：{reasons}；将下载已解析的 {result.ToInstall.Count} 个前置与模组本体。",
+                HintType.Warning);
+        }
+        else if (result.ToInstall.Count == 0)
+        {
+            HintService.Hint("前置解析成功：该模组没有需要额外下载的前置。", HintType.Success);
+        }
+        else
+        {
+            var names = string.Join("、", result.ToInstall.Select(i => i.ProjectName ?? i.ProjectId));
+            HintService.Hint($"前置解析成功：共 {result.ToInstall.Count} 个前置（含前置的前置）：{names}", HintType.Success);
+        }
+
+        var downloads = new List<DownloadFile>();
+        if (result is not null)
+            foreach (var (_, depFile) in ModCompDependency.BuildDependencyDownloads(result, folder))
+                downloads.Add(depFile);
+        downloads.Add(file.ToNetFile(target));
+
+        var loader = new ModLoader.LoaderCombo<int>($"下载模组与前置：{_project.TranslatedName}",
+            new List<ModLoader.LoaderBase>
+            {
+                new LoaderDownload("下载模组与前置", downloads) { ProgressWeight = 6, block = true }
+            })
+        {
+            OnStateChanged = ModDownloadLib.LoaderStateChangedHintOnly
+        };
+        loader.Start(1);
+        ModLoader.LoaderTaskbarAdd(loader);
+        ModBase.RunInUi(() =>
+        {
+            ModMain.frmMain.BtnExtraDownload.ShowRefresh();
+            ModMain.frmMain.BtnExtraDownload.Ribble();
+        });
+        HintService.Hint($"开始下载「{_project.TranslatedName}」及其前置到 {instance.Name} 的 mods 文件夹（共 {downloads.Count} 个文件）。", HintType.Info);
+    }
+
+    private void _SaveResourceAs(ModComp.CompFile file)
+    {
+        try
+        {
+            var typeName = _ResourceTypeName(file.Type);
+            var fileName = ModComp.CompFileNameGet(_project, file);
+            var subFolder = _ResourceSubFolder(file.Type);
+            string? defaultFolder = null;
+            if (cachedFolder.TryGetValue(file.Type, out var cached) && !string.IsNullOrEmpty(cached))
+                defaultFolder = cached;
+            else if (ModInstanceList.McMcInstanceSelected is not null)
+                defaultFolder = ModInstanceList.McMcInstanceSelected.PathIndie + subFolder;
+            if (string.IsNullOrEmpty(defaultFolder)) defaultFolder = ModFolder.mcFolderSelected;
+            try
+            {
+                Directory.CreateDirectory(defaultFolder);
+            }
+            catch
+            {
+                // 忽略创建默认目录失败，另存为对话框仍可手动选择
+            }
+
+            var extension = file.Type == ModComp.CompType.Mod
+                ? file.FileName.EndsWith(".litemod") ? "*.litemod" : "*.jar"
+                : "*.zip";
+            var target = ModBase.RunInUiWait(() =>
+                SystemDialogs.SelectSaveFile("选择保存位置", fileName, $"{typeName}文件|{extension}", defaultFolder));
+            if (string.IsNullOrWhiteSpace(target) || !target.Contains("\\")) return;
+            var targetDir = ModBase.GetPathFromFullPath(target);
+            if (targetDir != defaultFolder) cachedFolder[file.Type] = targetDir;
+
+            var loaderName = $"下载{typeName}：{ModBase.GetFileNameWithoutExtentionFromPath(target)}";
+            var loaders = new List<ModLoader.LoaderBase>
+            {
+                new LoaderDownload("下载文件",
+                    new List<DownloadFile>
+                    {
+                        file.Type == ModComp.CompType.Mod
+                            ? file.ToNetFile(target)
+                            : file.ToNetFile(target, ModComp.DownloadReason.Standalone, null)
+                    })
+                {
+                    ProgressWeight = 6,
+                    block = true
+                }
+            };
+            var loader = new ModLoader.LoaderCombo<int>(loaderName, loaders)
+            {
+                OnStateChanged = ModDownloadLib.LoaderStateChangedHintOnly
+            };
+            loader.Start(1);
+            ModLoader.LoaderTaskbarAdd(loader);
+            ModBase.RunInUi(() =>
+            {
+                ModMain.frmMain.BtnExtraDownload.ShowRefresh();
+                ModMain.frmMain.BtnExtraDownload.Ribble();
+            });
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Comp] 另存资源文件失败", ModBase.LogLevel.Feedback, userSummary: "另存资源文件失败");
+        }
+    }
+
     private void BtnIntroWeb_Click(object sender, EventArgs e)
     {
         ModBase.OpenWebsite(_project.Website);
@@ -1106,7 +1462,7 @@ public partial class PageDownloadCompDetail
                         {
                             ModComp.CompFilesCardPreload(stack, list);
                             foreach (var item in list)
-                                stack.Children.Add(item.ToListItem(ModMain.frmDownloadCompDetail.Save_Click,
+                                stack.Children.Add(item.ToListItem(ModMain.frmDownloadCompDetail.Download_Click,
                                     badDisplayName: badDisplayName));
                             break;
                         }
