@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.21.7）
+# PCL+ 全量差异清单（截至 1.21.8）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.21.7
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.21.8
 每条给出「功能 — 实现方式」；以下条目包含原版已有功能的增强版与本改版新增功能。
 
 ---
@@ -67,6 +67,7 @@
 - 基岩版启动（1.11.4）：只读查询 Windows 应用包检测已安装的基岩版正式版 / 预览版，通过 `explorer.exe shell:AppsFolder\AUMID` 启动，可打开微软商店页面与基岩版存档目录（`LocalState\minecraftWorlds`）或复制启动命令 — `Modules/ModBedrockLauncher.cs` + `Pages/PageTools/PageToolsBedrock`。
 - 新功能（1.21.4）：百宝箱新增酿造台换算（批次 / 烈焰粉 / 耗时）；配方查询 新增随机配方按钮 — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsRecipe`。
 - 药水配方查找（1.21.7）：百宝箱新增「药水配方查找」分类，按基础药水 / 增益药水 / 负面药水 / 特殊 1.21 / 形态变化五类展示所有药水酿造配方，支持名称、英文 ID、原料、效果与说明搜索，显示基础药水、原料、效果、时长、红石延长 / 萤石粉强化、发酵蛛眼转化与说明，并可一键显示全部 — `Modules/ModPotionRecipes.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
+- 坐标与区块定位（1.21.8）：百宝箱新增「坐标与区块定位」分类，输入 X / Z / Y 坐标查看所在区块、区块内坐标、区域文件（.mca）、区块范围与中心、主世界 ↔ 下界对应坐标与距原点距离，负数坐标按 Minecraft 规则向下取整 — `Modules/ModChunkLocator.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 新功能（1.21.3）：种子查找器结构查找新增复制传送命令（按维度批量生成 /execute in ... run tp）；百宝箱新增熔炉燃料换算（常见燃料可烧炼物品总数与组数） — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsSeed`。
 - 小工具补充（1.21.2）：种子查找器新增坐标距离计算（直线 / 曼哈顿 / ΔX / ΔZ 与复制）；版本打包 校验新增导出摘要 TXT — `Modules/ModSeedMap.cs`、`Pages/PageTools/PageToolsSeed`、`PageToolsPack`。
 - 小工具补充（1.21.1）：百宝箱新增游戏刻时间换算（刻 ↔ 秒 / 分钟 / 游戏日）；版本打包 校验后新增「打开所在目录」 — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsPack`。版本号改为末位递增、满十进一。

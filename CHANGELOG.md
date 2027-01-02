@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.7
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.8
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.8（2027-01-02） — 坐标与区块定位
+
+- 百宝箱新增「坐标与区块定位」分类，查看区块、区块内坐标、区域文件、区块范围与中心、主世界 ↔ 下界对应坐标与距原点距离。
+- 负数坐标按 Minecraft 规则向下取整。
+- 离线测试 `test9` 84 项全部通过；`test1` 21 项、`test5` 48 项、`test6` 17 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.8.exe`（23.89 MB，SHA-256 `76b842c1400f3daa09edfd0cbe0441ff08e7e5fe73f69a1de0bc476a7c19746a`）；`sources/PCL+ 1.21.8-source.zip`（4655.6 KB，SHA-256 `b87dd3bb8a07a56b5f0c7e2b1fb2c1e04be033136b61cf8fe91c4f68dc27fc74`）。
 
 ## v1.21.7（2027-01-02） — 药水配方查找
 

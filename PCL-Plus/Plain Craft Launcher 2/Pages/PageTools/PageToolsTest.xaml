@@ -389,6 +389,36 @@
                                Text="请选择分类、输入关键词后点击「查找配方」，或点击「显示全部药水」查看所有药水的酿造配方。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="坐标与区块定位">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入 X / Z / Y 坐标，查看所在区块、区块内坐标、区域文件（.mca）、区块范围与中心、主世界 ↔ 下界对应坐标和距原点距离；负数坐标按 Minecraft 规则向下取整。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="X" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextChunkX" Height="28" Text="0" HintText="例如：-125"
+                                         Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="Z" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextChunkZ" Height="28" Text="0" HintText="例如：64"
+                                         Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="Y（可选）" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="5" x:Name="TextChunkY" Height="28" Text="64" HintText="例如：64"
+                                         Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="6" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnLocateChunk"
+                                        ColorType="Highlight" Text="定位区块" Click="BtnLocateChunk_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabChunkResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未定位。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

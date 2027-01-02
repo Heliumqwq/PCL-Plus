@@ -921,4 +921,24 @@ public partial class PageToolsTest
         var recipes = ModPotionRecipes.Filter(keyword, category);
         LabPotionResult.Text = ModPotionRecipes.FormatList(recipes, keyword, category);
     }
+
+    private void BtnLocateChunk_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextChunkX.Text ?? "").Trim(), out var x) ||
+            !int.TryParse((TextChunkZ.Text ?? "").Trim(), out var z))
+        {
+            LabChunkResult.Text = "输入无效：X 与 Z 必须是整数（可为负数）。";
+            return;
+        }
+
+        var yText = (TextChunkY.Text ?? "").Trim();
+        var y = 64;
+        if (yText.Length > 0 && !int.TryParse(yText, out y))
+        {
+            LabChunkResult.Text = "输入无效：Y 必须是整数（可留空，默认按 64 计算三维距离）。";
+            return;
+        }
+
+        LabChunkResult.Text = ModChunkLocator.Format(x, y, z);
+    }
 }
