@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.8
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.21.9
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.21.9（2027-01-02） — 游戏内时刻与月相
+
+- 百宝箱新增「游戏内时刻与月相」分类，查看 24 小时制游戏内时刻、时段、月相与距下一次日出 / 日落时间。
+- 显示当前是否处于可睡觉时段。
+- 离线测试 `test9` 97 项全部通过；`test1` 21 项、`test5` 48 项、`test6` 17 项、`test7` 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.21.9.exe`（23.89 MB，SHA-256 `541a4768024e1d9d1da491d19e054ded68a02ae365b0250560dd936bb3bfc2ba`）；`sources/PCL+ 1.21.9-source.zip`（4657.9 KB，SHA-256 `dd58d56b22a6e66c4479bb2ba58aebb380c3e2663002877c6badbd9cffb6c1f9`）。
 
 ## v1.21.8（2027-01-02） — 坐标与区块定位
 

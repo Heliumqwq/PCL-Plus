@@ -941,4 +941,21 @@ public partial class PageToolsTest
 
         LabChunkResult.Text = ModChunkLocator.Format(x, y, z);
     }
+
+    private void BtnGameTime_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!long.TryParse((TextGameTicks.Text ?? "").Trim(), out var ticks) || ticks < 0)
+        {
+            LabGameTimeResult.Text = "输入无效：游戏刻必须是不小于 0 的整数（0–23999 为一整天）。";
+            return;
+        }
+
+        if (!long.TryParse((TextGameDay.Text ?? "").Trim(), out var day) || day < 0)
+        {
+            LabGameTimeResult.Text = "输入无效：游戏天数必须是不小于 0 的整数。";
+            return;
+        }
+
+        LabGameTimeResult.Text = ModGameTime.Format(ticks, day);
+    }
 }

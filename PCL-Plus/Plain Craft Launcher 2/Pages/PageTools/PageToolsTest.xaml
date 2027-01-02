@@ -419,6 +419,31 @@
                                Text="尚未定位。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="游戏内时刻与月相">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入游戏刻（0–23999，0 刻为游戏内 06:00 日出）与游戏天数，查看 24 小时制时刻、时段、月相、距下一次日出 / 日落的时间以及当前是否可以睡觉。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="游戏刻" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextGameTicks" Height="28" Text="6000"
+                                         HintText="0–23999，例如：6000" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="游戏天数" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextGameDay" Height="28" Text="0"
+                                         HintText="第 0 天起，例如：3" Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="4" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnGameTime"
+                                        ColorType="Highlight" Text="查询时刻" Click="BtnGameTime_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabGameTimeResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未查询。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

@@ -139,3 +139,5 @@ c39451ed0026f60027990921a21c5a85dbae13b8bae6dda7d3c4a2733c32a2ff  dist/PCL+ 1.21
 ea1e40ddf4324712cc2b7aaf1a7dc89637bc000be63ed4d99448abfb1933b54c  sources/PCL+ 1.21.7-source.zip
 76b842c1400f3daa09edfd0cbe0441ff08e7e5fe73f69a1de0bc476a7c19746a  dist/PCL+ 1.21.8.exe
 b87dd3bb8a07a56b5f0c7e2b1fb2c1e04be033136b61cf8fe91c4f68dc27fc74  sources/PCL+ 1.21.8-source.zip
+541a4768024e1d9d1da491d19e054ded68a02ae365b0250560dd936bb3bfc2ba  dist/PCL+ 1.21.9.exe
+dd58d56b22a6e66c4479bb2ba58aebb380c3e2663002877c6badbd9cffb6c1f9  sources/PCL+ 1.21.9-source.zip
