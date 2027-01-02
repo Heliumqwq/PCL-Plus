@@ -6,7 +6,8 @@ namespace PCL;
 
 /// <summary>
 ///     Minecraft 实用计算（纯 BCL，可离线测试）：
-///     信标金字塔 / 范围、熔炉阵列与漏斗传输效率、下界传送门坐标换算与红石比较器信号强度。
+///     信标金字塔 / 范围、熔炉阵列与漏斗传输效率、下界传送门坐标换算、红石比较器信号强度、
+///     像素圆生成与两点距离 / 方位计算。
 /// </summary>
 public static class ModPracticalCalc
 {
@@ -180,5 +181,85 @@ public static class ModPracticalCalc
             $"物品：{items} 个（堆叠上限 {maxStack}）　容量：{capacity} 个（已装满 {fullness:0.##}%）\n" +
             $"红石比较器信号强度：{signal} 格（范围 0–15）\n" +
             "提示：信号强度 = 向下取整(1 + 14 × 装满度)，空容器为 0；可用于检测容器是否已满或作为物品计数。";
+    }
+
+    // ===== 像素圆生成 =====
+
+    /// <summary>按直径生成像素圆，从上到下返回每一行应放置的方块数量。</summary>
+    public static int[] PixelCircleRows(int diameter)
+    {
+        if (diameter < 3 || diameter > 99)
+            throw new ArgumentOutOfRangeException(nameof(diameter), "圆的直径必须在 3 到 99 之间。");
+        var radius = diameter / 2d;
+        var radiusSq = radius * radius + 1e-9;
+        var even = diameter % 2 == 0;
+        var rows = new int[diameter];
+        for (var i = 0; i < diameter; i++)
+        {
+            var y = even ? i + 0.5 - diameter / 2d : i - diameter / 2;
+            var count = 0;
+            for (var j = 0; j < diameter; j++)
+            {
+                var x = even ? j + 0.5 - diameter / 2d : j - diameter / 2;
+                if (x * x + y * y <= radiusSq) count++;
+            }
+
+            rows[i] = count;
+        }
+
+        return rows;
+    }
+
+    public static int PixelCircleBlocks(int diameter) => PixelCircleRows(diameter).Sum();
+
+    public static string FormatPixelCircle(int diameter)
+    {
+        if (diameter < 3 || diameter > 99)
+            return "输入无效：圆的直径必须是 3 到 99 之间的整数。";
+        var rows = PixelCircleRows(diameter);
+        return
+            $"直径 {diameter} 的像素圆：共需 {rows.Sum()} 个方块\n" +
+            $"从上到下每行宽度：{string.Join(", ", rows)}\n" +
+            "提示：按每行宽度在对应行居中摆放即可；大直径建议先用方块搭轮廓再填充。";
+    }
+
+    // ===== 两点距离与方位 =====
+
+    public static double HorizontalDistance(int x1, int z1, int x2, int z2)
+    {
+        var dx = (double)x2 - x1;
+        var dz = (double)z2 - z1;
+        return Math.Sqrt(dx * dx + dz * dz);
+    }
+
+    public static int ManhattanDistance(int x1, int z1, int x2, int z2)
+        => Math.Abs(x2 - x1) + Math.Abs(z2 - z1);
+
+    /// <summary>按 Minecraft 坐标系返回 8 方位（北为 -Z，东为 +X）。</summary>
+    public static string CompassDirection(int x1, int z1, int x2, int z2)
+    {
+        if (x1 == x2 && z1 == z2) return "原地";
+        var dx = (double)x2 - x1;
+        var dz = (double)z2 - z1;
+        var angle = Math.Atan2(dx, -dz) * 180d / Math.PI;
+        if (angle < 0) angle += 360d;
+        var names = new[] { "正北", "东北", "正东", "东南", "正南", "西南", "正西", "西北" };
+        return names[(int)Math.Round(angle / 45d) % 8];
+    }
+
+    public static string FormatDistance(int x1, int z1, int x2, int z2)
+    {
+        var dx = x2 - x1;
+        var dz = z2 - z1;
+        var distance = HorizontalDistance(x1, z1, x2, z2);
+        var manhattan = ManhattanDistance(x1, z1, x2, z2);
+        var direction = CompassDirection(x1, z1, x2, z2);
+        var walkSeconds = distance / 4.317d;
+        var sprintSeconds = distance / 5.612d;
+        return
+            $"起点（{x1}, {z1}）→ 终点（{x2}, {z2}）：ΔX={dx}, ΔZ={dz}\n" +
+            $"直线距离：{distance:0.##} 格　曼哈顿距离：{manhattan} 格\n" +
+            $"方位：{direction}（北为 -Z，东为 +X）\n" +
+            $"预计步行约 {walkSeconds:0.##} 秒，疾跑约 {sprintSeconds:0.##} 秒";
     }
 }

@@ -1022,4 +1022,29 @@ public partial class PageToolsTest
         var containerIndex = Math.Max(0, ComboComparatorContainer.SelectedIndex);
         LabComparatorResult.Text = ModPracticalCalc.FormatComparator(containerIndex, items, maxStack);
     }
+
+    private void BtnCalcCircle_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextCircleDiameter.Text ?? "").Trim(), out var diameter))
+        {
+            LabCircleResult.Text = "输入无效：圆的直径必须是 3 到 99 之间的整数。";
+            return;
+        }
+
+        LabCircleResult.Text = ModPracticalCalc.FormatPixelCircle(diameter);
+    }
+
+    private void BtnCalcDistance_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextDistX1.Text ?? "").Trim(), out var x1) ||
+            !int.TryParse((TextDistZ1.Text ?? "").Trim(), out var z1) ||
+            !int.TryParse((TextDistX2.Text ?? "").Trim(), out var x2) ||
+            !int.TryParse((TextDistZ2.Text ?? "").Trim(), out var z2))
+        {
+            LabDistanceResult.Text = "输入无效：起点与终点的 X / Z 坐标都必须是整数（可为负数）。";
+            return;
+        }
+
+        LabDistanceResult.Text = ModPracticalCalc.FormatDistance(x1, z1, x2, z2);
+    }
 }

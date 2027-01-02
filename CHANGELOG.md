@@ -1,9 +1,17 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.5
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.6
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.22.6（2027-01-02） — 像素圆生成与两点距离方向
+
+- 百宝箱新增「像素圆生成」与「两点距离与方向」。
+- 离线测试 test9 扩充到 144 项全部通过；test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.22.6.exe`（23.94 MB，SHA-256 `dd7a67a81829378a49181756c0f29ad8e7d667c0aa5f636b23d3785772c8d900`）；`sources/PCL+ 1.22.6-source.zip`（4672.8 KB，SHA-256 `73d4ce896aa759d257d080140da0d4cba7ae0f6b962d349f21de7b154474892a`）。
 
 ## v1.22.5（2027-01-02） — 下界传送门坐标与红石比较器信号
 

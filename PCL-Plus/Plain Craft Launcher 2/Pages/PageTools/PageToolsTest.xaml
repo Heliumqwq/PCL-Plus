@@ -552,6 +552,61 @@
                                Text="尚未计算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="像素圆生成">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入圆的直径（3–99），生成像素圆从上到下每一行需要摆放的方块数量与总方块数，方便搭建圆形建筑、平台或刷怪塔。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="圆的直径" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextCircleDiameter" Height="28" Text="9"
+                                         HintText="3–99，例如：9" Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcCircle"
+                                        ColorType="Highlight" Text="生成像素圆" Click="BtnCalcCircle_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabCircleResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未生成。" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="两点距离与方向">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入起点与终点的 X / Z 坐标，计算坐标差、直线距离、曼哈顿距离、八方位方向以及步行 / 疾跑预计耗时。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="起点 X" Margin="0,0,10,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextDistX1" Height="28" Text="0" HintText="例如：0"
+                                         Margin="0,0,15,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="Z" Margin="0,0,10,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextDistZ1" Height="28" Text="0" HintText="例如：0"
+                                         Margin="0,0,15,0" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="终点 X" Margin="0,0,10,0" />
+                        <local:MyTextBox Grid.Column="5" x:Name="TextDistX2" Height="28" Text="0" HintText="例如：100"
+                                         Margin="0,0,15,0" />
+                        <TextBlock Grid.Column="6" VerticalAlignment="Center" Text="Z" Margin="0,0,10,0" />
+                        <local:MyTextBox Grid.Column="7" x:Name="TextDistZ2" Height="28" Text="0" HintText="例如：200"
+                                         Margin="0,0,15,0" />
+                        <local:MyButton Grid.Column="8" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcDistance"
+                                        ColorType="Highlight" Text="计算距离" Click="BtnCalcDistance_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabDistanceResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>
