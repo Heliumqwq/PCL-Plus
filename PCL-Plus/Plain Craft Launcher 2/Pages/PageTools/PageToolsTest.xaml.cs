@@ -1103,4 +1103,36 @@ public partial class PageToolsTest
         var level = Math.Clamp(ComboUnbreaking.SelectedIndex, 0, 3);
         LabDurabilityResult.Text = ModPracticalCalc.FormatDurability(durability, level, missing);
     }
+
+    private void BtnCalcRedstone_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextRedstoneStart.Text ?? "").Trim(), out var start) ||
+            !int.TryParse((TextRedstoneDust.Text ?? "").Trim(), out var dust))
+        {
+            LabRedstoneResult.Text = "输入无效：起始信号强度与红石粉格数都必须是整数。";
+            return;
+        }
+
+        LabRedstoneResult.Text = ModPracticalCalc.FormatRedstone(start, dust);
+    }
+
+    private static bool TryParseNumber(string? text, out double value)
+    {
+        var s = (text ?? "").Trim();
+        if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out value)) return true;
+        return double.TryParse(s, NumberStyles.Float, CultureInfo.CurrentCulture, out value);
+    }
+
+    private void BtnCalcArmor_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!TryParseNumber(TextArmorPoints.Text, out var armor) ||
+            !TryParseNumber(TextArmorToughness.Text, out var toughness) ||
+            !TryParseNumber(TextArmorDamage.Text, out var damage))
+        {
+            LabArmorResult.Text = "输入无效：护甲值、盔甲韧性与伤害值都必须是数值。";
+            return;
+        }
+
+        LabArmorResult.Text = ModPracticalCalc.FormatArmor(armor, toughness, damage);
+    }
 }

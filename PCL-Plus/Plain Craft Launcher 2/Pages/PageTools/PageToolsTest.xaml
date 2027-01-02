@@ -702,6 +702,61 @@
                                Text="尚未计算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="红石信号与中继器计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入起始信号强度与红石粉格数，计算末端信号强度与所需中继器数量（每格红石粉衰减 1 级，信号最多传输起始强度格数，每个中继器恢复为 15 级并延长 15 格）。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="起始信号强度" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextRedstoneStart" Height="28" Text="15"
+                                         HintText="1–15，例如：15" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="红石粉格数" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextRedstoneDust" Height="28" Text="15"
+                                         HintText="例如：30" Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="4" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcRedstone"
+                                        ColorType="Highlight" Text="计算信号" Click="BtnCalcRedstone_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabRedstoneResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="盔甲减伤计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入护甲值、盔甲韧性与受到的伤害，按 Java 版公式计算有效护甲值、减伤比例与实际受到伤害。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="护甲值" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextArmorPoints" Height="28" Text="20"
+                                         HintText="0–100，例如：20" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="盔甲韧性" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextArmorToughness" Height="28" Text="8"
+                                         HintText="0–100，例如：8" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="伤害值" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="5" x:Name="TextArmorDamage" Height="28" Text="10"
+                                         HintText="例如：10" Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="6" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcArmor"
+                                        ColorType="Highlight" Text="计算减伤" Click="BtnCalcArmor_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabArmorResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

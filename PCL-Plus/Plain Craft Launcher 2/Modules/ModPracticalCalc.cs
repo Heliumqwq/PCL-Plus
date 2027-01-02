@@ -7,7 +7,8 @@ namespace PCL;
 /// <summary>
 ///     Minecraft 实用计算（纯 BCL，可离线测试）：
 ///     信标金字塔 / 范围、熔炉阵列与漏斗传输效率、下界传送门坐标换算、红石比较器信号强度、
-///     像素圆生成、两点距离 / 方位计算、矿石分布查询、附魔台书架、火把亮度防刷怪与装备耐久计算。
+///     像素圆生成、两点距离 / 方位计算、矿石分布查询、附魔台书架、火把亮度防刷怪、装备耐久、
+///     红石信号与中继器以及盔甲减伤计算。
 /// </summary>
 public static class ModPracticalCalc
 {
@@ -395,5 +396,79 @@ public static class ModPracticalCalc
             $"耐久附魔：{(unbreakingLevel == 0 ? "无" : $"{unbreakingLevel} 级")}（每次消耗耐久概率 {chance}）\n" +
             $"平均可用次数：约 {expected} 次（未附魔 {durability} 次）\n" +
             $"经验修补：已损失 {missingDurability} 点耐久，修满约需 {xp} 点经验（每 1 点经验修复 2 点耐久）";
+    }
+
+    // ===== 红石信号与中继器 =====
+
+    /// <summary>红石粉每格衰减 1 级；dustBlocks 为红石粉格数（第 1 格信号等于起始强度）。</summary>
+    public static int RedstoneSignalAt(int startStrength, int dustBlocks)
+    {
+        if (startStrength < 1 || startStrength > 15)
+            throw new ArgumentOutOfRangeException(nameof(startStrength), "起始信号强度必须在 1 到 15 之间。");
+        if (dustBlocks < 0) throw new ArgumentOutOfRangeException(nameof(dustBlocks), "红石粉格数不能为负数。");
+        if (dustBlocks == 0) return 0;
+        return Math.Max(0, startStrength - (dustBlocks - 1));
+    }
+
+    /// <summary>信号最多传输 startStrength 格，超过后每个中继器恢复为 15 级并延长 15 格。</summary>
+    public static int RepeatersNeeded(int startStrength, int dustBlocks)
+    {
+        if (startStrength < 1 || startStrength > 15)
+            throw new ArgumentOutOfRangeException(nameof(startStrength), "起始信号强度必须在 1 到 15 之间。");
+        if (dustBlocks < 0) throw new ArgumentOutOfRangeException(nameof(dustBlocks), "红石粉格数不能为负数。");
+        if (dustBlocks <= startStrength) return 0;
+        return (int)Math.Ceiling((dustBlocks - startStrength) / 15d);
+    }
+
+    public static string FormatRedstone(int startStrength, int dustBlocks)
+    {
+        if (startStrength < 1 || startStrength > 15)
+            return "输入无效：起始信号强度必须是 1 到 15 之间的整数。";
+        if (dustBlocks < 0 || dustBlocks > 10000)
+            return "输入无效：红石粉格数必须是 0 到 10000 之间的整数。";
+        if (dustBlocks == 0) return "红石粉格数为 0：没有可传输的红石粉，无需中继器。";
+        var end = RedstoneSignalAt(startStrength, dustBlocks);
+        var repeaters = RepeatersNeeded(startStrength, dustBlocks);
+        return
+            $"红石粉格数：{dustBlocks} 格，起始信号强度：{startStrength} 级\n" +
+            $"末端信号强度：{end} 级（每格红石粉衰减 1 级）\n" +
+            $"所需中继器：{repeaters} 个（信号最多从 {startStrength} 级传输 {startStrength} 格，每个中继器恢复为 15 级并再延长 15 格）\n" +
+            "提示：中继器本身占 1 格并具有 1–4 刻可调延迟；实际信号还会被方块阻挡或分流。";
+    }
+
+    // ===== 盔甲减伤（Java 版） =====
+
+    public static double EffectiveArmor(double armor, double toughness, double damage)
+    {
+        if (double.IsNaN(armor) || double.IsInfinity(armor) || armor < 0)
+            throw new ArgumentOutOfRangeException(nameof(armor), "护甲值必须是不小于 0 的有限数值。");
+        if (double.IsNaN(toughness) || double.IsInfinity(toughness) || toughness < 0)
+            throw new ArgumentOutOfRangeException(nameof(toughness), "盔甲韧性必须是不小于 0 的有限数值。");
+        if (double.IsNaN(damage) || double.IsInfinity(damage) || damage < 0)
+            throw new ArgumentOutOfRangeException(nameof(damage), "伤害值必须是不小于 0 的有限数值。");
+        var factor = 2d + toughness / 4d;
+        var reduced = armor - damage / factor;
+        return Math.Clamp(reduced, armor * 0.2d, 20d);
+    }
+
+    public static double DamageAfterArmor(double armor, double toughness, double damage)
+        => damage * (1d - EffectiveArmor(armor, toughness, damage) / 25d);
+
+    public static string FormatArmor(double armor, double toughness, double damage)
+    {
+        if (double.IsNaN(armor) || double.IsInfinity(armor) || armor < 0 || armor > 100)
+            return "输入无效：护甲值必须是 0 到 100 之间的数值。";
+        if (double.IsNaN(toughness) || double.IsInfinity(toughness) || toughness < 0 || toughness > 100)
+            return "输入无效：盔甲韧性必须是 0 到 100 之间的数值。";
+        if (double.IsNaN(damage) || double.IsInfinity(damage) || damage < 0 || damage > 100000)
+            return "输入无效：伤害值必须是 0 到 100000 之间的数值。";
+        var effective = EffectiveArmor(armor, toughness, damage);
+        var final = DamageAfterArmor(armor, toughness, damage);
+        var reduction = effective / 25d * 100d;
+        return
+            $"盔甲值：{armor:0.##}，盔甲韧性：{toughness:0.##}，原始伤害：{damage:0.##}\n" +
+            $"有效护甲值：{effective:0.##}（上限 20）\n" +
+            $"减伤比例：{reduction:0.##}%，实际受到伤害：{final:0.##}\n" +
+            "提示：Java 版有效护甲 = clamp(护甲 - 伤害 / (2 + 韧性 / 4), 护甲 × 20%, 20)，减伤 = 有效护甲 / 25；保护附魔会在此基础上进一步减伤。";
     }
 }

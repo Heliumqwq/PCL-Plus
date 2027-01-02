@@ -1,9 +1,17 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.9
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.23.0
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.23.0（2027-01-02） — 红石信号中继器与盔甲减伤计算
+
+- 百宝箱新增「红石信号与中继器计算」与「盔甲减伤计算」。
+- 离线测试 test9 扩充到 173 项全部通过；test3 47 项、test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.23.0.exe`（23.97 MB，SHA-256 `f6efbb47e60103f7266cf6a9ce034f13551c40934c001357775b86cb87479607`）；`sources/PCL+ 1.23.0-source.zip`（4683.7 KB，SHA-256 `e8a07b7c27979180d58be3c199bda000b431d79f1fed6c9fd831f6a4d241f39e`）。
 
 ## v1.22.9（2027-01-02） — 皮肤图片格式兼容与 128 皮肤开关
 
