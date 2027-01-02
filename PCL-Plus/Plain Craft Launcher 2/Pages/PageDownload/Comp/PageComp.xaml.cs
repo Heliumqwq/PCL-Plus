@@ -195,7 +195,7 @@ public partial class PageComp
             LabBatch.Text = $"已选 {count} 项：Mod / 资源包 / 光影 / 世界下载到当前实例，整合包与数据包会让你选择保存文件夹";
     }
 
-    private void BtnMultiSelect_Click(object sender, EventArgs e)
+    private void BtnMultiSelect_Click(object sender, MouseButtonEventArgs e)
     {
         if (_batchRunning) return;
         _multiSelect = !_multiSelect;
@@ -205,7 +205,7 @@ public partial class PageComp
         _UpdateBatchBar();
     }
 
-    private void BtnSelectAll_Click(object sender, EventArgs e)
+    private void BtnSelectAll_Click(object sender, MouseButtonEventArgs e)
     {
         if (!_multiSelect || _batchRunning) return;
         _batchSelected.Clear();
@@ -219,7 +219,7 @@ public partial class PageComp
         _UpdateBatchBar();
     }
 
-    private async void BtnBatchDownload_Click(object sender, EventArgs e)
+    private async void BtnBatchDownload_Click(object sender, MouseButtonEventArgs e)
     {
         if (_batchRunning) return;
         var projects = storage.results.Where(p => _batchSelected.Contains(p.Id)).ToList();

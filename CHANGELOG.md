@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.0
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.1
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.22.1（2027-01-02） — 修复下载分类页面报错
+
+- 修复下载页除 Minecraft 本体外，点击模组 / 整合包 / 数据包 / 资源包 / 光影 / 世界 / 收藏等分类时报错的问题。
+- 修正 PageComp 多选按钮点击事件处理器签名与 MyButton.Click 委托不匹配。
+- 离线测试 test1 21 项、test5 48 项、test6 17 项、test7 67 项、test9 106 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.22.1.exe`（23.91 MB，SHA-256 `01b855c0484588c4ea4fd9332ef943170b399f76ee9a280f1df7da1ecd782258`）；`sources/PCL+ 1.22.1-source.zip`（4663.4 KB，SHA-256 `852ccf297d48bd705bf6b564bbbf437611a661a8cb8da9e29db225f8e3f82cb8`）。
 
 ## v1.22.0（2027-01-02） — 资源下载方式选择与前置解析
 
