@@ -8,7 +8,7 @@ namespace PCL;
 ///     Minecraft 实用计算（纯 BCL，可离线测试）：
 ///     信标金字塔 / 范围、熔炉阵列与漏斗传输效率、下界传送门坐标换算、红石比较器信号强度、
 ///     像素圆生成、两点距离 / 方位计算、矿石分布查询、附魔台书架、火把亮度防刷怪、装备耐久、
-///     红石信号与中继器、盔甲减伤以及爆炸伤害计算。
+///     红石信号与中继器、盔甲减伤、爆炸伤害计算以及方块挖掘时间计算。
 /// </summary>
 public static class ModPracticalCalc
 {
@@ -620,5 +620,119 @@ public static class ModPracticalCalc
             $"抗性提升：{resistanceLevel} 级 → 减伤 {result.ResistanceReductionPercent:0.##}%，最终伤害 {result.FinalDamage:0.##} 点（约 {result.FinalDamage / 2d:0.##} 颗心）" +
             rangeNote + "\n" +
             "说明：严格按 Java 版 Wiki 顺序：原始爆炸伤害 → 难度修正 → 盔甲 → 附魔（保护 / 爆炸保护，EPF 封顶 20）→ 抗性提升；爆炸伤害公式不含独立角度系数，角度通过射线遮挡影响暴露度。";
+    }
+
+    // ===== 方块挖掘时间（Java 版 Wiki 公式） =====
+
+    public sealed record ToolMaterial(string Name, double Speed);
+
+    public static readonly ToolMaterial[] ToolMaterials =
+    [
+        new("空手 / 不适用工具（速度 1）", 1),
+        new("木制工具（速度 2）", 2),
+        new("石制工具（速度 4）", 4),
+        new("铁制工具（速度 6）", 6),
+        new("钻石工具（速度 8）", 8),
+        new("下界合金工具（速度 9）", 9),
+        new("金制工具（速度 12）", 12),
+        new("自定义基础速度", -1)
+    ];
+
+    public sealed record BreakingResult(double BaseSpeed, double Speed, double Hardness, bool CorrectTool,
+        double ProgressPerTick, int Ticks, double Seconds, int EfficiencyLevel, int HasteLevel, int FatigueLevel,
+        bool OnGround, bool HeadUnderwater, bool AquaAffinity);
+
+    /// <summary>
+    ///     挖掘速度：基础速度 × (1 + 效率等级²) × (1 + 0.2 × 急迫等级) × 0.3^挖掘疲劳等级；
+    ///     不在地面 ÷5；头部在水下且没有水下速掘 ÷5。
+    /// </summary>
+    public static double BreakingSpeed(double baseSpeed, int efficiencyLevel, int hasteLevel, int fatigueLevel,
+        bool onGround, bool headUnderwater, bool aquaAffinity)
+    {
+        if (double.IsNaN(baseSpeed) || double.IsInfinity(baseSpeed) || baseSpeed <= 0 || baseSpeed > 1000)
+            throw new ArgumentOutOfRangeException(nameof(baseSpeed), "工具基础速度必须是大于 0 且不超过 1000 的数值。");
+        if (efficiencyLevel < 0 || efficiencyLevel > 255)
+            throw new ArgumentOutOfRangeException(nameof(efficiencyLevel), "效率等级必须是 0 到 255 之间的整数。");
+        if (hasteLevel < 0 || hasteLevel > 255)
+            throw new ArgumentOutOfRangeException(nameof(hasteLevel), "急迫等级必须是 0 到 255 之间的整数。");
+        if (fatigueLevel < 0 || fatigueLevel > 255)
+            throw new ArgumentOutOfRangeException(nameof(fatigueLevel), "挖掘疲劳等级必须是 0 到 255 之间的整数。");
+
+        var speed = baseSpeed * (1d + (double)efficiencyLevel * efficiencyLevel);
+        speed *= 1d + 0.2d * hasteLevel;
+        speed *= Math.Pow(0.3d, fatigueLevel);
+        if (!onGround) speed /= 5d;
+        if (headUnderwater && !aquaAffinity) speed /= 5d;
+        return speed;
+    }
+
+    /// <summary>每 tick 破坏进度；可正确采集（掉落）时除数 30，否则 100；硬度为 0 时瞬间破坏。</summary>
+    public static double BreakingProgressPerTick(double speed, double hardness, bool correctTool)
+    {
+        if (speed <= 0) return 0;
+        if (hardness <= 0) return 1;
+        return speed / hardness / (correctTool ? 30d : 100d);
+    }
+
+    /// <summary>破坏方块所需 tick 数；0 表示硬度为 0 的瞬间破坏。</summary>
+    public static int BreakingTicks(double speed, double hardness, bool correctTool)
+    {
+        if (hardness <= 0) return 0;
+        var progress = BreakingProgressPerTick(speed, hardness, correctTool);
+        if (progress <= 0) return int.MaxValue;
+        if (progress >= 1d) return 1;
+        return (int)Math.Ceiling(1d / progress - 1e-9);
+    }
+
+    public static BreakingResult CalculateBreaking(double baseSpeed, double hardness, int efficiencyLevel,
+        int hasteLevel, int fatigueLevel, bool onGround, bool headUnderwater, bool aquaAffinity, bool correctTool)
+    {
+        if (double.IsNaN(hardness) || double.IsInfinity(hardness) || hardness < 0 || hardness > 1000)
+            throw new ArgumentOutOfRangeException(nameof(hardness), "方块硬度必须是 0 到 1000 之间的数值。");
+        var speed = BreakingSpeed(baseSpeed, efficiencyLevel, hasteLevel, fatigueLevel, onGround, headUnderwater,
+            aquaAffinity);
+        var progress = BreakingProgressPerTick(speed, hardness, correctTool);
+        var ticks = BreakingTicks(speed, hardness, correctTool);
+        return new BreakingResult(baseSpeed, speed, hardness, correctTool, progress, ticks, ticks / 20d,
+            efficiencyLevel, hasteLevel, fatigueLevel, onGround, headUnderwater, aquaAffinity);
+    }
+
+    public static string FormatBreaking(int toolIndex, double customSpeed, double hardness, int efficiencyLevel,
+        int hasteLevel, int fatigueLevel, bool onGround, bool headUnderwater, bool aquaAffinity, bool correctTool)
+    {
+        if (toolIndex < 0 || toolIndex >= ToolMaterials.Length)
+            return "输入无效：未知的工具材质。";
+        var tool = ToolMaterials[toolIndex];
+        var baseSpeed = tool.Speed > 0 ? tool.Speed : customSpeed;
+        if (double.IsNaN(baseSpeed) || double.IsInfinity(baseSpeed) || baseSpeed <= 0 || baseSpeed > 1000)
+            return "输入无效：工具基础速度必须是大于 0 且不超过 1000 的数值。";
+        if (double.IsNaN(hardness) || double.IsInfinity(hardness) || hardness < 0 || hardness > 1000)
+            return "输入无效：方块硬度必须是 0 到 1000 之间的数值。";
+        if (efficiencyLevel < 0 || efficiencyLevel > 255)
+            return "输入无效：效率等级必须是 0 到 255 之间的整数。";
+        if (hasteLevel < 0 || hasteLevel > 255)
+            return "输入无效：急迫等级必须是 0 到 255 之间的整数。";
+        if (fatigueLevel < 0 || fatigueLevel > 255)
+            return "输入无效：挖掘疲劳等级必须是 0 到 255 之间的整数。";
+
+        var result = CalculateBreaking(baseSpeed, hardness, efficiencyLevel, hasteLevel, fatigueLevel, onGround,
+            headUnderwater, aquaAffinity, correctTool);
+        var timeText = result.Ticks == 0
+            ? "瞬间破坏（硬度为 0）"
+            : result.Ticks == 1
+                ? "1 tick（约 0.05 秒，瞬间破坏）"
+                : $"{result.Ticks} tick（约 {result.Seconds:0.##} 秒）";
+        var penaltyText = (onGround ? "在地面（无空中惩罚）" : "不在地面（速度 ÷5）") + "，" +
+                          (headUnderwater
+                              ? (aquaAffinity ? "头部在水下但拥有水下速掘（无惩罚）" : "头部在水下且没有水下速掘（速度 ÷5）")
+                              : "头部不在水下（无水下惩罚）");
+        return
+            $"工具：{tool.Name}（基础速度 {baseSpeed:0.##}）\n" +
+            $"附魔与状态：效率 {efficiencyLevel} 级（×{1d + (double)efficiencyLevel * efficiencyLevel:0.##}）、急迫 {hasteLevel} 级（×{1d + 0.2d * hasteLevel:0.##}）、挖掘疲劳 {fatigueLevel} 级（×{Math.Pow(0.3d, fatigueLevel):0.####}）\n" +
+            $"环境惩罚：{penaltyText}\n" +
+            $"最终挖掘速度：{result.Speed:0.####}\n" +
+            $"方块硬度：{hardness:0.##}，可正确采集：{(correctTool ? "是（除数 30）" : "否（除数 100，不掉落）")}\n" +
+            $"每 tick 进度：{result.ProgressPerTick:0.######} → 需要 {timeText}\n" +
+            "说明：按 Java 版 Wiki 公式计算（1 秒 = 20 tick），时运 / 精准采集不影响挖掘速度；不需要工具的方块（泥土、沙子等）空手也视为可正确采集；剑对竹子 / 蜘蛛网基础速度为 15、剪刀对羊毛为 5、对树叶 / 蜘蛛网为 15，可在「自定义基础速度」中填写。";
     }
 }

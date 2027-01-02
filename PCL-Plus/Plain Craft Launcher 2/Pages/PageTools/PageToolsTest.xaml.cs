@@ -104,6 +104,12 @@ public partial class PageToolsTest
         ComboExplosionResistance.Items.Add(new MyComboBoxItem { Content = "IV 级（减伤 80%）" });
         ComboExplosionResistance.Items.Add(new MyComboBoxItem { Content = "V 级（免疫）" });
         ComboExplosionResistance.SelectedIndex = 0;
+        foreach (var material in ModPracticalCalc.ToolMaterials)
+            ComboToolMaterial.Items.Add(new MyComboBoxItem { Content = material.Name });
+        ComboToolMaterial.SelectionChanged += (_, _) => _SyncToolSpeed();
+        ComboToolMaterial.SelectedIndex = 1;
+        CheckBreakCorrectTool.Checked = true;
+        CheckBreakOnGround.Checked = true;
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -1189,5 +1195,36 @@ public partial class PageToolsTest
         var explosiveIndex = Math.Max(0, ComboExplosive.SelectedIndex);
         LabExplosionResult.Text = ModPracticalCalc.FormatExplosion(explosiveIndex, power, distance, exposure, armor,
             toughness, protection, blastProtection, resistance, difficulty);
+    }
+
+    private void _SyncToolSpeed()
+    {
+        var index = ComboToolMaterial.SelectedIndex;
+        if (index < 0 || index >= ModPracticalCalc.ToolMaterials.Length || TextBreakSpeed is null) return;
+        var speed = ModPracticalCalc.ToolMaterials[index].Speed;
+        if (speed > 0) TextBreakSpeed.Text = speed.ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private void BtnCalcBreaking_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!TryParseNumber(TextBreakSpeed.Text, out var baseSpeed) ||
+            !TryParseNumber(TextBreakHardness.Text, out var hardness))
+        {
+            LabBreakingResult.Text = "输入无效：工具基础速度与方块硬度都必须是数值。";
+            return;
+        }
+
+        if (!int.TryParse((TextBreakEfficiency.Text ?? "").Trim(), out var efficiency) ||
+            !int.TryParse((TextBreakHaste.Text ?? "").Trim(), out var haste) ||
+            !int.TryParse((TextBreakFatigue.Text ?? "").Trim(), out var fatigue))
+        {
+            LabBreakingResult.Text = "输入无效：效率等级、急迫等级与挖掘疲劳等级都必须是整数。";
+            return;
+        }
+
+        var toolIndex = Math.Max(0, ComboToolMaterial.SelectedIndex);
+        LabBreakingResult.Text = ModPracticalCalc.FormatBreaking(toolIndex, baseSpeed, hardness, efficiency, haste,
+            fatigue, CheckBreakOnGround.Checked == true, CheckBreakHeadUnderwater.Checked == true,
+            CheckBreakAquaAffinity.Checked == true, CheckBreakCorrectTool.Checked == true);
     }
 }

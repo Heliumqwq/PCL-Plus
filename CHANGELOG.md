@@ -1,9 +1,17 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.23.1
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.23.2
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.23.2（2027-01-02） — 方块挖掘时间计算（Wiki 公式）
+
+- 百宝箱新增「方块挖掘时间计算」，严格按 Java 版 Wiki 挖掘公式逐级计算工具基础速度、附魔与状态倍率、环境惩罚、每 tick 进度与破坏时间。
+- 离线测试 test9 扩充到 200 项全部通过；test3 47 项、test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.23.2.exe`（24.00 MB，SHA-256 `de07bddac5ec29b135eadf63f209c9b9db125da6c37b9d524270c7a57cfb8381`）；`sources/PCL+ 1.23.2-source.zip`（4690.6 KB，SHA-256 `544f7998b30ffaf9c8ce1cca58d352be2d0f71491a6622b72c864616b3877ac8`）。
 
 ## v1.23.1（2027-01-02） — 爆炸伤害计算（Wiki 公式）
 

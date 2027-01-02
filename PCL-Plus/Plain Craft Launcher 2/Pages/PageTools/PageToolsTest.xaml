@@ -817,6 +817,62 @@
                                Text="尚未计算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="方块挖掘时间计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="严格按 Java 版 Wiki 挖掘公式计算：挖掘速度 = 基础速度 × (1 + 效率等级²) × (1 + 0.2 × 急迫等级) × 0.3^挖掘疲劳等级；不在地面 ÷5，头部在水下且没有水下速掘 ÷5。每 tick 进度 = 速度 / 方块硬度 / (可正确采集 ? 30 : 100)，进度累计到 1 即破坏（1 秒 = 20 tick）。不需要工具的方块（泥土、沙子等）空手也视为可正确采集；剑对竹子 / 蜘蛛网基础速度为 15、剪刀对羊毛为 5、对树叶 / 蜘蛛网为 15，可在「自定义基础速度」中填写。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Text="工具材质" Margin="0,0,10,8" />
+                        <local:MyComboBox Grid.Column="1" Grid.Row="0" x:Name="ComboToolMaterial" Height="28"
+                                          DropDownWidthSync="False" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="2" Grid.Row="0" VerticalAlignment="Center" Text="基础速度" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="3" Grid.Row="0" x:Name="TextBreakSpeed" Height="28" Text="2"
+                                         HintText="例如：2" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="4" Grid.Row="0" VerticalAlignment="Center" Text="方块硬度" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="5" Grid.Row="0" x:Name="TextBreakHardness" Height="28" Text="1.5"
+                                         HintText="石头 1.5，黑曜石 50" Margin="0,0,15,8" />
+                        <local:MyCheckBox Grid.Column="6" Grid.Row="0" Grid.ColumnSpan="2" x:Name="CheckBreakCorrectTool"
+                                          VerticalAlignment="Center" Text="可正确采集（除数 30）" Margin="0,0,0,8" />
+
+                        <TextBlock Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" Text="效率等级" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="1" Grid.Row="1" x:Name="TextBreakEfficiency" Height="28" Text="0"
+                                         HintText="0–255" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="2" Grid.Row="1" VerticalAlignment="Center" Text="急迫等级" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="3" Grid.Row="1" x:Name="TextBreakHaste" Height="28" Text="0"
+                                         HintText="0–255" Margin="0,0,15,8" />
+                        <TextBlock Grid.Column="4" Grid.Row="1" VerticalAlignment="Center" Text="挖掘疲劳" Margin="0,0,10,8" />
+                        <local:MyTextBox Grid.Column="5" Grid.Row="1" x:Name="TextBreakFatigue" Height="28" Text="0"
+                                         HintText="0–255" Margin="0,0,15,8" />
+                        <local:MyCheckBox Grid.Column="6" Grid.Row="1" Grid.ColumnSpan="2" x:Name="CheckBreakOnGround"
+                                          VerticalAlignment="Center" Text="在地面（否则速度 ÷5）" Margin="0,0,0,8" />
+
+                        <local:MyCheckBox Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="2" x:Name="CheckBreakHeadUnderwater"
+                                          VerticalAlignment="Center" Text="头部在水下" Margin="0,0,15,8" />
+                        <local:MyCheckBox Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="2" x:Name="CheckBreakAquaAffinity"
+                                          VerticalAlignment="Center" Text="水下速掘（消除水下惩罚）" Margin="0,0,15,8" />
+                        <local:MyButton Grid.Column="4" Grid.Row="2" Grid.ColumnSpan="4" Height="35" MinWidth="140" Padding="13,0"
+                                        x:Name="BtnCalcBreaking" ColorType="Highlight" Text="计算挖掘时间"
+                                        HorizontalAlignment="Right" Margin="0,0,0,8" Click="BtnCalcBreaking_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabBreakingResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>
