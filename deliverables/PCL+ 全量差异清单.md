@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.22.4）
+# PCL+ 全量差异清单（截至 1.22.5）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.22.4
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.22.5
 每条给出「功能 — 实现方式」；以下条目包含原版已有功能的增强版与本改版新增功能。
 
 ---
@@ -74,6 +74,7 @@
 - 下载版本多选与世界 / 数据包选项（1.22.2）：资源下载的游戏版本选择支持多选，可同时下载到多个版本；下载方式选项去掉序号；世界可安装到指定版本 `saves`（自动解压）或另存为，数据包可选择指定版本下的存档安装到其 `datapacks` 或另存为 — `Modules/ModResourceInstallFlow.cs`、`Pages/PageDownload/Comp/PageDownloadCompDetail.xaml.cs`。
 - 版本选择列表实例化（1.22.3）：下载资源的游戏版本多选列表改为实例选择列表样式，显示实例图标、名称、描述与版本 / 加载器标签，禁用版本置灰并显示「不可安装」标签与提示 — `Pages/PageDownload/Comp/PageDownloadCompDetail.xaml.cs`。
 - 信标与熔炉阵列计算（1.22.4）：百宝箱新增「信标金字塔计算」（1–4 级所需矿物方块、各层尺寸与数量、作用半径）与「熔炉阵列效率计算」（每分钟 / 每小时产能、烧炼耗时、煤炭需求与输入漏斗数量）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
+- 传送门坐标与比较器信号（1.22.5）：百宝箱新增「下界传送门坐标换算」（主世界 ↔ 下界 1:8 换算、向下取整、搜索半径与建造建议）与「红石比较器信号计算」（按容器类型、堆叠上限与物品总数计算信号强度 0–15）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 新功能（1.21.3）：种子查找器结构查找新增复制传送命令（按维度批量生成 /execute in ... run tp）；百宝箱新增熔炉燃料换算（常见燃料可烧炼物品总数与组数） — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsSeed`。
 - 小工具补充（1.21.2）：种子查找器新增坐标距离计算（直线 / 曼哈顿 / ΔX / ΔZ 与复制）；版本打包 校验新增导出摘要 TXT — `Modules/ModSeedMap.cs`、`Pages/PageTools/PageToolsSeed`、`PageToolsPack`。
 - 小工具补充（1.21.1）：百宝箱新增游戏刻时间换算（刻 ↔ 秒 / 分钟 / 游戏日）；版本打包 校验后新增「打开所在目录」 — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsPack`。版本号改为末位递增、满十进一。

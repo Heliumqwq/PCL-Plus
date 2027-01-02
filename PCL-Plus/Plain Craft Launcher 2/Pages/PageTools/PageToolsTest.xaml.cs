@@ -59,6 +59,16 @@ public partial class PageToolsTest
         ComboBeaconLevel.Items.Add(new MyComboBoxItem { Content = "3 级（3×3 + 5×5 + 7×7）" });
         ComboBeaconLevel.Items.Add(new MyComboBoxItem { Content = "4 级（3×3 + 5×5 + 7×7 + 9×9）" });
         ComboBeaconLevel.SelectedIndex = 0;
+        ComboPortalDirection.Items.Add(new MyComboBoxItem { Content = "主世界 → 下界" });
+        ComboPortalDirection.Items.Add(new MyComboBoxItem { Content = "下界 → 主世界" });
+        ComboPortalDirection.SelectedIndex = 0;
+        foreach (var name in ModPracticalCalc.ComparatorContainerNames)
+            ComboComparatorContainer.Items.Add(new MyComboBoxItem { Content = name });
+        ComboComparatorContainer.SelectedIndex = 0;
+        ComboComparatorStack.Items.Add(new MyComboBoxItem { Content = "64（普通物品）" });
+        ComboComparatorStack.Items.Add(new MyComboBoxItem { Content = "16（雪球 / 末影珍珠等）" });
+        ComboComparatorStack.Items.Add(new MyComboBoxItem { Content = "1（不可堆叠物品）" });
+        ComboComparatorStack.SelectedIndex = 0;
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -985,5 +995,31 @@ public partial class PageToolsTest
         }
 
         LabFurnaceResult.Text = ModPracticalCalc.FormatFurnace(furnaces, items);
+    }
+
+    private void BtnCalcPortal_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextPortalX.Text ?? "").Trim(), out var x) ||
+            !int.TryParse((TextPortalZ.Text ?? "").Trim(), out var z))
+        {
+            LabPortalResult.Text = "输入无效：X 与 Z 必须是整数（可为负数）。";
+            return;
+        }
+
+        var fromOverworld = ComboPortalDirection.SelectedIndex <= 0;
+        LabPortalResult.Text = ModPracticalCalc.FormatPortal(x, z, fromOverworld);
+    }
+
+    private void BtnCalcComparator_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!long.TryParse((TextComparatorItems.Text ?? "").Trim(), out var items) || items < 0)
+        {
+            LabComparatorResult.Text = "输入无效：物品总数必须是不小于 0 的整数。";
+            return;
+        }
+
+        var maxStack = ComboComparatorStack.SelectedIndex switch { 1 => 16, 2 => 1, _ => 64 };
+        var containerIndex = Math.Max(0, ComboComparatorContainer.SelectedIndex);
+        LabComparatorResult.Text = ModPracticalCalc.FormatComparator(containerIndex, items, maxStack);
     }
 }

@@ -1,9 +1,17 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.4
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.5
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.22.5（2027-01-02） — 下界传送门坐标与红石比较器信号
+
+- 百宝箱新增「下界传送门坐标换算」与「红石比较器信号计算」。
+- 离线测试 test9 扩充到 134 项全部通过；test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.22.5.exe`（23.93 MB，SHA-256 `57d7fce39e41fa211f0cb531035f3796a1a87fa7056ba1fe201ac527db10d2bd`）；`sources/PCL+ 1.22.5-source.zip`（4670.7 KB，SHA-256 `2af10348bf091d37ae89aba6837ccd7ecac6433f62cfb10a15ab5cfc5c6ed89e`）。
 
 ## v1.22.4（2027-01-02） — 信标与熔炉阵列计算
 

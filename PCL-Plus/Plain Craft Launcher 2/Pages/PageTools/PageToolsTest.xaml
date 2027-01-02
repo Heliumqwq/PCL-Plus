@@ -489,6 +489,69 @@
                                Text="尚未计算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="下界传送门坐标换算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入当前维度的 X / Z 坐标并选择换算方向，查看对应维度坐标、传送门搜索半径与建造建议（主世界 ↔ 下界坐标按 1:8 换算，主世界到下界向下取整）。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="X" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextPortalX" Height="28" Text="0" HintText="例如：100"
+                                         Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="Z" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextPortalZ" Height="28" Text="0" HintText="例如：-200"
+                                         Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="方向" Margin="0,0,15,0" />
+                        <local:MyComboBox Grid.Column="5" x:Name="ComboPortalDirection" Height="28" DropDownWidthSync="False"
+                                          Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="6" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcPortal"
+                                        ColorType="Highlight" Text="换算坐标" Click="BtnCalcPortal_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabPortalResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未换算。" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="红石比较器信号计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择容器类型与堆叠上限并输入物品总数，计算红石比较器输出信号强度（0–15）：空容器为 0，否则为 floor(1 + 14 × 装满度)。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Text="容器类型" Margin="0,0,20,0" />
+                        <local:MyComboBox Grid.Column="1" Grid.Row="0" x:Name="ComboComparatorContainer" Height="28"
+                                          DropDownWidthSync="False" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" Grid.Row="0" VerticalAlignment="Center" Text="物品总数" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="3" Grid.Row="0" x:Name="TextComparatorItems" Height="28" Text="0"
+                                         HintText="例如：1728" Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="4" Grid.Row="0" Grid.RowSpan="2" Height="35" MinWidth="140" Padding="13,0"
+                                        x:Name="BtnCalcComparator" ColorType="Highlight" Text="计算信号"
+                                        VerticalAlignment="Center" Click="BtnCalcComparator_Click" />
+                        <TextBlock Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" Text="堆叠上限" Margin="0,10,20,0" />
+                        <local:MyComboBox Grid.Column="1" Grid.Row="1" x:Name="ComboComparatorStack" Height="28"
+                                          DropDownWidthSync="False" Margin="0,10,20,0" />
+                    </Grid>
+                    <TextBlock x:Name="LabComparatorResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>
