@@ -72,6 +72,17 @@ public partial class PageToolsTest
         foreach (var ore in ModPracticalCalc.Ores)
             ComboOre.Items.Add(new MyComboBoxItem { Content = $"{ore.Name}（{ore.Dimension}）" });
         ComboOre.SelectedIndex = 0;
+        foreach (var light in ModPracticalCalc.LightSources)
+            ComboLightSource.Items.Add(new MyComboBoxItem { Content = $"{light.Name}（亮度 {light.Level}）" });
+        ComboLightSource.SelectedIndex = 0;
+        ComboLightRule.Items.Add(new MyComboBoxItem { Content = "1.18+ 防刷怪（需亮度 ≥ 1）" });
+        ComboLightRule.Items.Add(new MyComboBoxItem { Content = "1.18 前防刷怪（需亮度 ≥ 8）" });
+        ComboLightRule.SelectedIndex = 0;
+        ComboUnbreaking.Items.Add(new MyComboBoxItem { Content = "无（0 级）" });
+        ComboUnbreaking.Items.Add(new MyComboBoxItem { Content = "耐久 I" });
+        ComboUnbreaking.Items.Add(new MyComboBoxItem { Content = "耐久 II" });
+        ComboUnbreaking.Items.Add(new MyComboBoxItem { Content = "耐久 III" });
+        ComboUnbreaking.SelectedIndex = 0;
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -1066,5 +1077,30 @@ public partial class PageToolsTest
         }
 
         LabEnchantTableResult.Text = ModPracticalCalc.FormatEnchantTable(bookshelves);
+    }
+
+    private void BtnCalcLight_Click(object sender, MouseButtonEventArgs e)
+    {
+        var sourceIndex = Math.Max(0, ComboLightSource.SelectedIndex);
+        var modern = ComboLightRule.SelectedIndex <= 0;
+        LabLightResult.Text = ModPracticalCalc.FormatLight(sourceIndex, modern);
+    }
+
+    private void BtnCalcDurability_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextMaxDurability.Text ?? "").Trim(), out var durability))
+        {
+            LabDurabilityResult.Text = "输入无效：最大耐久必须是 1 到 100000 之间的整数。";
+            return;
+        }
+
+        if (!int.TryParse((TextMissingDurability.Text ?? "").Trim(), out var missing))
+        {
+            LabDurabilityResult.Text = "输入无效：已损失耐久必须是 0 到最大耐久之间的整数。";
+            return;
+        }
+
+        var level = Math.Clamp(ComboUnbreaking.SelectedIndex, 0, 3);
+        LabDurabilityResult.Text = ModPracticalCalc.FormatDurability(durability, level, missing);
     }
 }

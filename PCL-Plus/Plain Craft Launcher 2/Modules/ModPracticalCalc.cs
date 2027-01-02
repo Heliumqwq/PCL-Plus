@@ -7,7 +7,7 @@ namespace PCL;
 /// <summary>
 ///     Minecraft 实用计算（纯 BCL，可离线测试）：
 ///     信标金字塔 / 范围、熔炉阵列与漏斗传输效率、下界传送门坐标换算、红石比较器信号强度、
-///     像素圆生成、两点距离 / 方位计算、矿石分布查询与附魔台书架计算。
+///     像素圆生成、两点距离 / 方位计算、矿石分布查询、附魔台书架、火把亮度防刷怪与装备耐久计算。
 /// </summary>
 public static class ModPracticalCalc
 {
@@ -314,5 +314,86 @@ public static class ModPracticalCalc
             "- 书架与附魔台之间需留出空气，中间隔一格\n" +
             "- 附魔台周围最多计入 15 个书架，多放不会继续提升\n" +
             "- 书架可搭成两层书架墙，四角同样可以放置";
+    }
+
+    // ===== 火把亮度与防刷怪间距 =====
+
+    public sealed record LightSource(string Name, int Level);
+
+    public static readonly LightSource[] LightSources =
+    [
+        new("火把 / 末地烛", 14),
+        new("灵魂火把", 10),
+        new("红石火把", 7),
+        new("萤石 / 海晶灯 / 灯笼 / 菌光体 / 蛙明灯", 15),
+        new("营火", 15),
+        new("岩浆块", 3)
+    ];
+
+    /// <summary>光照每远离光源 1 格（曼哈顿距离）衰减 1 级，最低为 0。</summary>
+    public static int LightLevelAt(int sourceLevel, int distance)
+    {
+        if (sourceLevel < 0) throw new ArgumentOutOfRangeException(nameof(sourceLevel), "光源亮度不能为负数。");
+        if (distance < 0) throw new ArgumentOutOfRangeException(nameof(distance), "距离不能为负数。");
+        return Math.Max(0, sourceLevel - distance);
+    }
+
+    /// <summary>保证光照不低于 minLight 时，离光源的最大曼哈顿距离（也是正方形网格的最大安全间距）。</summary>
+    public static int SafeLightRadius(int sourceLevel, int minLight)
+    {
+        if (sourceLevel < 0) throw new ArgumentOutOfRangeException(nameof(sourceLevel), "光源亮度不能为负数。");
+        if (minLight < 0) throw new ArgumentOutOfRangeException(nameof(minLight), "最低亮度不能为负数。");
+        return Math.Max(0, sourceLevel - minLight);
+    }
+
+    /// <summary>modern 为 true 表示 1.18+（敌对生物仅在亮度 0 生成），否则为 1.18 前（亮度 ≤7 生成）。</summary>
+    public static string FormatLight(int sourceIndex, bool modern)
+    {
+        if (sourceIndex < 0 || sourceIndex >= LightSources.Length) return "输入无效：未知的光源类型。";
+        var source = LightSources[sourceIndex];
+        var minLight = modern ? 1 : 8;
+        var radius = SafeLightRadius(source.Level, minLight);
+        var rule = modern ? "1.18+（敌对生物仅在亮度 0 生成，需保持亮度 ≥ 1）" : "1.18 前（敌对生物在亮度 ≤ 7 生成，需保持亮度 ≥ 8）";
+        return
+            $"光源：{source.Name}（亮度 {source.Level}）\n" +
+            $"防刷怪规则：{rule}\n" +
+            $"最大安全距离：离光源 {radius} 格（曼哈顿距离）\n" +
+            $"正方形网格建议间距：每隔 {radius} 格放置一个光源（最远点曼哈顿距离不超过 {radius}）\n" +
+            "提示：光照每远离光源 1 格衰减 1 级，实际会被方块遮挡；屋顶与洞穴顶部也需要照亮。";
+    }
+
+    // ===== 装备耐久与经验修补 =====
+
+    /// <summary>耐久附魔平均可用次数 = 最大耐久 × (等级 + 1)，等级范围 0–3。</summary>
+    public static long UnbreakingExpectedUses(int durability, int level)
+    {
+        if (durability <= 0) throw new ArgumentOutOfRangeException(nameof(durability), "最大耐久必须大于 0。");
+        if (level < 0 || level > 3) throw new ArgumentOutOfRangeException(nameof(level), "耐久附魔等级必须在 0 到 3 之间。");
+        return durability * (long)(level + 1);
+    }
+
+    /// <summary>经验修补每 1 点经验修复 2 点耐久，向上取整。</summary>
+    public static long MendingXpForRepair(int missingDurability)
+    {
+        if (missingDurability < 0) throw new ArgumentOutOfRangeException(nameof(missingDurability), "已损失耐久不能为负数。");
+        return (missingDurability + 1L) / 2L;
+    }
+
+    public static string FormatDurability(int durability, int unbreakingLevel, int missingDurability)
+    {
+        if (durability <= 0 || durability > 100000)
+            return "输入无效：最大耐久必须是 1 到 100000 之间的整数。";
+        if (unbreakingLevel < 0 || unbreakingLevel > 3)
+            return "输入无效：耐久附魔等级必须在 0 到 3 之间。";
+        if (missingDurability < 0 || missingDurability > durability)
+            return "输入无效：已损失耐久必须是 0 到最大耐久之间的整数。";
+        var expected = UnbreakingExpectedUses(durability, unbreakingLevel);
+        var chance = unbreakingLevel == 0 ? "100%" : $"{100d / (unbreakingLevel + 1):0.##}%";
+        var xp = MendingXpForRepair(missingDurability);
+        return
+            $"装备最大耐久：{durability}，当前剩余耐久：{durability - missingDurability}\n" +
+            $"耐久附魔：{(unbreakingLevel == 0 ? "无" : $"{unbreakingLevel} 级")}（每次消耗耐久概率 {chance}）\n" +
+            $"平均可用次数：约 {expected} 次（未附魔 {durability} 次）\n" +
+            $"经验修补：已损失 {missingDurability} 点耐久，修满约需 {xp} 点经验（每 1 点经验修复 2 点耐久）";
     }
 }

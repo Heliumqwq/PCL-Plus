@@ -647,6 +647,61 @@
                                Text="尚未计算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="火把亮度与防刷怪间距">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择光源与防刷怪规则，计算保持安全亮度所需的最大距离与正方形网格建议间距（光照每远离光源 1 格衰减 1 级）。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="光源" Margin="0,0,20,0" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboLightSource" Height="28" DropDownWidthSync="False"
+                                          Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="规则" Margin="0,0,20,0" />
+                        <local:MyComboBox Grid.Column="3" x:Name="ComboLightRule" Height="28" DropDownWidthSync="False"
+                                          Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="4" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcLight"
+                                        ColorType="Highlight" Text="计算间距" Click="BtnCalcLight_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabLightResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="装备耐久与经验修补计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入装备最大耐久、已损失耐久并选择耐久附魔等级，计算平均可用次数与经验修补所需经验（耐久附魔每级使耐久消耗概率降低为 1/(等级+1)，经验修补每 1 点经验修复 2 点耐久）。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="最大耐久" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextMaxDurability" Height="28" Text="1561"
+                                         HintText="例如：1561" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="已损失" Margin="0,0,15,0" />
+                        <local:MyTextBox Grid.Column="3" x:Name="TextMissingDurability" Height="28" Text="0"
+                                         HintText="例如：100" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="耐久附魔" Margin="0,0,15,0" />
+                        <local:MyComboBox Grid.Column="5" x:Name="ComboUnbreaking" Height="28" DropDownWidthSync="False"
+                                          Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="6" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcDurability"
+                                        ColorType="Highlight" Text="计算耐久" Click="BtnCalcDurability_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabDurabilityResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

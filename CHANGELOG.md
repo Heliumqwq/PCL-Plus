@@ -1,9 +1,17 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.7
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.8
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.22.8（2027-01-02） — 火把亮度防刷怪与装备耐久计算
+
+- 百宝箱新增「火把亮度与防刷怪间距」与「装备耐久与经验修补计算」。
+- 离线测试 test9 扩充到 164 项全部通过；test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.22.8.exe`（23.95 MB，SHA-256 `c2fbc8f3fda695490e33ad2ebe296333913253c7571abf799fefcb550a9359bf`）；`sources/PCL+ 1.22.8-source.zip`（4677.4 KB，SHA-256 `43db8ad2395d692d255d52052b8e50774e2561daeb65a8528c1fd05954a495f9`）。
 
 ## v1.22.7（2027-01-02） — 矿石分布查询与附魔台书架计算
 
