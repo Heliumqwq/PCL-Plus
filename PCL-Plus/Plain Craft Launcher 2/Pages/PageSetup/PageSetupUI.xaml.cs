@@ -82,6 +82,9 @@ public partial class PageSetupUI
             ComboLayoutPreset.SelectedIndex = layoutIndex;
             LabLayoutPreset.Text = ModLayoutPresets.GetPreset(Config.Preference.LayoutPreset).Description;
 
+            // 皮肤兼容
+            CheckSkinCompat128.Checked = Config.Preference.SkinCompat128;
+
             // 字体设置
             ComboUiFont.SelectedFontTag = Config.Preference.Font;
             ComboUiMotdFont.SelectedFontTag = Config.Preference.MotdFont;

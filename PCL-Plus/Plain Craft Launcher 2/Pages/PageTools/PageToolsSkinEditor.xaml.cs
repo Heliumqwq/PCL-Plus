@@ -14,6 +14,7 @@ using System.Windows.Media.Media3D;
 using ShapesRectangle = System.Windows.Shapes.Rectangle;
 using GdiPixelFormat = System.Drawing.Imaging.PixelFormat;
 using GdiRectangle = System.Drawing.Rectangle;
+using PCL.Core.App;
 using PCL.Core.Minecraft.Profile;
 using PCL.Core.Minecraft.Profile.Models;
 using Image = System.Windows.Controls.Image;
@@ -75,6 +76,7 @@ public partial class PageToolsSkinEditor
         Loaded += (_, _) =>
         {
             _loaded = true;
+            CheckSkinCompat128.Checked = Config.Preference.SkinCompat128;
             _UpdateCamera();
             if (!_canvas.CanUndo && _canvas.GetPixel(0, 0) == (0, 0, 0, 0) && _canvas.GetPixel(8, 8) == (0, 0, 0, 0))
                 _LoadDefault();
@@ -95,6 +97,12 @@ public partial class PageToolsSkinEditor
     private McProfile? Profile => ProfileService.Current;
     private bool Slim => ComboModel.SelectedIndex == 1;
     private int Tool => ComboTool.SelectedIndex;
+
+    private void CheckSkinCompat128_Change(object senderRaw, bool user)
+    {
+        var sender = (MyCheckBox)senderRaw;
+        Config.Preference.SkinCompat128 = sender.Checked == true;
+    }
 
     private void _RefreshProfile()
     {
@@ -513,11 +521,11 @@ public partial class PageToolsSkinEditor
         {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "选择皮肤 PNG（64×64 或 64×32）",
-                Filter = "PNG 皮肤 (*.png)|*.png"
+                Title = "选择皮肤图片（64×64 / 64×32，开启兼容后支持 128×128）",
+                Filter = "图片文件 (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff|PNG 皮肤 (*.png)|*.png|所有文件 (*.*)|*.*"
             };
             if (dialog.ShowDialog() != true) return;
-            var pixels = SkinCanvas.LoadPng(dialog.FileName, out var warning);
+            var pixels = SkinCanvas.LoadPng(dialog.FileName, out var warning, Config.Preference.SkinCompat128);
             if (pixels is null)
             {
                 HintService.Hint(warning ?? "无法读取该皮肤。", HintType.Error);

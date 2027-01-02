@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.8
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.9
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.22.9（2027-01-02） — 皮肤图片格式兼容与 128 皮肤开关
+
+- 修复皮肤编辑与衣柜预览误判「不是 PNG」的问题，按图片内容读取并自动转换为真正的 PNG。
+- 新增「兼容 128×128 皮肤」独立开关（默认关闭），开启后读取 128×128 皮肤自动缩放为 64×64。
+- 离线测试 test3 47 项、test9 164 项、test1 21 项、test5 48 项、test6 17 项、test7 67 项全部通过。
+
+
+交付物：`dist/PCL+ 1.22.9.exe`（23.96 MB，SHA-256 `153e72c181891579344bedc0e627ff24bc127c0d9a55f4e08395764c48e2242e`）；`sources/PCL+ 1.22.9-source.zip`（4681.7 KB，SHA-256 `b21455bf61e13d56711dff9c29a913a3a6fb8d81286e60745bb08f0142a5b74d`）。
 
 ## v1.22.8（2027-01-02） — 火把亮度防刷怪与装备耐久计算
 

@@ -59,12 +59,13 @@ public static class ModWardrobe
         else File.Move(temp, IndexPath);
     }
 
-    /// <summary>新建搭配：把源皮肤与披风复制到衣柜目录，避免原文件移动或删除后失效。</summary>
-    public static WardrobeResult Add(string name, string skinPath, string? capePath, bool slim, string note = "")
+    /// <summary>新建搭配：把源皮肤与披风复制到衣柜目录，避免原文件移动或删除后失效。皮肤会统一转换为真正的 PNG。</summary>
+    public static WardrobeResult Add(string name, string skinPath, string? capePath, bool slim, string note = "",
+        bool allow128 = false)
     {
         try
         {
-            var skinError = ValidateSkin(skinPath);
+            var skinError = ValidateSkin(skinPath, allow128);
             if (skinError is not null) return new WardrobeResult(false, skinError, null);
             if (!string.IsNullOrWhiteSpace(capePath))
             {
@@ -76,7 +77,7 @@ public static class ModWardrobe
             Directory.CreateDirectory(Path.Combine(Root, "Capes"));
             var id = "outfit-" + Guid.NewGuid().ToString("N")[..10];
             var skinTarget = Path.Combine(Root, "Skins", id + ".png");
-            File.Copy(skinPath, skinTarget, true);
+            ModSkinImageCompat.SaveNormalizedPng(skinPath, skinTarget, allow128);
             string? capeTarget = null;
             if (!string.IsNullOrWhiteSpace(capePath))
             {
@@ -118,11 +119,11 @@ public static class ModWardrobe
 
     /// <summary>更新选中搭配的名称、体型与实际皮肤/披风文件；文件变化时复制到衣柜并清理旧文件。</summary>
     public static WardrobeResult UpdateFiles(WardrobeOutfit outfit, string name, string skinPath,
-        string? capePath, bool slim)
+        string? capePath, bool slim, bool allow128 = false)
     {
         try
         {
-            var skinError = ValidateSkin(skinPath);
+            var skinError = ValidateSkin(skinPath, allow128);
             if (skinError is not null) return new WardrobeResult(false, skinError, null);
             if (!string.IsNullOrWhiteSpace(capePath))
             {
@@ -140,7 +141,7 @@ public static class ModWardrobe
             {
                 Directory.CreateDirectory(Path.Combine(Root, "Skins"));
                 newSkin = Path.Combine(Root, "Skins", old.Id + "-" + Guid.NewGuid().ToString("N")[..6] + ".png");
-                File.Copy(skinPath, newSkin, true);
+                ModSkinImageCompat.SaveNormalizedPng(skinPath, newSkin, allow128);
             }
 
             var capeChanged = !string.Equals(capePath, old.CapeFile, StringComparison.OrdinalIgnoreCase);
@@ -225,7 +226,9 @@ public static class ModWardrobe
             if (!File.Exists(outfit.SkinFile)) return new WardrobeResult(false, "该搭配的皮肤文件已丢失。", null);
             var skinFolder = Path.Combine(ModBase.exePath, "PCL", "CustomSkin");
             Directory.CreateDirectory(skinFolder);
-            CopyIfDifferent(outfit.SkinFile, Path.Combine(skinFolder, profile.Uuid + ".png"));
+            var skinTarget = Path.Combine(skinFolder, profile.Uuid + ".png");
+            if (!string.Equals(Path.GetFullPath(outfit.SkinFile), Path.GetFullPath(skinTarget), StringComparison.OrdinalIgnoreCase))
+                ModSkinImageCompat.SaveNormalizedPng(outfit.SkinFile, skinTarget, allow128: true);
             var capeFolder = ModCapeLibrary.ActiveRoot;
             var capeTarget = Path.Combine(capeFolder, profile.Uuid + ".png");
             if (outfit.CapeExists)
@@ -258,23 +261,7 @@ public static class ModWardrobe
         File.Copy(source, target, true);
     }
 
-    public static string? ValidateSkin(string path)
-    {
-        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return "找不到皮肤文件。";
-        try
-        {
-            using var image = Image.FromFile(path);
-            if (image.RawFormat.Guid != System.Drawing.Imaging.ImageFormat.Png.Guid) return "皮肤必须是 PNG 格式。";
-            if (image.Width != 64 || (image.Height != 32 && image.Height != 64))
-                return $"皮肤尺寸应为 64×32 或 64×64，当前 {image.Width}×{image.Height}。";
-            if (new FileInfo(path).Length > 1024 * 1024) return "皮肤文件过大（上限 1 MB）。";
-            return null;
-        }
-        catch (Exception ex)
-        {
-            return "读取皮肤失败：" + ex.Message;
-        }
-    }
+    public static string? ValidateSkin(string path, bool allow128 = false) => ModSkinImageCompat.ValidateSkin(path, allow128);
 
     public static string? ValidateCape(string path)
     {

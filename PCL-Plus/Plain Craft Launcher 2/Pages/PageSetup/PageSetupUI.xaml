@@ -26,6 +26,14 @@
                     <TextBlock x:Name="LabLayoutPreset" FontSize="12.5" Opacity="0.78" TextWrapping="Wrap" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="皮肤兼容">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="皮肤编辑与衣柜预览默认接受 64×64 与旧版 64×32 皮肤，并按图片实际内容读取 PNG / JPEG / BMP 等常见格式（保存或应用时自动转换为 PNG）。如需使用 128×128 高清皮肤，可单独开启下方开关，读取时会自动缩放为 64×64。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <local:MyCheckBox Text="兼容 128×128 皮肤（读取时自动缩放为 64×64）" Height="22" Margin="-1,0,0,0"
+                                      x:Name="CheckSkinCompat128" Tag="UiSkinCompat128" Change="CheckBoxChange" />
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard Margin="0,15" Title="{DynamicResource Setup.Ui.Basic.Title}" x:Name="CardLauncher">
                 <Grid Margin="25,40,25,10">
                     <StackPanel>

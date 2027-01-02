@@ -245,6 +245,11 @@ public static partial class Config
         [ConfigItem<string>("UiLayoutPreset", "standard", ConfigSource.Local)] public partial string LayoutPreset { get; set; }
 
         /// <summary>
+        /// 兼容 128×128 皮肤文件（读取时自动缩放为 64×64，默认关闭）。
+        /// </summary>
+        [ConfigItem<bool>("UiSkinCompat128", false, ConfigSource.Local)] public partial bool SkinCompat128 { get; set; }
+
+        /// <summary>
         /// 本地化配置。
         /// </summary>
         [ConfigGroup("Localization", ConfigSource.Local)] partial class LocalizationConfigGroup

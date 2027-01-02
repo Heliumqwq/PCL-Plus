@@ -7,8 +7,10 @@
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
             <local:MyCard Margin="0,15" Title="皮肤衣柜">
                 <StackPanel Margin="25,40,25,20">
-                    <TextBlock Text="把多套皮肤与披风搭配保存在本地并随时切换。预览使用原生 3D 渲染，兼容 64×64 皮肤的第二层（3D 皮肤层）与披风；选择文件后先预览，确认无误再保存为搭配。应用到离线账号会写入该账号的本地皮肤与披风文件。"
+                    <TextBlock Text="把多套皮肤与披风搭配保存在本地并随时切换。预览使用原生 3D 渲染，兼容 64×64 皮肤的第二层（3D 皮肤层）与披风；支持 PNG / JPEG 等常见图片（保存与应用时自动转换为 PNG），开启 128×128 兼容后会缩放为 64×64。选择文件后先预览，确认无误再保存为搭配。应用到离线账号会写入该账号的本地皮肤与披风文件。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <local:MyCheckBox Text="兼容 128×128 皮肤（读取时自动缩放为 64×64）" Height="22" Margin="-1,0,0,12"
+                                      x:Name="CheckSkinCompat128" Change="CheckSkinCompat128_Change" />
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />

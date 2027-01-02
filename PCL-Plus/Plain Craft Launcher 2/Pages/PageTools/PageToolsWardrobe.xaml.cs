@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Media3D;
+using PCL.Core.App;
 using PCL.Core.Minecraft.Profile;
 using PCL.Core.Minecraft.Profile.Models;
 using PCL.Core.UI;
@@ -42,6 +43,7 @@ public partial class PageToolsWardrobe
         Loaded += (_, _) =>
         {
             _loaded = true;
+            CheckSkinCompat128.Checked = Config.Preference.SkinCompat128;
             _UpdateCamera();
             ReloadAll();
             if (_skinPath is null) _LoadCurrentFiles();
@@ -59,6 +61,13 @@ public partial class PageToolsWardrobe
 
     private McProfile? Profile => ProfileService.Current;
     private bool Slim => ComboModel.SelectedIndex == 1;
+
+    private void CheckSkinCompat128_Change(object senderRaw, bool user)
+    {
+        var sender = (MyCheckBox)senderRaw;
+        Config.Preference.SkinCompat128 = sender.Checked == true;
+        if (_loaded && !string.IsNullOrWhiteSpace(_skinPath) && File.Exists(_skinPath)) _RenderModel();
+    }
 
     private void ReloadAll()
     {
@@ -125,10 +134,10 @@ public partial class PageToolsWardrobe
                 // 单独校验并加载：单个文件损坏时回退默认皮肤/无披风，而不是让整个预览失败
                 try
                 {
-                    if (ModWardrobe.ValidateSkin(_skinPath) is null)
+                    var allow128 = Config.Preference.SkinCompat128;
+                    if (ModWardrobe.ValidateSkin(_skinPath, allow128) is null)
                     {
-                        using var skinImage = Image.FromFile(_skinPath);
-                        _skinBitmap = new Bitmap(skinImage);
+                        _skinBitmap = ModSkinImageCompat.LoadSkinBitmap(_skinPath, allow128);
                         skinLoaded = true;
                     }
                 }
@@ -428,9 +437,10 @@ public partial class PageToolsWardrobe
 
     private void BtnPickSkin_Click(object sender, MouseButtonEventArgs e)
     {
-        var file = SystemDialogs.SelectFile("PNG 图片|*.png", "选择皮肤（64×32 或 64×64）");
+        var file = SystemDialogs.SelectFile("图片文件|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff|PNG 图片|*.png|所有文件|*.*",
+            "选择皮肤（64×32 / 64×64，开启兼容后支持 128×128）");
         if (string.IsNullOrWhiteSpace(file)) return;
-        var error = ModWardrobe.ValidateSkin(file);
+        var error = ModWardrobe.ValidateSkin(file, Config.Preference.SkinCompat128);
         if (error is not null)
         {
             HintService.Hint(error, HintType.Error);
@@ -448,8 +458,7 @@ public partial class PageToolsWardrobe
     {
         try
         {
-            using var image = Image.FromFile(skinPath);
-            using var copy = new Bitmap(image);
+            using var copy = ModSkinImageCompat.LoadSkinBitmap(skinPath, Config.Preference.SkinCompat128);
             var index = ModPlayerRender.DetectSlim(copy) ? 1 : 0;
             if (ComboModel.SelectedIndex == index) return;
             _suppressComboRender = true;
@@ -503,7 +512,7 @@ public partial class PageToolsWardrobe
             return;
         }
 
-        var result = ModWardrobe.Add(TextOutfitName.Text, _skinPath, _capePath, Slim);
+        var result = ModWardrobe.Add(TextOutfitName.Text, _skinPath, _capePath, Slim, "", Config.Preference.SkinCompat128);
         HintService.Hint(result.Message, result.Success ? HintType.Success : HintType.Error);
         if (result.Success)
         {
@@ -529,7 +538,8 @@ public partial class PageToolsWardrobe
             return;
         }
 
-        var result = ModWardrobe.UpdateFiles(_selected, TextOutfitName.Text, _skinPath!, _capePath, Slim);
+        var result = ModWardrobe.UpdateFiles(_selected, TextOutfitName.Text, _skinPath!, _capePath, Slim,
+            Config.Preference.SkinCompat128);
         HintService.Hint(result.Message, result.Success ? HintType.Success : HintType.Error);
         if (result.Success)
         {
@@ -588,7 +598,7 @@ public partial class PageToolsWardrobe
         if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0) return;
         var file = files[0];
-        var error = ModWardrobe.ValidateSkin(file);
+        var error = ModWardrobe.ValidateSkin(file, Config.Preference.SkinCompat128);
         if (error is not null)
         {
             HintService.Hint(error, HintType.Error);

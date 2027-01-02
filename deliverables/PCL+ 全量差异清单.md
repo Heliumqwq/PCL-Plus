@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.22.8）
+# PCL+ 全量差异清单（截至 1.22.9）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.22.8
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.22.9
 每条给出「功能 — 实现方式」；以下条目包含原版已有功能的增强版与本改版新增功能。
 
 ---
@@ -78,6 +78,7 @@
 - 像素圆与两点距离方向（1.22.6）：百宝箱新增「像素圆生成」（3–99 直径的逐行宽度与总方块数）与「两点距离与方向」（ΔX / ΔZ、直线 / 曼哈顿距离、八方位、步行 / 疾跑耗时）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 矿石分布与附魔台书架（1.22.7）：百宝箱新增「矿石分布查询」（11 种矿石的生成高度、高概率高度与挖掘建议）与「附魔台书架计算」（0–15 个书架距离 30 级附魔的差值与摆放要求）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 火把亮度与装备耐久（1.22.8）：百宝箱新增「火把亮度与防刷怪间距」（光源亮度、最大安全距离与网格间距）与「装备耐久与经验修补计算」（平均可用次数、消耗概率与经验修补所需经验）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
+- 皮肤图片兼容与 128 开关（1.22.9）：修复皮肤编辑 / 衣柜预览把 JPEG 等内容误判为「不是 PNG」的问题，按图片内容读取并在保存 / 应用时规范化为 PNG；新增独立设置「兼容 128×128 皮肤」（默认关闭，开启后最近邻缩放为 64×64），设置、皮肤编辑与衣柜页面均可切换 — `Modules/Minecraft/ModSkinImageCompat.cs`、`ModSkinEditor.cs`、`ModWardrobe.cs`、`PageToolsSkinEditor`、`PageToolsWardrobe`、`PageSetupUI`、`Config.cs`。
 - 新功能（1.21.3）：种子查找器结构查找新增复制传送命令（按维度批量生成 /execute in ... run tp）；百宝箱新增熔炉燃料换算（常见燃料可烧炼物品总数与组数） — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsSeed`。
 - 小工具补充（1.21.2）：种子查找器新增坐标距离计算（直线 / 曼哈顿 / ΔX / ΔZ 与复制）；版本打包 校验新增导出摘要 TXT — `Modules/ModSeedMap.cs`、`Pages/PageTools/PageToolsSeed`、`PageToolsPack`。
 - 小工具补充（1.21.1）：百宝箱新增游戏刻时间换算（刻 ↔ 秒 / 分钟 / 游戏日）；版本打包 校验后新增「打开所在目录」 — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsPack`。版本号改为末位递增、满十进一。

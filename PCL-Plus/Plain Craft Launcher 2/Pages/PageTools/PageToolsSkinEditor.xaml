@@ -7,8 +7,10 @@
         <StackPanel x:Name="PanMain" Margin="25,10">
             <local:MyCard Margin="0,15" Title="皮肤编辑">
                 <StackPanel Margin="25,40,25,20">
-                    <TextBlock Text="参考方块盒子的皮肤编辑器：直接以 64×64 像素画布绘制皮肤（左键绘制、右键擦除），支持画笔 / 油漆桶 / 吸管、撤销重做、部件参考框、实时 3D 预览，并可保存到皮肤衣柜或一键应用到当前离线账号。只读写你选择的 PNG 与衣柜文件。"
+                    <TextBlock Text="参考方块盒子的皮肤编辑器：直接以 64×64 像素画布绘制皮肤（左键绘制、右键擦除），支持画笔 / 油漆桶 / 吸管、撤销重做、部件参考框、实时 3D 预览，并可保存到皮肤衣柜或一键应用到当前离线账号。支持 PNG / JPEG 等常见图片（保存或应用时自动转换为 PNG）；开启 128×128 兼容后会自动缩放为 64×64。"
                                TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <local:MyCheckBox Text="兼容 128×128 皮肤（读取时自动缩放为 64×64）" Height="22" Margin="-1,0,0,12"
+                                      x:Name="CheckSkinCompat128" Change="CheckSkinCompat128_Change" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="512" />

@@ -225,8 +225,8 @@ public sealed class SkinCanvas
         IsDirty = false;
     }
 
-    /// <summary>读取 PNG 皮肤为 64×64 RGBA；支持 64×64 与旧版 64×32（近似扩展布局）。</summary>
-    public static byte[]? LoadPng(string path, out string? warning)
+    /// <summary>读取皮肤为 64×64 RGBA；按图片实际内容解码（PNG / JPEG / BMP 等），支持 64×64、旧版 64×32，以及开启设置后的 128×128。</summary>
+    public static byte[]? LoadPng(string path, out string? warning, bool allow128 = false)
     {
         warning = null;
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
@@ -237,24 +237,37 @@ public sealed class SkinCanvas
 
         try
         {
-            using var bmp = new Bitmap(path);
-            if (bmp.RawFormat.Guid != ImageFormat.Png.Guid)
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var bmp = new Bitmap(stream);
+            var formatNote = bmp.RawFormat.Guid == ImageFormat.Png.Guid
+                ? null
+                : $"图片实际格式为 {ModSkinImageCompat.GetFormatName(bmp)}，已按图片内容读取；保存或应用时会自动转换为 PNG。";
+            var hd128 = bmp.Width == 128 && bmp.Height == 128;
+            if (hd128 && !allow128)
             {
-                warning = "皮肤必须是 PNG 格式。";
+                warning = "皮肤尺寸应为 64×64 或旧版 64×32，当前 128×128。如需使用 128×128 皮肤，请在设置中开启「兼容 128×128 皮肤」。";
                 return null;
             }
 
-            if (bmp.Width != 64 || (bmp.Height != 64 && bmp.Height != 32))
+            if (!hd128 && (bmp.Width != 64 || (bmp.Height != 64 && bmp.Height != 32)))
             {
                 warning = $"皮肤尺寸应为 64×64 或旧版 64×32，当前 {bmp.Width}×{bmp.Height}。";
                 return null;
             }
 
-            using var argb = new Bitmap(bmp.Width, bmp.Height, PixelFormat.Format32bppArgb);
+            var targetWidth = hd128 ? 64 : bmp.Width;
+            var targetHeight = hd128 ? 64 : bmp.Height;
+            using var argb = new Bitmap(targetWidth, targetHeight, PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(argb))
             {
                 g.Clear(Color.Transparent);
-                g.DrawImage(bmp, 0, 0, bmp.Width, bmp.Height);
+                if (hd128)
+                {
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+                    g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+                }
+
+                g.DrawImage(bmp, 0, 0, targetWidth, targetHeight);
             }
 
             var data = argb.LockBits(new Rectangle(0, 0, argb.Width, argb.Height), ImageLockMode.ReadOnly,
@@ -280,12 +293,17 @@ public sealed class SkinCanvas
                 argb.UnlockBits(data);
             }
 
-            if (bmp.Height == 32)
+            var notes = new List<string>();
+            if (formatNote is not null) notes.Add(formatNote);
+            if (hd128) notes.Add("已按 128×128 皮肤兼容设置最近邻缩放为 64×64。");
+            if (bmp.Height == 32 && !hd128)
             {
-                warning = "旧版 64×32 皮肤已近似扩展为 64×64，左右肢体细节可在画布上继续修整。";
+                notes.Add("旧版 64×32 皮肤已近似扩展为 64×64，左右肢体细节可在画布上继续修整。");
+                warning = notes.Count > 0 ? string.Join(" ", notes) : null;
                 return ExpandLegacy64x32(raw);
             }
 
+            warning = notes.Count > 0 ? string.Join(" ", notes) : null;
             return raw;
         }
         catch (Exception ex)
