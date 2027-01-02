@@ -6,9 +6,9 @@
 
 [官网](https://heliumqwq.github.io/PCL-Plus/) · [插件站](https://heliumqwq.github.io/PCL-Plus/plugins/) · [全部版本下载](https://github.com/Heliumqwq/PCL-Plus/releases) · [更新日志](CHANGELOG.md) · [全量差异清单](deliverables/PCL%2B%20全量差异清单.md) · [问题反馈](https://github.com/Heliumqwq/PCL-Plus/issues)
 
-> 当前最新版本：**v1.22.1**（2027-01-02） · Windows 10 / 11 (x64) · 约 24.9 MB
+> 当前最新版本：**v1.22.2**（2027-01-02） · Windows 10 / 11 (x64) · 约 24.9 MB
 >
-> 仓库已收录 **108 个历史版本**（v1.2.1 – v1.22.1）；其中 v1.9.6 起每个版本同时提供完整源码快照。
+> 仓库已收录 **109 个历史版本**（v1.2.1 – v1.22.2）；其中 v1.9.6 起每个版本同时提供完整源码快照。
 
 ---
 
@@ -103,16 +103,16 @@
 
 请前往 **[GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases)** 下载：
 
-- 最新版：[v1.22.1](https://github.com/Heliumqwq/PCL-Plus/releases/tag/v1.22.1)
-- 历史版本：共 **108 个** Release（v1.2.1 – v1.22.1），每个版本都保留独立成品，不覆盖历史版本
+- 最新版：[v1.22.2](https://github.com/Heliumqwq/PCL-Plus/releases/tag/v1.22.2)
+- 历史版本：共 **109 个** Release（v1.2.1 – v1.22.2），每个版本都保留独立成品，不覆盖历史版本
 - 源码快照：v1.9.6 起，每个 Release 同时附带 `PCL+ <版本>-source.zip`；v1.9.6 之前的版本仅保留了可执行文件，未保存对应源码快照
 - 夸克网盘（备用）：https://pan.quark.cn/s/0a4efb1a3b76?pwd=LVux 提取码 `LVux`（`PCL+ 1.13.0.exe`，下载慢时可用）
 - 全部文件的 SHA-256 见 [SHA256SUMS.txt](SHA256SUMS.txt)
 
-**v1.22.1 成品校验：**
+**v1.22.2 成品校验：**
 
-- 文件：`PCL+ 1.22.1.exe`（GitHub 上的资产文件名会显示为 `PCL+.1.22.1.exe`，内容相同；约 24.9 MB）
-- SHA-256：`01b855c0484588c4ea4fd9332ef943170b399f76ee9a280f1df7da1ecd782258`
+- 文件：`PCL+ 1.22.2.exe`（GitHub 上的资产文件名会显示为 `PCL+.1.22.2.exe`，内容相同；约 24.9 MB）
+- SHA-256：`b0289a136fed6b9e520f5222f3e10a82c75c1168484165176eb9e85597672ee7`
 
 > 首次运行可能被 SmartScreen 拦一下，点「更多信息 → 仍要运行」即可。没有代码签名证书，个人项目也买不起，属于正常现象。
 >
@@ -134,15 +134,15 @@
 
 | 路径 | 内容 |
 |---|---|
-| `PCL-Plus/` | 最新版（v1.22.1）完整源代码（WPF / .NET 10，来自 PCL CE 基线） |
+| `PCL-Plus/` | 最新版（v1.22.2）完整源代码（WPF / .NET 10，来自 PCL CE 基线） |
 | `docs/index.html` | 官网页面源码（已启用 GitHub Pages） |
-| `CHANGELOG.md` | v1.2.1 – v1.22.1 全部 108 个版本的更新日志 |
+| `CHANGELOG.md` | v1.2.1 – v1.22.2 全部 109 个版本的更新日志 |
 | `DISCLAIMER.md` | 完整免责声明 |
 | `NOTICE.md` | 上游署名、第三方组件与许可说明 |
 | `LICENSE` | MIT + No Capture License（MITNC-1.1，适用于 PCL+ 新增原创代码与文档） |
 | `LICENSE-APACHE-2.0` | Apache License 2.0（适用于上游 PCL CE 的 `PCL.Core` 等目录） |
 | `PCL-Plus/Plain Craft Launcher 2/LICENCE` | 《PCL 分发有限许可》与《PCL 存储库合理使用指南》 |
-| `deliverables/` | v1.22.0 / v1.22.1 变更说明与截至 v1.22.1 的全量差异清单 |
+| `deliverables/` | v1.22.1 / v1.22.2 变更说明与截至 v1.22.2 的全量差异清单 |
 | `sources/README.md` | 各版本源码快照与成品 SHA-256 清单 |
 | `examples/` | 示例插件、示例插件包与示例插件源 `index.json` |
 | `SHA256SUMS.txt` | 全部成品与源码快照的 SHA-256 校验值 |

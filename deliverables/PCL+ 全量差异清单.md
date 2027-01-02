@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.22.1）
+# PCL+ 全量差异清单（截至 1.22.2）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.22.1
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.22.2
 每条给出「功能 — 实现方式」；以下条目包含原版已有功能的增强版与本改版新增功能。
 
 ---
@@ -71,6 +71,7 @@
 - 游戏内时刻与月相（1.21.9）：百宝箱新增「游戏内时刻与月相」分类，输入游戏刻与游戏天数查看 24 小时制时刻、时段、8 天月相周期、距下一次日出 / 日落刻数与可睡觉时段 — `Modules/ModGameTime.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 资源下载方式选择与前置解析（1.22.0）：模组点击弹出三选项（安装到指定版本 mod 文件夹 / 一键下载本体与全部递归前置 / 另存为文件）；游戏版本选择窗口将无 mod 加载器或不匹配的版本置灰禁用并显示提示「该版本没有mod加载器，不能安装mod」；一键下载递归解析前置及前置的前置并通过消息提示报告成功或失败原因；光影与材质包同样支持选择版本文件夹安装或另存为 — `Modules/ModResourceInstallFlow.cs`、`Pages/PageDownload/Comp/PageDownloadCompDetail.xaml.cs`、`Modules/Minecraft/ModCompDependency.cs`。
 - 下载分类页面修复（1.22.1）：修正 `PageComp` 中「多选」「全选本页」「下载选中」按钮的点击事件签名（`EventArgs` → `MouseButtonEventArgs`），修复点击模组 / 整合包 / 数据包 / 资源包 / 光影 / 世界 / 收藏分类时 XAML 初始化失败并报错的问题 — `Pages/PageDownload/Comp/PageComp.xaml.cs`。
+- 下载版本多选与世界 / 数据包选项（1.22.2）：资源下载的游戏版本选择支持多选，可同时下载到多个版本；下载方式选项去掉序号；世界可安装到指定版本 `saves`（自动解压）或另存为，数据包可选择指定版本下的存档安装到其 `datapacks` 或另存为 — `Modules/ModResourceInstallFlow.cs`、`Pages/PageDownload/Comp/PageDownloadCompDetail.xaml.cs`。
 - 新功能（1.21.3）：种子查找器结构查找新增复制传送命令（按维度批量生成 /execute in ... run tp）；百宝箱新增熔炉燃料换算（常见燃料可烧炼物品总数与组数） — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsSeed`。
 - 小工具补充（1.21.2）：种子查找器新增坐标距离计算（直线 / 曼哈顿 / ΔX / ΔZ 与复制）；版本打包 校验新增导出摘要 TXT — `Modules/ModSeedMap.cs`、`Pages/PageTools/PageToolsSeed`、`PageToolsPack`。
 - 小工具补充（1.21.1）：百宝箱新增游戏刻时间换算（刻 ↔ 秒 / 分钟 / 游戏日）；版本打包 校验后新增「打开所在目录」 — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsPack`。版本号改为末位递增、满十进一。

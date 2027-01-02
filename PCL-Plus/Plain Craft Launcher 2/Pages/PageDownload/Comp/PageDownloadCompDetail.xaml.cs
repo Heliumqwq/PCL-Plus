@@ -593,6 +593,8 @@ public partial class PageDownloadCompDetail
             ModComp.CompType.Mod => ResourceKind.Mod,
             ModComp.CompType.ResourcePack => ResourceKind.ResourcePack,
             ModComp.CompType.Shader => ResourceKind.Shader,
+            ModComp.CompType.World => ResourceKind.World,
+            ModComp.CompType.DataPack => ResourceKind.DataPack,
             _ => (ResourceKind?)null
         };
         if (kind is null)
@@ -624,12 +626,21 @@ public partial class PageDownloadCompDetail
             {
                 try
                 {
-                    var instance = _PickInstanceForResource(file, kind, mode == ResourceInstallMode.InstallWithDependencies);
-                    if (instance is null) return;
-                    if (mode == ResourceInstallMode.InstallWithDependencies && kind == ResourceKind.Mod)
-                        _DownloadResourceWithDependencies(file, instance);
-                    else
-                        _DownloadResourceToInstance(file, instance);
+                    var instances = _PickInstancesForResource(file, kind, mode == ResourceInstallMode.InstallWithDependencies);
+                    if (instances.Count == 0) return;
+                    if (kind == ResourceKind.DataPack)
+                    {
+                        _DownloadDataPackToInstances(file, instances);
+                        return;
+                    }
+
+                    foreach (var instance in instances)
+                    {
+                        if (mode == ResourceInstallMode.InstallWithDependencies && kind == ResourceKind.Mod)
+                            _DownloadResourceWithDependencies(file, instance);
+                        else
+                            _DownloadResourceToInstance(file, instance);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -658,6 +669,8 @@ public partial class PageDownloadCompDetail
         ModComp.CompType.Mod => "模组",
         ModComp.CompType.ResourcePack => "材质包",
         ModComp.CompType.Shader => "光影",
+        ModComp.CompType.World => "世界",
+        ModComp.CompType.DataPack => "数据包",
         _ => "资源"
     };
 
@@ -682,7 +695,7 @@ public partial class PageDownloadCompDetail
         return parts.Count > 0 ? string.Join(" / ", parts) : "无 mod 加载器";
     }
 
-    private McInstance? _PickInstanceForResource(ModComp.CompFile file, ResourceKind kind, bool withDependencies)
+    private List<McInstance> _PickInstancesForResource(ModComp.CompFile file, ResourceKind kind, bool withDependencies)
     {
         var needLoad = ModInstanceList.mcInstanceListLoader.State != ModBase.LoadState.Finished;
         if (needLoad)
@@ -700,7 +713,7 @@ public partial class PageDownloadCompDetail
         if (instances.Count == 0)
         {
             HintService.Hint("没有找到可用的游戏版本，请先下载或导入一个游戏版本。", HintType.Warning);
-            return null;
+            return [];
         }
 
         var current = ModInstanceList.McMcInstanceSelected;
@@ -723,36 +736,102 @@ public partial class PageDownloadCompDetail
 
         var selected = ModBase.RunInUiWait(() =>
         {
-            var radios = new List<IMyRadio>();
+            var items = new List<MyListItem>();
             foreach (var (_, choice) in entries)
             {
                 var label = $"{choice.Name}  ·  {choice.GameVersion}  ·  {choice.Loaders}" +
                             (choice.CanInstall ? "" : "（不可安装）");
-                var radio = new MyRadioBox { Text = label };
+                var item = new MyListItem { Title = label, IsScaleAnimationEnabled = false };
                 if (!choice.CanInstall)
                 {
-                    radio.IsEnabled = false;
-                    radio.Opacity = 0.55;
-                    radio.ToolTip = choice.DisabledReason;
-                    ToolTipService.SetShowOnDisabled(radio, true);
+                    item.IsEnabled = false;
+                    item.Opacity = 0.55;
+                    item.ToolTip = choice.DisabledReason;
+                    ToolTipService.SetShowOnDisabled(item, true);
                 }
 
-                radios.Add(radio);
+                items.Add(item);
             }
 
-            return ModMain.MyMsgBoxSelect(radios,
+            return ModMain.MyMsgBoxMultiSelect(items,
                 ModResourceInstallFlow.GetVersionPickerTitle(kind, withDependencies),
                 button1: "开始下载", button2: "取消");
         });
-        if (selected is null || selected.Value < 0 || selected.Value >= entries.Count) return null;
-        var picked = entries[selected.Value];
-        if (!picked.Choice.CanInstall)
+        if (selected is null || selected.Count == 0) return [];
+        var result = new List<McInstance>();
+        foreach (var index in selected)
+            if (index >= 0 && index < entries.Count && entries[index].Choice.CanInstall)
+                result.Add(entries[index].Instance);
+        if (result.Count == 0)
+            HintService.Hint("没有选择可安装的游戏版本。", HintType.Warning);
+        return result;
+    }
+
+    private void _DownloadDataPackToInstances(ModComp.CompFile file, List<McInstance> instances)
+    {
+        var saves = new List<(McInstance Instance, string SaveName, string DataPackFolder)>();
+        foreach (var instance in instances)
         {
-            HintService.Hint(picked.Choice.DisabledReason, HintType.Warning);
-            return null;
+            if (!instance.IsLoaded) instance.Load();
+            var savesRoot = Path.Combine(instance.PathIndie, "saves");
+            if (!Directory.Exists(savesRoot)) continue;
+            foreach (var saveDir in Directory.GetDirectories(savesRoot).OrderBy(Path.GetFileName))
+            {
+                var saveName = Path.GetFileName(saveDir);
+                saves.Add((instance, saveName, Path.Combine(saveDir, "datapacks")));
+            }
         }
 
-        return picked.Instance;
+        if (saves.Count == 0)
+        {
+            HintService.Hint("所选游戏版本没有存档，无法安装数据包；请先创建存档或选择「另存为文件」。", HintType.Warning);
+            return;
+        }
+
+        var selected = ModBase.RunInUiWait(() =>
+        {
+            var items = saves
+                .Select(save => new MyListItem
+                {
+                    Title = $"{save.Instance.Name}  ·  {save.SaveName}",
+                    IsScaleAnimationEnabled = false
+                })
+                .ToList();
+            return ModMain.MyMsgBoxMultiSelect(items, "选择要安装数据包到的存档（可多选）",
+                button1: "开始下载", button2: "取消");
+        });
+        if (selected is null || selected.Count == 0) return;
+
+        var fileName = ModComp.CompFileNameGet(_project, file);
+        var downloads = new List<DownloadFile>();
+        var targetNames = new List<string>();
+        foreach (var index in selected.Distinct())
+        {
+            if (index < 0 || index >= saves.Count) continue;
+            var save = saves[index];
+            Directory.CreateDirectory(save.DataPackFolder);
+            var target = Path.Combine(save.DataPackFolder, fileName);
+            downloads.Add(file.ToNetFile(target, ModComp.DownloadReason.Standalone, null));
+            targetNames.Add($"{save.Instance.Name} · {save.SaveName}");
+        }
+
+        if (downloads.Count == 0) return;
+        var loader = new ModLoader.LoaderCombo<int>($"下载数据包：{_project.TranslatedName}",
+            new List<ModLoader.LoaderBase>
+            {
+                new LoaderDownload("下载数据包", downloads) { ProgressWeight = 6, block = true }
+            })
+        {
+            OnStateChanged = ModDownloadLib.LoaderStateChangedHintOnly
+        };
+        loader.Start(1);
+        ModLoader.LoaderTaskbarAdd(loader);
+        ModBase.RunInUi(() =>
+        {
+            ModMain.frmMain.BtnExtraDownload.ShowRefresh();
+            ModMain.frmMain.BtnExtraDownload.Ribble();
+        });
+        HintService.Hint($"开始下载数据包「{_project.TranslatedName}」到 {string.Join("、", targetNames)} 的 datapacks 文件夹。", HintType.Info);
     }
 
     private void _DownloadResourceToInstance(ModComp.CompFile file, McInstance instance)
@@ -776,6 +855,17 @@ public partial class PageDownloadCompDetail
                 block = true
             }
         };
+        if (file.Type == ModComp.CompType.World)
+        {
+            loaders.Add(new ModLoader.LoaderTask<int, int>("解压世界",
+                _ => ModBase.ExtractFile(target, folder, Encoding.UTF8))
+            {
+                ProgressWeight = 0.1d,
+                block = true
+            });
+            loaders.Add(new ModLoader.LoaderTask<int, int>("清理缓存",
+                _ => System.IO.File.Delete(target)));
+        }
         var loader = new ModLoader.LoaderCombo<int>($"下载{typeName}：{_project.TranslatedName}", loaders)
         {
             OnStateChanged = ModDownloadLib.LoaderStateChangedHintOnly
@@ -1451,10 +1541,8 @@ public partial class PageDownloadCompDetail
                         case ModComp.CompType.World:
                         {
                             foreach (var item in list)
-                                stack.Children.Add(item.ToListItem(
-                                    (sender, e) =>
-                                        ModMain.frmDownloadCompDetail.InstallWorld_Click((MyListItem)sender, e),
-                                    ModMain.frmDownloadCompDetail.Save_Click, badDisplayName));
+                                stack.Children.Add(item.ToListItem(ModMain.frmDownloadCompDetail.Download_Click,
+                                    badDisplayName: badDisplayName));
                             break;
                         }
 

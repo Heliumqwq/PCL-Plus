@@ -1,9 +1,18 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.1
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.2
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.22.2（2027-01-02） — 版本多选与世界数据包下载选项
+
+- 资源下载版本选择支持多选，下载方式选项去掉序号。
+- 世界与数据包加入下载方式弹窗，支持安装到指定版本目录或另存为文件。
+- 离线测试 test9 扩充到 111 项全部通过；test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.22.2.exe`（23.92 MB，SHA-256 `b0289a136fed6b9e520f5222f3e10a82c75c1168484165176eb9e85597672ee7`）；`sources/PCL+ 1.22.2-source.zip`（4664.7 KB，SHA-256 `e3b8096f98970ca2da1f4ce0bd10f49dd9461c7d2269ead36cfd74ab5bbee30a`）。
 
 ## v1.22.1（2027-01-02） — 修复下载分类页面报错
 
