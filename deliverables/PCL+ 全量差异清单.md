@@ -1,6 +1,6 @@
-# PCL+ 全量差异清单（截至 1.22.6）
+# PCL+ 全量差异清单（截至 1.22.7）
 
-基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.22.6
+基线：PCL CE（PCL 社区版）2.12.1　当前版本：PCL+ 1.22.7
 每条给出「功能 — 实现方式」；以下条目包含原版已有功能的增强版与本改版新增功能。
 
 ---
@@ -76,6 +76,7 @@
 - 信标与熔炉阵列计算（1.22.4）：百宝箱新增「信标金字塔计算」（1–4 级所需矿物方块、各层尺寸与数量、作用半径）与「熔炉阵列效率计算」（每分钟 / 每小时产能、烧炼耗时、煤炭需求与输入漏斗数量）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 传送门坐标与比较器信号（1.22.5）：百宝箱新增「下界传送门坐标换算」（主世界 ↔ 下界 1:8 换算、向下取整、搜索半径与建造建议）与「红石比较器信号计算」（按容器类型、堆叠上限与物品总数计算信号强度 0–15）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 像素圆与两点距离方向（1.22.6）：百宝箱新增「像素圆生成」（3–99 直径的逐行宽度与总方块数）与「两点距离与方向」（ΔX / ΔZ、直线 / 曼哈顿距离、八方位、步行 / 疾跑耗时）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
+- 矿石分布与附魔台书架（1.22.7）：百宝箱新增「矿石分布查询」（11 种矿石的生成高度、高概率高度与挖掘建议）与「附魔台书架计算」（0–15 个书架距离 30 级附魔的差值与摆放要求）— `Modules/ModPracticalCalc.cs`、`Pages/PageTools/PageToolsTest.xaml(.cs)`。
 - 新功能（1.21.3）：种子查找器结构查找新增复制传送命令（按维度批量生成 /execute in ... run tp）；百宝箱新增熔炉燃料换算（常见燃料可烧炼物品总数与组数） — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsSeed`。
 - 小工具补充（1.21.2）：种子查找器新增坐标距离计算（直线 / 曼哈顿 / ΔX / ΔZ 与复制）；版本打包 校验新增导出摘要 TXT — `Modules/ModSeedMap.cs`、`Pages/PageTools/PageToolsSeed`、`PageToolsPack`。
 - 小工具补充（1.21.1）：百宝箱新增游戏刻时间换算（刻 ↔ 秒 / 分钟 / 游戏日）；版本打包 校验后新增「打开所在目录」 — `Modules/ModMcCalc.cs`、`Pages/PageTools/PageToolsTest`、`PageToolsPack`。版本号改为末位递增、满十进一。

@@ -607,6 +607,46 @@
                                Text="尚未计算。" />
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="矿石分布查询">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="选择矿石，查看 Java 版 1.18 及以后版本的生成高度、高概率高度与挖掘建议。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="矿石种类" Margin="0,0,20,0" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboOre" Height="28" DropDownWidthSync="False"
+                                          Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnQueryOre"
+                                        ColorType="Highlight" Text="查询分布" Click="BtnQueryOre_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabOreResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未查询。" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="附魔台书架计算">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="输入已放置在附魔台周围的有效书架数量（0–15），查看距离 30 级附魔还差多少书架，以及书架摆放要求。"
+                               TextWrapping="Wrap" FontSize="12.5" Opacity="0.7" Margin="0,0,0,12" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="已放书架" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Column="1" x:Name="TextBookshelfCount" Height="28" Text="0"
+                                         HintText="0–15，例如：15" Margin="0,0,20,0" />
+                        <local:MyButton Grid.Column="2" Height="35" MinWidth="140" Padding="13,0" x:Name="BtnCalcEnchantTable"
+                                        ColorType="Highlight" Text="计算书架" Click="BtnCalcEnchantTable_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabEnchantTableResult" FontFamily="Consolas" FontSize="12.5" Opacity="0.9" TextWrapping="Wrap"
+                               Text="尚未计算。" />
+                </StackPanel>
+            </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>

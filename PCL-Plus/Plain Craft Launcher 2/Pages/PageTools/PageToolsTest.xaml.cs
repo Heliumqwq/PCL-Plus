@@ -69,6 +69,9 @@ public partial class PageToolsTest
         ComboComparatorStack.Items.Add(new MyComboBoxItem { Content = "16（雪球 / 末影珍珠等）" });
         ComboComparatorStack.Items.Add(new MyComboBoxItem { Content = "1（不可堆叠物品）" });
         ComboComparatorStack.SelectedIndex = 0;
+        foreach (var ore in ModPracticalCalc.Ores)
+            ComboOre.Items.Add(new MyComboBoxItem { Content = $"{ore.Name}（{ore.Dimension}）" });
+        ComboOre.SelectedIndex = 0;
         Loaded += (_, _) => MeLoaded();
         #if DEBUG
         BtnCrash.Visibility = Visibility.Visible;
@@ -1046,5 +1049,22 @@ public partial class PageToolsTest
         }
 
         LabDistanceResult.Text = ModPracticalCalc.FormatDistance(x1, z1, x2, z2);
+    }
+
+    private void BtnQueryOre_Click(object sender, MouseButtonEventArgs e)
+    {
+        var index = Math.Max(0, ComboOre.SelectedIndex);
+        LabOreResult.Text = ModPracticalCalc.FormatOre(index);
+    }
+
+    private void BtnCalcEnchantTable_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse((TextBookshelfCount.Text ?? "").Trim(), out var bookshelves))
+        {
+            LabEnchantTableResult.Text = "输入无效：已放置书架数量必须是 0 到 15 之间的整数。";
+            return;
+        }
+
+        LabEnchantTableResult.Text = ModPracticalCalc.FormatEnchantTable(bookshelves);
     }
 }

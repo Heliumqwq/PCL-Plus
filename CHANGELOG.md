@@ -1,9 +1,17 @@
 # PCL+ 更新日志
 
-> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.6
+> 基线：PCL 社区版（PCL CE）2.12.1　当前版本：PCL+ 1.22.7
 >
 > 完整功能差异清单见 [deliverables/PCL+ 全量差异清单.md](deliverables/PCL%2B%20全量差异清单.md)；
 > 每个版本均可从 [GitHub Releases](https://github.com/Heliumqwq/PCL-Plus/releases) 下载成品，1.9.6 起同时附源码快照。
+
+## v1.22.7（2027-01-02） — 矿石分布查询与附魔台书架计算
+
+- 百宝箱新增「矿石分布查询」与「附魔台书架计算」。
+- 离线测试 test9 扩充到 153 项全部通过；test1 21 项、test5 48 项、test6 17 项、test7 67 项保持全部通过。
+
+
+交付物：`dist/PCL+ 1.22.7.exe`（23.95 MB，SHA-256 `e4de8e959a19bf108919c68ca1e313869f911d356b7556a502ef8e9434b8b7f6`）；`sources/PCL+ 1.22.7-source.zip`（4675.0 KB，SHA-256 `eb053b10ba0a265ff56195a7a60cea5c3a5c00dea5c184d82db0377ff04ffbcc`）。
 
 ## v1.22.6（2027-01-02） — 像素圆生成与两点距离方向
 

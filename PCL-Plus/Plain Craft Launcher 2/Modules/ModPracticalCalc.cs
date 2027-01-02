@@ -7,7 +7,7 @@ namespace PCL;
 /// <summary>
 ///     Minecraft 实用计算（纯 BCL，可离线测试）：
 ///     信标金字塔 / 范围、熔炉阵列与漏斗传输效率、下界传送门坐标换算、红石比较器信号强度、
-///     像素圆生成与两点距离 / 方位计算。
+///     像素圆生成、两点距离 / 方位计算、矿石分布查询与附魔台书架计算。
 /// </summary>
 public static class ModPracticalCalc
 {
@@ -261,5 +261,58 @@ public static class ModPracticalCalc
             $"直线距离：{distance:0.##} 格　曼哈顿距离：{manhattan} 格\n" +
             $"方位：{direction}（北为 -Z，东为 +X）\n" +
             $"预计步行约 {walkSeconds:0.##} 秒，疾跑约 {sprintSeconds:0.##} 秒";
+    }
+
+    // ===== 矿石分布查询（Java 版 1.18+） =====
+
+    public sealed record OreDistribution(string Name, string Dimension, string Range, string Best, string Tip);
+
+    public static readonly OreDistribution[] Ores =
+    [
+        new("煤炭", "主世界", "Y 0 ~ 256", "Y 96 附近最多", "山地 Y 96 左右或洞穴中都能找到，木镐及以上即可开采。"),
+        new("铁", "主世界", "Y -64 ~ 72（山地高处也有少量）", "Y 16 附近较多", "建议在 Y 16 左右或山地高处寻找，石镐及以上即可开采。"),
+        new("铜", "主世界", "Y -16 ~ 112", "Y 48 附近最多", "建议在 Y 48 左右寻找，石镐及以上即可开采。"),
+        new("金", "主世界", "Y -64 ~ 32（恶地额外在 Y 32 ~ 256 生成）", "Y -16 附近最多", "建议在 Y -16 左右寻找，恶地高处也有分布，铁镐及以上即可开采。"),
+        new("红石", "主世界", "Y -64 ~ 16", "越靠近底部越多，建议 Y -59 ~ -64", "深层矿洞中较多，铁镐及以上即可开采。"),
+        new("青金石", "主世界", "Y -64 ~ 64", "Y 0 附近最多", "建议在 Y 0 左右寻找，石镐及以上即可开采。"),
+        new("钻石", "主世界", "Y -64 ~ 16", "越靠近底部越多，建议 Y -59 ~ -64", "注意避开基岩与岩浆湖，铁镐及以上即可开采。"),
+        new("绿宝石", "主世界（山地）", "Y -16 ~ 320", "越高越多，建议 Y 232 以上", "仅在山地生物群系生成，铁镐及以上即可开采。"),
+        new("下界石英", "下界", "Y 10 ~ 117", "各高度较均匀", "沿下界岩开凿即可大量获取，木镐及以上即可开采。"),
+        new("远古残骸", "下界", "Y 8 ~ 119", "Y 15 附近概率最高", "每区块最多生成 5 个，建议在 Y 15 左右用床或 TNT 炸矿，钻石镐及以上可开采。"),
+        new("下界金矿", "下界", "Y 10 ~ 117", "各高度均可见", "分布广泛，铁镐及以上即可开采；掉落金粒，时运可增加产量。")
+    ];
+
+    public static string FormatOre(int index)
+    {
+        if (index < 0 || index >= Ores.Length) return "输入无效：未知的矿石类型。";
+        var ore = Ores[index];
+        return
+            $"矿石：{ore.Name}（{ore.Dimension}）\n" +
+            $"生成高度：{ore.Range}\n" +
+            $"高概率高度：{ore.Best}\n" +
+            $"挖掘建议：{ore.Tip}\n" +
+            "说明：以上为 Java 版 1.18 及以后版本的分布规律，不同版本或模组可能有所调整。";
+    }
+
+    // ===== 附魔台书架计算 =====
+
+    public const int EnchantMaxBookshelves = 15;
+
+    public static string FormatEnchantTable(int bookshelves)
+    {
+        if (bookshelves < 0 || bookshelves > EnchantMaxBookshelves)
+            return "输入无效：已放置书架数量必须是 0 到 15 之间的整数。";
+        var remaining = EnchantMaxBookshelves - bookshelves;
+        var status = remaining == 0
+            ? "已满足 30 级附魔的书架要求，可以刷新出最高 30 级附魔。"
+            : $"距离 30 级附魔还差 {remaining} 个书架（需要 {EnchantMaxBookshelves} 个）。";
+        return
+            $"已放置书架：{bookshelves} / {EnchantMaxBookshelves}\n" +
+            $"{status}\n" +
+            "摆放要求：\n" +
+            "- 附魔台放在中间，书架放在周围 5×5 范围内（与附魔台同层或高一格）\n" +
+            "- 书架与附魔台之间需留出空气，中间隔一格\n" +
+            "- 附魔台周围最多计入 15 个书架，多放不会继续提升\n" +
+            "- 书架可搭成两层书架墙，四角同样可以放置";
     }
 }
